@@ -340,6 +340,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Görünümü değiştir",
 	"a11y.sound": "Ses",
+	"a11y.season": "Kış süslemeleri",
 	"retro.explorer": "Gezgin",
 	"retro.start": "Başlat",
 	"retro.tagline": "Svelte 5 için animasyonlu bileşenler — kopyala-yapıştır dostu.",

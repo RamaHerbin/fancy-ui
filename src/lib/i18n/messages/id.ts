@@ -336,6 +336,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Ubah skin",
 	"a11y.sound": "Suara",
+	"a11y.season": "Dekorasi musim dingin",
 	"retro.explorer": "Penjelajah",
 	"retro.start": "Mulai",
 	"retro.tagline": "Komponen beranimasi untuk Svelte 5 — siap disalin-tempel.",

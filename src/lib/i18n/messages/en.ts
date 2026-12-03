@@ -58,6 +58,8 @@ export const en = {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Change skin",
 	"a11y.sound": "Sound",
+	/** @context Name of the header button that switches the seasonal snow and lights on or off. Shown only from 1 December to 6 January. */
+	"a11y.season": "Winter decorations",
 
 	// Command search
 	"search.placeholder": "Search components and pages...",

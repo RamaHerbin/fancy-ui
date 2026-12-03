@@ -333,6 +333,7 @@ export default {
 	"skin.beta": "تجريبي",
 	"a11y.changeSkin": "تغيير المظهر",
 	"a11y.sound": "الصوت",
+	"a11y.season": "زينة الشتاء",
 	"retro.explorer": "المستكشف",
 	"retro.start": "ابدأ",
 	"retro.tagline": "مكوّنات متحرّكة لـ Svelte 5 — جاهزة للنسخ واللصق.",

@@ -345,6 +345,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Cambiar de skin",
 	"a11y.sound": "Sonido",
+	"a11y.season": "Decoración de invierno",
 	// Retro OS docs chrome
 	"retro.explorer": "Explorador",
 	"retro.start": "Inicio",
