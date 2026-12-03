@@ -111,4 +111,16 @@ describe("FrostGlass", () => {
 		await rerender({ blur: 0 });
 		expect(layer.style.display).toBe("none");
 	});
+
+	it("keeps the engine's mask on the blur layer when blur changes", async () => {
+		const { container, rerender } = render(FrostGlass, { props: { blur: 6 } });
+		const layer = container.querySelector<HTMLElement>(".fancy-frost-glass-blur")!;
+		layer.style.setProperty("--fancy-frost-mask", "url(frost.png)");
+		await rerender({ blur: 2 });
+		expect(layer.style.getPropertyValue("--fancy-frost-mask")).toBe("url(frost.png)");
+		await rerender({ blur: 0 });
+		await rerender({ blur: 4 });
+		expect(layer.style.getPropertyValue("--fancy-frost-mask")).toBe("url(frost.png)");
+		expect(layer.style.display).toBe("");
+	});
 });

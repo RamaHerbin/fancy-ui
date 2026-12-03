@@ -887,12 +887,20 @@ export function createOrnament(
 		}
 	}
 
-	/** Pointer position in CSS pixels relative to the pivot (top centre), y down. */
+	/**
+	 * Pointer position in layout pixels relative to the pivot (top centre), y
+	 * down. The rect is in viewport pixels, so a CSS scale on the ornament or an
+	 * ancestor is divided back out before anything is compared to the geometry.
+	 */
 	function local(event: PointerEvent): { x: number; y: number } {
 		const rect = canvas.getBoundingClientRect();
+		const width = canvas.clientWidth || geometry.width;
+		const height = canvas.clientHeight || geometry.height;
+		const scaleX = rect.width > 0 ? width / rect.width : 1;
+		const scaleY = rect.height > 0 ? height / rect.height : 1;
 		return {
-			x: event.clientX - rect.left - (rect.width || geometry.width) / 2,
-			y: event.clientY - rect.top,
+			x: (event.clientX - rect.left) * scaleX - width / 2,
+			y: (event.clientY - rect.top) * scaleY,
 		};
 	}
 

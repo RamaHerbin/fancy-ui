@@ -24,11 +24,11 @@ export interface FrostGlassProps {
 </script>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { cn } from "../../utils.js";
 import { useReducedMotion } from "../../internals/motion/use-media-query.js";
 import {
-	blurLayerStyle,
+	blurLayerDeclarations,
 	createFrostGlass,
 	fallbackBackground,
 	FROST_GLASS_DEFAULTS,
@@ -54,6 +54,10 @@ defineSlots<{ default?: () => unknown }>();
 const rootRef = useTemplateRef<HTMLDivElement>("root");
 const canvasRef = useTemplateRef<HTMLCanvasElement>("canvas");
 const blurRef = useTemplateRef<HTMLDivElement>("blurLayer");
+
+// An object, not a string: the engine keeps the live frost shape in a custom
+// property on the same element, and a style string would erase it on update.
+const blurStyle = computed(() => Object.fromEntries(blurLayerDeclarations(blur, coverage)));
 
 // A ref, not a plain local: the fallback leaves the tree once the engine runs.
 const engine = shallowRef<FrostGlassEngine | null>(null);
@@ -118,7 +122,7 @@ watch(
 		<div
 			ref="blurLayer"
 			class="fancy-frost-glass-blur pointer-events-none absolute inset-0 rounded-[inherit]"
-			:style="blurLayerStyle(blur, coverage)"
+			:style="blurStyle"
 			aria-hidden="true"
 		></div>
 		<!-- Shown on the server, before the first frame, and when WebGL is unavailable. -->

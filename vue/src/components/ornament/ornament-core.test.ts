@@ -376,6 +376,22 @@ describe("createOrnament", () => {
 		engine.destroy();
 	});
 
+	it("hit-tests in layout pixels when the ornament is scaled", () => {
+		for (const scale of [0.5, 2]) {
+			const { gl } = fakeGl();
+			const canvas = canvasWith(gl);
+			canvas.getBoundingClientRect = () =>
+				({ left: 10, top: 20, width: g.width * scale, height: g.height * scale }) as DOMRect;
+			const engine = createOrnament({ canvas }, { swing: 0 })!;
+			const x = 10 + centreX * scale;
+			const y = 20 + centreY * scale;
+			canvas.dispatchEvent(pointer("pointerdown", x, y, 0));
+			canvas.dispatchEvent(pointer("pointermove", x + 40 * scale, y, 16));
+			expect(engine.getAngle()).toBeGreaterThan(0.1);
+			engine.destroy();
+		}
+	});
+
 	it("ignores a press away from the ornament", () => {
 		const { gl } = fakeGl();
 		const canvas = canvasWith(gl);

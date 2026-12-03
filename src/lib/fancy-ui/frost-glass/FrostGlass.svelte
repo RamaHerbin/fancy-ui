@@ -31,7 +31,7 @@
 	import { cn } from "$lib/utils.js";
 	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
 	import {
-		blurLayerStyle,
+		blurLayerDeclarations,
 		createFrostGlass,
 		fallbackBackground,
 		FROST_GLASS_DEFAULTS,
@@ -56,6 +56,12 @@
 	let canvas: HTMLCanvasElement;
 	let blurLayer: HTMLDivElement;
 	let engine: FrostGlassEngine | null = $state.raw(null);
+
+	// Applied one property at a time: the engine keeps the live frost shape in a
+	// custom property on the same element, which a whole style string would erase.
+	const blurStyle = $derived<Record<string, string | undefined>>(
+		Object.fromEntries(blurLayerDeclarations(blur, coverage))
+	);
 
 	// Started before the engine effect so the very first frame already knows.
 	const reduced = createReducedMotion();
@@ -116,7 +122,13 @@
 	<div
 		bind:this={blurLayer}
 		class="fancy-frost-glass-blur pointer-events-none absolute inset-0 rounded-[inherit]"
-		style={blurLayerStyle(blur, coverage)}
+		style:display={blurStyle["display"]}
+		style:backdrop-filter={blurStyle["backdrop-filter"]}
+		style:-webkit-backdrop-filter={blurStyle["-webkit-backdrop-filter"]}
+		style:mask-image={blurStyle["mask-image"]}
+		style:-webkit-mask-image={blurStyle["-webkit-mask-image"]}
+		style:mask-size={blurStyle["mask-size"]}
+		style:-webkit-mask-size={blurStyle["-webkit-mask-size"]}
 		aria-hidden="true"
 	></div>
 	<!-- Shown on the server, before the first frame, and when WebGL is unavailable. -->
