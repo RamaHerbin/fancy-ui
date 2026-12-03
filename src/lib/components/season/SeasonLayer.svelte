@@ -86,6 +86,7 @@
 			size={0.7}
 			glow={dark ? 0.3 : 0}
 			color={dark ? "#dce8ff" : "#94a3b8"}
+			blend={dark ? "glow" : "normal"}
 		/>
 	</div>
 {/if}
