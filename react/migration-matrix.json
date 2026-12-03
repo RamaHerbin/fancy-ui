@@ -6022,5 +6022,217 @@
 			"Rendering, the lens and the wave live in the shared `sun-switch-core.ts` and `pixel-wave-core.ts`, byte-identical to the Svelte copies; the component creates the painter in an effect and forwards props, reduced motion and visibility to it."
 		],
 		"lastFailure": null
+	},
+	{
+		"slug": "snowfall",
+		"sveltePath": "src/lib/fancy-ui/snowfall",
+		"reactPath": "react/src/components/snowfall",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "snowfall-core"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"visibilitychange"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": false,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["Snowfall"],
+		"loc": 132,
+		"testFiles": ["snowfall-core.test.ts", "Snowfall.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The engine is created with `releaseContext: false`: Strict Mode and Fast Refresh run the mount effect twice on the same `<canvas>`, and a lost WebGL context cannot be restored. Svelte and Vue keep the default and lose the context on unmount.",
+			"The stand-in background is rendered conditionally from a `ready` state instead of reading the engine reference in the template, since a ref change does not re-render."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "string-lights",
+		"sveltePath": "src/lib/fancy-ui/string-lights",
+		"reactPath": "react/src/components/string-lights",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "motion",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "css",
+		"deps": {
+			"internals": ["media-query", "string-lights-core"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": ["ResizeObserver", "getBoundingClientRect", "matchMedia"],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["StringLights"],
+		"loc": 134,
+		"testFiles": ["string-lights-core.test.ts", "StringLights.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The styles live in a sibling `string-lights.css` imported by the component, with the Svelte scoped rules anchored under the root class; the bulb and wire geometry comes from the shared `string-lights-core.ts`, byte-identical to the Svelte copy."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "frost-glass",
+		"sveltePath": "src/lib/fancy-ui/frost-glass",
+		"reactPath": "react/src/components/frost-glass",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "frost-glass-core"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"visibilitychange",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": false,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["FrostGlass"],
+		"loc": 146,
+		"testFiles": ["frost-glass-core.test.ts", "FrostGlass.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The engine is created with `releaseContext: false`: Strict Mode and Fast Refresh run the mount effect twice on the same `<canvas>`, and a lost WebGL context cannot be restored. Svelte and Vue keep the default and lose the context on unmount.",
+			"The stand-in frost is rendered conditionally from a `ready` state instead of reading the engine reference in the template, since a ref change does not re-render.",
+			"The blur layer's declarations are converted to a React style object (`-webkit-mask-image` becomes `WebkitMaskImage`) before they are applied."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "ornament",
+		"sveltePath": "src/lib/fancy-ui/ornament",
+		"reactPath": "react/src/components/ornament",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "ornament-core"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"visibilitychange",
+			"pointer-events",
+			"keyboard"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": false,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["Ornament"],
+		"loc": 166,
+		"testFiles": ["ornament-core.test.ts", "Ornament.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The engine is created with `releaseContext: false`: Strict Mode and Fast Refresh run the mount effect twice on the same `<canvas>`, and a lost WebGL context cannot be restored. Svelte and Vue keep the default and lose the context on unmount.",
+			"The stand-in sphere is rendered conditionally from a `ready` state instead of reading the engine reference in the template, since a ref change does not re-render."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "gift-reveal",
+		"sveltePath": "src/lib/fancy-ui/gift-reveal",
+		"reactPath": "react/src/components/gift-reveal",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "motion",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "css",
+		"deps": {
+			"internals": [
+				"media-query",
+				"use-inert-attribute",
+				"use-live-ref",
+				"use-id",
+				"gift-reveal-core"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": ["matchMedia"],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["GiftReveal"],
+		"loc": 241,
+		"testFiles": ["gift-reveal-core.test.ts", "GiftReveal.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`open` is no longer `bind:open`: it is the controlled/uncontrolled pair `open` + `defaultOpen` (default `false`) + `onOpenChange`, the same split as Switch.",
+			"`onopen` and `onclose` are named `onOpen` and `onClose`, following the package-wide camelCase convention for callbacks; they fire when the box starts to open or close, whoever changed the state.",
+			"`class` → `className` (PORTING.md).",
+			"The component forwards a ref to its root element, which the Svelte source does not expose; the styles live in a sibling `gift-reveal.css` imported by the component, with the Svelte scoped rules anchored under the root class."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]
