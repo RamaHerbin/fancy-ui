@@ -464,6 +464,8 @@ export function createSnowfall(
 		return Number.isFinite(value) ? Math.min(1, Math.max(0, value)) : 0;
 	}
 
+	let pageBlend: "glow" | "normal" | null = null;
+
 	function draw(): void {
 		if (destroyed || contextLost || !gpu) return;
 		resize();
@@ -472,7 +474,14 @@ export function createSnowfall(
 		const cssHeight = Math.max(1, canvas.clientHeight);
 		const rgb = parseHexColor(live.color, [0.957, 0.969, 1]);
 		const wind = Math.max(-1, Math.min(1, Number.isFinite(live.wind) ? live.wind : 0));
-		if (resolveBlend(live.blend, rgb) === "glow") {
+		const mode = resolveBlend(live.blend, rgb);
+		if (mode !== pageBlend) {
+			// The framebuffer blend only covers flake over flake; the canvas itself
+			// has to screen onto the page for `glow` to stay lightening-only there.
+			pageBlend = mode;
+			canvas.style.mixBlendMode = mode === "glow" ? "screen" : "";
+		}
+		if (mode === "glow") {
 			// Screen: lightens like light does, and overlapping flakes never clip to a flat white.
 			context.blendFuncSeparate(
 				context.ONE,
@@ -622,6 +631,7 @@ export function createSnowfall(
 			}
 			resizeObserver?.disconnect();
 			intersectionObserver?.disconnect();
+			canvas.style.mixBlendMode = "";
 			if (!contextLost) releaseGpu();
 			if (releaseContext) context.getExtension("WEBGL_lose_context")?.loseContext();
 		},

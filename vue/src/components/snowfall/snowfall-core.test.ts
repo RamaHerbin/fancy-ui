@@ -307,6 +307,19 @@ describe("createSnowfall", () => {
 		engine.destroy();
 	});
 
+	it("screens the canvas onto the page for glow, and only then", () => {
+		const { gl } = fakeGl();
+		const canvas = canvasWith(gl);
+		const engine = createSnowfall({ canvas }, { paused: true })!;
+		expect(canvas.style.mixBlendMode).toBe("screen");
+		engine.setOptions({ blend: "normal" });
+		expect(canvas.style.mixBlendMode).toBe("");
+		engine.setOptions({ blend: "glow" });
+		expect(canvas.style.mixBlendMode).toBe("screen");
+		engine.destroy();
+		expect(canvas.style.mixBlendMode).toBe("");
+	});
+
 	it("rebuilds its GL objects when a lost context comes back", () => {
 		const { gl, ledger } = fakeGl();
 		const canvas = canvasWith(gl);
