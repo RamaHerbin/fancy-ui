@@ -4,24 +4,16 @@ on:
   # Run on regular PRs targeting main or develop
   pull_request:
     branches: [main, develop]
-  # Run on the automated Changesets release PR (opened by github-actions[bot]).
-  # pull_request_target runs the workflow from the base branch so the latest
-  # workflow file is always used, even for bot-created head branches.
-  pull_request_target:
-    branches: [main]
 
-# pull_request_target exposes secrets and a writable token to a job that checks
-# out head code, so keep the default grant read-only. Nothing here needs more.
+# Every job checks out pull request code, so keep the default grant read-only.
+# Nothing here needs more.
 permissions:
   contents: read
 
 # One run per pull request and event: a new push cancels the run still going
 # for the previous head. Without this, every `update-branch` or follow-up commit
 # added a full run next to a stale one, and a day of forty pull requests queued
-# behind runs whose result nobody would read (same pattern as e2e.yml). The
-# event name is part of the key because the release PR fires both
-# pull_request and pull_request_target for the same number, and the two must
-# not cancel each other: `main` requires the checks of the one that runs.
+# behind runs whose result nobody would read (same pattern as e2e.yml).
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -29,21 +21,11 @@ concurrency:
 jobs:
   check:
     name: Type-check & test
-    # Skip duplicate runs: for pull_request_target only run on the release branch;
-    # for pull_request run on everything else.
-    # head_ref is just a branch name and a fork can use any name it likes, so the
-    # head-repo check is what actually keeps untrusted code out of this job.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          # For pull_request_target, check out the actual head commit (not base)
           ref: ${{ github.event.pull_request.head.sha }}
 
       # Same pnpm major as release.yml, which needs 11 to publish through npm
@@ -135,13 +117,6 @@ jobs:
     # from the other jobs. It used to wait for `check` only so that a failure
     # here could be read as "about the previews" — the failure classes in the
     # summary say that on their own, and the wait cost seven minutes of wall.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     # A shard is 6 to 9 minutes; twice that is a hung preview server, not a slow run.
     timeout-minutes: 20
@@ -217,13 +192,7 @@ jobs:
     # merged file is uploaded under the name a single run used, so the nightly
     # baseline and anyone reading artifacts keep one place to look.
     #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      !cancelled() && (
-        (github.event_name == 'pull_request_target' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.head_ref == 'changeset-release/main') ||
-        (github.event_name == 'pull_request'))
+    if: ${{ !cancelled() }}
     needs: [preview-health]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -266,12 +235,6 @@ jobs:
 
   react:
     name: React package
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -387,13 +350,6 @@ jobs:
     # resolving the workspace's React 19 through Node, which puts two copies of
     # React in one tree and fails 300 tests for a reason that is not the
     # package's. Overriding makes the whole graph agree.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -456,12 +412,6 @@ jobs:
 
   vue:
     name: Vue package
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -528,12 +478,6 @@ jobs:
 
   vue-3-5:
     name: Vue package — Vue 3.5 floor
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -583,13 +527,6 @@ jobs:
     # nuxt/test/fixtures (SSR HTML, client chunks, and computed styles in a
     # browser), so the job builds fancy-ui-vue first: the module, its manifest
     # and the fixtures all resolve the package through its built dist.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -659,11 +596,6 @@ jobs:
 
   changeset:
     name: Changeset present
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -715,13 +647,6 @@ jobs:
     # itself (about a minute), which is why there is no `needs` on the package
     # jobs: the ordering only served to read a failure as "about the published
     # shape", and the summary table says that already.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     # The cap stops a hung server from holding a runner for hours.
     timeout-minutes: 15
