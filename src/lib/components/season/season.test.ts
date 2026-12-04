@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activeSeason, seasonFromSearch } from "./season.js";
+import { activeSeason, seasonFromSearch, snowOnPath } from "./season.js";
 
 /** Local-time date; months are 1-based here for readability. */
 function day(year: number, month: number, date: number, hour = 12): Date {
@@ -44,5 +44,15 @@ describe("seasonFromSearch", () => {
 	it("leaves the date in charge otherwise", () => {
 		expect(seasonFromSearch("")).toBeUndefined();
 		expect(seasonFromSearch("?season=summer")).toBeUndefined();
+	});
+});
+
+describe("snowOnPath", () => {
+	it("snows on the introduction page only", () => {
+		expect(snowOnPath("/docs/getting-started/introduction")).toBe(true);
+		expect(snowOnPath("/docs/getting-started/introduction/")).toBe(true);
+		expect(snowOnPath("/")).toBe(false);
+		expect(snowOnPath("/docs/getting-started/installation")).toBe(false);
+		expect(snowOnPath("/docs/components/snowfall")).toBe(false);
 	});
 });
