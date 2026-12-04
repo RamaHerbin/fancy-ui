@@ -14,6 +14,7 @@
 	import { FrameworkSwitch } from "$lib/components/site/index.js";
 	import { PACKAGE_VERSION } from "$lib/site.js";
 	import { SEARCH_SUGGESTIONS } from "./suggestions.js";
+	import SeasonLink from "$lib/components/season/SeasonLink.svelte";
 
 	interface Props {
 		/** Library component count, from the page data. */
@@ -33,7 +34,7 @@
 	<section class="hero" bind:this={heading} aria-labelledby="home-title">
 		<div class="copy">
 			<p class="eyebrow fx-mono">
-				<span class="eyebrow-mark">FANCY UI</span> / v{PACKAGE_VERSION}
+				<span class="eyebrow-mark">FANCY UI</span> / v{PACKAGE_VERSION}<SeasonLink />
 			</p>
 			<h1 id="home-title">
 				Interfaces <br />that <IridescentText {paused} follow={heading}

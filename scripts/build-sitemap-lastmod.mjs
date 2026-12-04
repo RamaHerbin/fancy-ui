@@ -49,6 +49,7 @@ const STATIC_SOURCES = {
 	"/docs/components": ["src/routes/docs/components/+page.svelte"],
 	"/docs/recipes": ["src/routes/docs/recipes", "src/lib/docs/recipes"],
 	"/inspiration": ["src/routes/inspiration/+page.svelte", "src/lib/inspiration"],
+	"/christmas": ["src/routes/christmas", "src/lib/components/christmas"],
 	"/docs/getting-started/introduction": [
 		"src/routes/docs/getting-started/introduction",
 		"src/lib/components/docs/IntroductionPage.svelte",
