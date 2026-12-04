@@ -619,6 +619,89 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 			description: "Toggle the reveal manually with the revealed prop.",
 		},
 	],
+	snowfall: [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "Snow falling over a dark evening gradient, with text above it.",
+		},
+		{
+			name: "LightBackground",
+			title: "Light Background",
+			description: "A dark flake colour paints the snow over a white page so it stays visible.",
+		},
+		{
+			name: "Weather",
+			title: "Weather",
+			description: "A calm night and a blizzard, set with density, speed, wind and size.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"string-lights": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "Warm white bulbs on a sagging wire, a slow wave of light.",
+		},
+		{
+			name: "Festive",
+			title: "Festive",
+			description: "Five colours in turn across two drapes, each bulb flickering on its own.",
+		},
+		{
+			name: "Patterns",
+			title: "Patterns",
+			description:
+				"The five light patterns side by side: wave, alternate, breathe, twinkle and steady.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"frost-glass": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A photo card iced over at the edges; move the pointer across it to melt a trail.",
+		},
+		{
+			name: "PricingCard",
+			title: "Pricing Card",
+			description: "A seasonal preset on a pricing card: less reach, brighter glints, a bluer ice.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	ornament: [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "A glass bauble on its thread; hover to nudge it, drag to swing it.",
+		},
+		{
+			name: "Finishes",
+			title: "Finishes",
+			description:
+				"Gloss, matte and glitter finishes with stripe and dot bands, on threads of different lengths.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"gift-reveal": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "Click the box: the ribbon unties, the lid lifts and a card rises out.",
+		},
+		{
+			name: "Controlled",
+			title: "Controlled",
+			description: 'Open and close the box from a button with trigger="manual" and bind:open.',
+		},
+		{
+			name: "Surprise",
+			title: "Surprise",
+			description: "A festive palette that opens once, leaving the coupon out.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"line-reveal": [
 		{
 			name: "BasicUsage",

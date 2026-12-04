@@ -10,7 +10,7 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 ![Vue](https://img.shields.io/badge/Vue-3.5+-42B883?logo=vuedotjs&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-155-8B5CF6)
+![Components](https://img.shields.io/badge/Components-160-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,10 +40,10 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 
 ## Features
 
-- **155 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **160 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic Vue 3.5** &mdash; `<script setup>` single-file components, reactive props destructuring, `defineModel` for every bindable (`v-model:<name>`), snippets as named and scoped slots, `defineExpose` wherever the Svelte source exposes a `ref`; every other prop keeps its Svelte name
-- **Same components, three frameworks** &mdash; All 155 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-react`](https://github.com/RamaHerbin/fancy-ui/tree/main/react#readme) the React edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 160 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-react`](https://github.com/RamaHerbin/fancy-ui/tree/main/react#readme) the React edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, clean hydration under Nuxt, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` composables; silent until the user turns it on
@@ -148,7 +148,7 @@ Those two imports are the whole setup. `tailwind.css` also declares every semant
 Out of the box the package follows the operating-system preference: `dark:` utilities and the components' `light-dark()` colours both switch with `prefers-color-scheme`, so an app that never touches dark mode already looks right on a dark desktop. To control it yourself, put `dark` or `light` on `<html>` (or on any ancestor of the subtree you want to force) and both halves follow the class instead:
 
 ```html
-<html class="dark">
+<html class="dark"></html>
 ```
 
 `tailwind.css` is what makes that work, in three parts: it declares the `.dark` token block, it declares a `dark` variant that matches a `.dark` ancestor OR the media query (unless a `.light` ancestor opts out), and it sets `color-scheme: light dark` on `:root` with `.dark` / `.light` overrides so the components' `light-dark()` colours &mdash; and the browser's own form controls, scrollbars and caret &mdash; resolve the same way. An app that declares its own `@custom-variant dark` after the import keeps its own definition.
@@ -225,14 +225,14 @@ The consumer app under `examples/` is `nuxt-app`, which resolves `fancy-ui-vue` 
 
 `build` does more than build. After Vite and `vue-tsc` it runs six scripts in `vue/scripts/`, each guarding something no other gate can see:
 
-| Script                      | What it stops                                                                                                                                                              |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Script                      | What it stops                                                                                                                                                                    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `strip-dts-css-imports.mjs` | `vue-tsc` copies each component's `import "./x.css"` into its `.d.ts`, naming a file dist does not ship &mdash; one TS2307 per component for any consumer without `skipLibCheck` |
-| `check-dist-names.mjs`      | a minified build shipping `AnimatedBeam` as `const ut = ...` in every consumer's devtools tree and stack traces                                                            |
-| `prune-orphan-dts.mjs`      | a declaration under `dist/internals/` with no runtime module behind it, typing an import that cannot load                                                                  |
-| `check-dist-shape.mjs`      | a test rig reaching the tarball, a declaration pointing at a file that is not there, an SFC without `<script setup>`, a bare import of a package nobody declared           |
-| `smoke-dist.mjs`            | the built artifact never being executed: it imports every module with no DOM, server-renders each component export, and holds a gzip budget over the emitted JS and CSS    |
-| `ensure-styles-css.mjs`     | the `./styles.css` subpath being declared while no stylesheet was emitted                                                                                                  |
+| `check-dist-names.mjs`      | a minified build shipping `AnimatedBeam` as `const ut = ...` in every consumer's devtools tree and stack traces                                                                  |
+| `prune-orphan-dts.mjs`      | a declaration under `dist/internals/` with no runtime module behind it, typing an import that cannot load                                                                        |
+| `check-dist-shape.mjs`      | a test rig reaching the tarball, a declaration pointing at a file that is not there, an SFC without `<script setup>`, a bare import of a package nobody declared                 |
+| `smoke-dist.mjs`            | the built artifact never being executed: it imports every module with no DOM, server-renders each component export, and holds a gzip budget over the emitted JS and CSS          |
+| `ensure-styles-css.mjs`     | the `./styles.css` subpath being declared while no stylesheet was emitted                                                                                                        |
 
 `test:scripts` runs `dist-gates.test.mjs`, which tests the gates' own logic (what counts as a component, what the sweep counts) so a gate cannot go quiet without a test noticing. `check-matrix.mjs` (`check:matrix`) holds the migration matrix to the Svelte reference, and `vue-floor-consumer.mjs` is the CI-only floor check above; neither is part of `build`.
 
@@ -407,7 +407,7 @@ Components are named by their exported Vue name.
 
 | Technology                                   | Version | Purpose             |
 | -------------------------------------------- | ------- | ------------------- |
-| [Vue](https://vuejs.org)                    | 3.5     | UI framework        |
+| [Vue](https://vuejs.org)                     | 3.5     | UI framework        |
 | [Tailwind CSS](https://tailwindcss.com)      | 4       | Styling             |
 | [TypeScript](https://www.typescriptlang.org) | 5       | Type safety         |
 | [Vite](https://vite.dev)                     | 7       | Library build       |

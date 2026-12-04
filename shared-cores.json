@@ -1161,5 +1161,55 @@
 			"react": "react/src/components/sun-switch/sun-switch-hdr.ts",
 			"vue": "vue/src/components/sun-switch/sun-switch-hdr.ts"
 		}
+	},
+	{
+		"id": "snowfall/snowfall-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/snowfall/snowfall-core.ts",
+			"react": "react/src/components/snowfall/snowfall-core.ts",
+			"vue": "vue/src/components/snowfall/snowfall-core.ts"
+		}
+	},
+	{
+		"id": "string-lights/string-lights-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/string-lights/string-lights-core.ts",
+			"react": "react/src/components/string-lights/string-lights-core.ts",
+			"vue": "vue/src/components/string-lights/string-lights-core.ts"
+		}
+	},
+	{
+		"id": "frost-glass/frost-glass-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/frost-glass/frost-glass-core.ts",
+			"react": "react/src/components/frost-glass/frost-glass-core.ts",
+			"vue": "vue/src/components/frost-glass/frost-glass-core.ts"
+		}
+	},
+	{
+		"id": "ornament/ornament-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/ornament/ornament-core.ts",
+			"react": "react/src/components/ornament/ornament-core.ts",
+			"vue": "vue/src/components/ornament/ornament-core.ts"
+		}
+	},
+	{
+		"id": "gift-reveal/gift-reveal-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/gift-reveal/gift-reveal-core.ts",
+			"react": "react/src/components/gift-reveal/gift-reveal-core.ts",
+			"vue": "vue/src/components/gift-reveal/gift-reveal-core.ts"
+		}
 	}
 ]
