@@ -1,9 +1,10 @@
 {
 	"static": {
-		"/": "2026-10-22",
+		"/": "2026-12-04",
 		"/docs/components": "2026-10-22",
 		"/docs/recipes": "2026-10-21",
 		"/inspiration": "2026-10-23",
+		"/christmas": "2026-12-04",
 		"/docs/getting-started/introduction": "2026-10-22",
 		"/docs/getting-started/installation": "2026-10-23",
 		"/docs/getting-started/copy-source": "2026-10-24",
