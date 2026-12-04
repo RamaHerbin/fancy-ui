@@ -99,7 +99,7 @@
 		"@types/three": "^0.183.1",
 		"@vitejs/plugin-react": "^4.6.0",
 		"@webgpu/types": "^0.1.71",
-		"jsdom": "^26.1.0",
+		"jsdom": "^31.0.1",
 		"publint": "^0.3.18",
 		"react": "^19.1.0",
 		"react-dom": "^19.1.0",
