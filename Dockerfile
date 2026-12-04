@@ -8,7 +8,7 @@
 #   docker build -t fancy-ui-site .
 #   docker run --rm -p 3000:3000 -e ORIGIN=http://localhost:3000 fancy-ui-site
 
-FROM node:24-slim AS build
+FROM node:26-slim AS build
 WORKDIR /app
 RUN corepack enable && corepack prepare pnpm@11.5.1 --activate
 ENV CI=1
@@ -26,7 +26,7 @@ RUN pnpm exec svelte-kit sync && pnpm build
 # The Node adapter bundles devDependencies and leaves `dependencies` external.
 RUN rm -rf node_modules && pnpm install --prod --frozen-lockfile --filter fancy-ui-svelte --ignore-scripts
 
-FROM node:24-slim
+FROM node:26-slim
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000
 COPY --from=build /app/package.json /app/vercel.json ./
