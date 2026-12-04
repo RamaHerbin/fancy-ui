@@ -13,6 +13,7 @@ const PAGES = [
 	"/docs/getting-started/installation",
 	"/inspiration",
 	"/inspiration/saved",
+	"/christmas",
 ];
 
 // On a mobile-emulated page the layout viewport widens to fit overflowing

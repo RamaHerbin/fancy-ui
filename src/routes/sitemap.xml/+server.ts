@@ -28,6 +28,7 @@ const STATIC_PATHS = [
 	"/docs/components",
 	"/docs/recipes",
 	"/inspiration",
+	"/christmas",
 	"/docs/getting-started/introduction",
 	"/docs/getting-started/installation",
 	"/docs/getting-started/copy-source",
