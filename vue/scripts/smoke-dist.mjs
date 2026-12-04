@@ -50,7 +50,7 @@ const dist = new URL("dist/", root);
  * actual size approaches either ceiling.
  */
 const BUDGET_GZIP_JS = 720 * 1024;
-const BUDGET_GZIP_CSS = 100 * 1024;
+const BUDGET_GZIP_CSS = 110 * 1024;
 
 /**
  * Raised by every porting wave. It starts at zero so the gate is green on the

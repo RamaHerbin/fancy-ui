@@ -1,5 +1,19 @@
 # fancy-ui-react
 
+## 0.8.0
+
+_The first-snow release._
+
+Five pieces for the cold months, usable all year. Snow falls with depth, the near flakes soft and out of focus. A string of warm bulbs hangs on a sagging wire. Frost grows in from the edges of a pane, melts where the pointer passes and freezes back. A glass bauble sways on its thread and can be pushed. A wrapped box unties, lifts its lid and lets your content rise out in a warm light.
+
+### Minor Changes
+
+- 27fbb80: Add five winter-ready components. Snowfall paints falling snow with real depth in one WebGL draw call: far flakes small and sharp, near flakes soft out-of-focus discs, with sway, gusting wind and twinkle. StringLights hangs a string of glowing bulbs on a sagging wire, with five CSS-only light patterns that read on both dark and light backgrounds. FrostGlass ices over the edges of a pane with frost crystals that grow in, melt under the pointer and freeze back. Ornament is a glass bauble on a thread, drawn in WebGL, that sways, can be nudged or dragged, swings back and settles. GiftReveal is a wrapped 3D gift box drawn with CSS only, which unties, lifts its lid and releases a warm light as your content rises out. The engines are framework-free cores shared byte-identical by the three packages, reduced motion shows a still frame, and the WebGL components fall back to CSS when WebGL is unavailable.
+
+### Patch Changes
+
+- 4c8ccdc: The npm page of both packages now links to the documentation site as its homepage, instead of the package folder in the repository.
+
 ## 0.7.1
 
 _The still release._

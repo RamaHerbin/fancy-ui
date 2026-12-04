@@ -338,6 +338,7 @@ export default {
 	"skin.beta": "ベータ",
 	"a11y.changeSkin": "スキンを変更",
 	"a11y.sound": "サウンド",
+	"a11y.season": "冬の飾り付け",
 	"retro.explorer": "エクスプローラー",
 	"retro.start": "スタート",
 	"retro.tagline":

@@ -3759,6 +3759,383 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	snowfall: {
+		name: "Snowfall",
+		slug: "snowfall",
+		description:
+			"Falling snow with real depth: far flakes small and sharp, near flakes soft out-of-focus discs, with sway, gusting wind and twinkle. One WebGL draw call",
+		category: "backgrounds",
+		group: "fancy",
+		status: "done",
+		tags: [
+			"snow",
+			"particles",
+			"webgl",
+			"bokeh",
+			"depth-of-field",
+			"background",
+			"winter",
+			"ambient",
+		],
+		props: [
+			{
+				name: "density",
+				type: "number",
+				default: "45",
+				description: "Flakes per 100 000 CSS px² of the area. The total is capped at 1600",
+			},
+			{
+				name: "speed",
+				type: "number",
+				default: "1",
+				description: "Time multiplier for every motion. 0 holds the flakes in place",
+			},
+			{
+				name: "wind",
+				type: "number",
+				default: "0.15",
+				description: "Horizontal drift, -1 (to the left) to 1 (to the right)",
+			},
+			{
+				name: "depth",
+				type: "number",
+				default: "0.8",
+				description:
+					"0 puts every flake at the same distance; 1 spreads them from far and sharp to near and soft",
+			},
+			{
+				name: "size",
+				type: "number",
+				default: "1",
+				description: "Multiplier on every flake's size",
+			},
+			{
+				name: "color",
+				type: "string",
+				default: '"#f4f7ff"',
+				description: "Flake colour, #rgb or #rrggbb",
+			},
+			{
+				name: "glow",
+				type: "number",
+				default: "0.5",
+				description: "Soft halo around the sharp flakes, 0 to 1",
+			},
+			{
+				name: "blend",
+				type: '"auto" | "glow" | "normal"',
+				default: '"auto"',
+				description:
+					"glow lightens the page, normal paints over it, auto picks from the brightness of color",
+			},
+			{
+				name: "seed",
+				type: "number",
+				default: "1",
+				description: "Same seed, same flakes",
+			},
+			{
+				name: "paused",
+				type: "boolean",
+				default: "false",
+				description: "Hold the snow still without tearing it down",
+			},
+		],
+	},
+
+	"string-lights": {
+		name: "StringLights",
+		slug: "string-lights",
+		description:
+			"A string of glowing bulbs hanging on a sagging wire, with five CSS-only light patterns that read as light on both dark and light backgrounds",
+		category: "effects",
+		group: "fancy",
+		status: "done",
+		tags: ["lights", "bulbs", "glow", "string", "decorative", "seasonal", "svg", "css-animation"],
+		props: [
+			{
+				name: "count",
+				type: "number",
+				default: "14",
+				description: "Number of bulbs on the whole string",
+			},
+			{
+				name: "swags",
+				type: "number",
+				default: "1",
+				description: "Number of drapes across the width. 2 adds one anchor in the middle",
+			},
+			{
+				name: "sag",
+				type: "number",
+				default: "40",
+				description: "Depth of each drape below its two anchors, in px",
+			},
+			{
+				name: "colors",
+				type: "string[]",
+				default: '["#ffd59a"]',
+				description: "Bulb colours, given out in turn along the string",
+			},
+			{
+				name: "pattern",
+				type: '"wave" | "alternate" | "breathe" | "twinkle" | "steady"',
+				default: '"wave"',
+				description: "How the bulbs light up over time",
+			},
+			{
+				name: "speed",
+				type: "number",
+				default: "1",
+				description: "Speed multiplier for the pattern. 0 holds every bulb lit",
+			},
+			{
+				name: "size",
+				type: "number",
+				default: "12",
+				description: "Diameter of the glass, in px",
+			},
+			{
+				name: "glow",
+				type: "number",
+				default: "0.7",
+				description: "Strength and reach of the light around each bulb, 0 to 1",
+			},
+			{
+				name: "seed",
+				type: "number",
+				default: "1",
+				description: "Seed for the twinkle pattern. Same seed, same flicker",
+			},
+		],
+	},
+
+	"frost-glass": {
+		name: "FrostGlass",
+		slug: "frost-glass",
+		description:
+			"A pane whose edges ice over with frost crystals that grow in, melt under the pointer and freeze back",
+		category: "cards",
+		group: "fancy",
+		status: "done",
+		tags: [
+			"webgl",
+			"shader",
+			"frost",
+			"ice",
+			"glass",
+			"card",
+			"interactive",
+			"pointer",
+			"seasonal",
+		],
+		props: [
+			{
+				name: "coverage",
+				type: "number",
+				default: "0.45",
+				description: "How far the frost reaches toward the centre, 0..1 of the half short side",
+			},
+			{
+				name: "growth",
+				type: "number",
+				default: "2.4",
+				description: "Seconds the frost takes to grow in from the edges on mount. 0 shows it grown",
+			},
+			{
+				name: "melt",
+				type: "boolean",
+				default: "true",
+				description: "The pointer melts a trail through the frost",
+			},
+			{
+				name: "refreeze",
+				type: "number",
+				default: "4",
+				description: "Seconds a fully melted spot takes to freeze over again",
+			},
+			{
+				name: "tint",
+				type: "string",
+				default: '"#cfe6ff"',
+				description: "Cold tint of the ice, #rgb or #rrggbb",
+			},
+			{
+				name: "sparkle",
+				type: "number",
+				default: "0.5",
+				description: "Strength of the slow glints on the crystal ridges, 0..1",
+			},
+			{
+				name: "blur",
+				type: "number",
+				default: "3",
+				description: "Blur behind the frost, in pixels. 0 turns it off",
+			},
+			{
+				name: "seed",
+				type: "number",
+				default: "7",
+				description: "Picks the crystal layout. The same seed always grows the same frost",
+			},
+		],
+		slots: [{ name: "children", description: "The pane's content" }],
+	},
+
+	ornament: {
+		name: "Ornament",
+		slug: "ornament",
+		description:
+			"A glass bauble hanging from a thread, drawn in WebGL, that sways, can be nudged or dragged, swings back and settles",
+		category: "effects",
+		group: "fancy",
+		status: "done",
+		tags: ["webgl", "shader", "physics", "pendulum", "seasonal", "interactive", "glass"],
+		props: [
+			{
+				name: "color",
+				type: "string",
+				default: '"#b9c0cc"',
+				description: "Colour of the glass, #rgb or #rrggbb",
+			},
+			{
+				name: "finish",
+				type: '"gloss" | "matte" | "glitter"',
+				default: '"gloss"',
+				description: "Surface: clear glass, soft velvet or fine glitter",
+			},
+			{
+				name: "band",
+				type: '"none" | "stripe" | "dots"',
+				default: '"none"',
+				description: "Metallic band around the equator",
+			},
+			{
+				name: "size",
+				type: "number",
+				default: "120",
+				description: "Diameter of the sphere in CSS pixels. The box is twice as wide",
+			},
+			{
+				name: "threadLength",
+				type: "number",
+				default: "96",
+				description: "Length of the thread above the cap, in CSS pixels",
+			},
+			{
+				name: "swing",
+				type: "number",
+				default: "0.2",
+				description: "Idle sway, 0..1. 0 hangs perfectly still at rest",
+			},
+			{
+				name: "interactive",
+				type: "boolean",
+				default: "true",
+				description:
+					"Hover nudges, drag and arrow keys move it. Off: decorative and hidden from assistive tech",
+			},
+			{
+				name: "glow",
+				type: "number",
+				default: "0.5",
+				description: "Strength of the soft halo behind the sphere, 0..1",
+			},
+			{
+				name: "seed",
+				type: "number",
+				default: "1",
+				description:
+					"Seed for the glitter, the resting turn and the sway phase. Read once, on mount",
+			},
+			{
+				name: "label",
+				type: "string",
+				default: '"Swing the ornament"',
+				description: "Accessible name while interactive",
+			},
+		],
+	},
+
+	"gift-reveal": {
+		name: "GiftReveal",
+		slug: "gift-reveal",
+		description:
+			"A wrapped 3D gift box, drawn with CSS only, that unties, lifts its lid and releases a warm light as your content rises out",
+		category: "effects",
+		group: "fancy",
+		status: "done",
+		tags: ["gift", "reveal", "3d", "css", "surprise", "unbox", "celebration", "interactive"],
+		props: [
+			{
+				name: "open",
+				type: "boolean",
+				default: "false",
+				description: "Whether the box is open; bindable",
+			},
+			{
+				name: "trigger",
+				type: '"click" | "manual"',
+				default: '"click"',
+				description:
+					"What opens the box. click: the box is a button (click, tap, Enter or Space). manual: only the open prop does",
+			},
+			{
+				name: "once",
+				type: "boolean",
+				default: "false",
+				description: "Once opened, a press cannot close it again (the open prop still can)",
+			},
+			{
+				name: "color",
+				type: "string",
+				default: '"#26324d"',
+				description: "Wrapping paper colour, #rgb or #rrggbb",
+			},
+			{
+				name: "ribbonColor",
+				type: "string",
+				default: '"#e9d6ad"',
+				description: "Ribbon and bow colour, #rgb or #rrggbb",
+			},
+			{
+				name: "glowColor",
+				type: "string",
+				default: '"#ffd28a"',
+				description: "Colour of the light that rises out of the box, #rgb or #rrggbb",
+			},
+			{
+				name: "size",
+				type: "number",
+				default: "160",
+				description: "Box width in pixels. The component is 1.8 × this wide and 2.1 × tall",
+			},
+			{
+				name: "speed",
+				type: "number",
+				default: "1",
+				description: "Playback speed multiplier: 2 plays twice as fast",
+			},
+			{
+				name: "label",
+				type: "string",
+				default: '"Open"',
+				description: "Accessible name of the box button",
+			},
+			{
+				name: "onopen",
+				type: "() => void",
+				description: "Called when the box starts to open, whatever opened it",
+			},
+			{
+				name: "onclose",
+				type: "() => void",
+				description: "Called when the box starts to close, whatever closed it",
+			},
+		],
+		slots: [{ name: "children", description: "The revealed content" }],
+	},
+
 	"liquid-text": {
 		name: "LiquidText",
 		slug: "liquid-text",

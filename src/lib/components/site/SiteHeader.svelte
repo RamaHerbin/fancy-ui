@@ -17,6 +17,8 @@
 	import { KNOWN_IDS } from "$lib/inspiration/catalog.js";
 	import { GITHUB_URL } from "$lib/site.js";
 	import MotionToggle from "./MotionToggle.svelte";
+	import SeasonToggle from "$lib/components/season/SeasonToggle.svelte";
+	import SeasonStrand from "$lib/components/season/SeasonStrand.svelte";
 
 	type Section = "inspiration" | "components" | "docs";
 
@@ -70,6 +72,10 @@
 	<span class="spacer"></span>
 
 	<div class="tools">
+		<!-- Seasonal switch: first in the row, so appearing after mount only
+		     shrinks the spacer; nothing else moves. -->
+		<SeasonToggle variant="site" />
+
 		<a href="/inspiration/saved" class="saved">
 			<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
 				<path
@@ -128,6 +134,10 @@
 			aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg
 		>
 	</button>
+
+	<!-- Seasonal light strand: takes no room. Lifted over the header's empty lower
+	     band, because the hero's eyebrow line starts right under the header. -->
+	<SeasonStrand lift={10} />
 </header>
 
 <Sheet bind:open={menuOpen} side="right" size="sm" title="FancyUI" class="dark">
@@ -154,6 +164,7 @@
 			class="rounded-[6px] px-2 py-2.5 hover:bg-white/5">GitHub ↗</a
 		>
 		<div class="px-2 py-2.5"><MotionToggle /></div>
+		<div class="px-2 py-2.5 empty:hidden"><SeasonToggle variant="menu" /></div>
 	</nav>
 	{#snippet footer()}
 		<Button href="/docs" class="w-full">Get started</Button>
@@ -162,6 +173,8 @@
 
 <style>
 	.sh {
+		/* Positioned only to anchor the seasonal strand; no z-index, no new layer. */
+		position: relative;
 		display: flex;
 		align-items: center;
 		gap: 36px;
@@ -288,6 +301,7 @@
 		.saved,
 		.github,
 		.tools :global(.mt),
+		.tools :global(.st),
 		.tools :global(.ft-btn) {
 			display: none;
 		}

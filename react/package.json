@@ -1,6 +1,6 @@
 {
 	"name": "fancy-ui-react",
-	"version": "0.7.1",
+	"version": "0.8.0",
 	"description": "Animated UI components for React — the React counterpart of fancy-ui-svelte. WebGL, GSAP and CSS motion, styled with Tailwind CSS v4.",
 	"license": "MIT",
 	"author": "Rama Herbin",
@@ -19,7 +19,7 @@
 		"tailwindcss"
 	],
 	"type": "module",
-	"homepage": "https://github.com/RamaHerbin/fancy-ui/tree/main/react",
+	"homepage": "https://fancy-ui.rama.app",
 	"bugs": {
 		"url": "https://github.com/RamaHerbin/fancy-ui/issues"
 	},

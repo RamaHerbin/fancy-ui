@@ -336,6 +336,7 @@ export default {
 	"skin.beta": "बीटा",
 	"a11y.changeSkin": "स्किन बदलें",
 	"a11y.sound": "ध्वनि",
+	"a11y.season": "सर्दियों की सजावट",
 	"retro.explorer": "एक्सप्लोरर",
 	"retro.start": "स्टार्ट",
 	"retro.tagline": "Svelte 5 के लिए एनिमेटेड कंपोनेंट — कॉपी-पेस्ट के लिए आसान।",

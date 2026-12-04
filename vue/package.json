@@ -1,6 +1,6 @@
 {
 	"name": "fancy-ui-vue",
-	"version": "0.4.1",
+	"version": "0.5.0",
 	"description": "Animated UI components for Vue — the Vue counterpart of fancy-ui-svelte. WebGL, GSAP and CSS motion, styled with Tailwind CSS v4.",
 	"license": "MIT",
 	"author": "Rama Herbin",
@@ -20,7 +20,7 @@
 		"tailwindcss"
 	],
 	"type": "module",
-	"homepage": "https://github.com/RamaHerbin/fancy-ui/tree/main/vue",
+	"homepage": "https://fancy-ui.rama.app",
 	"bugs": {
 		"url": "https://github.com/RamaHerbin/fancy-ui/issues"
 	},
