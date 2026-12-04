@@ -25,3 +25,12 @@ export function seasonFromSearch(search: string): Season | null | undefined {
 	if (value === "off") return null;
 	return undefined;
 }
+
+/**
+ * Where the snow falls. Only the introduction page of the docs: on component
+ * pages it would sit behind the live previews and compete with them. The light
+ * strand under the header is not concerned and stays site-wide.
+ */
+export function snowOnPath(pathname: string): boolean {
+	return pathname.replace(/\/+$/, "") === "/docs/getting-started/introduction";
+}
