@@ -337,6 +337,7 @@ export default {
 	"skin.beta": "بتا",
 	"a11y.changeSkin": "تغییر پوسته",
 	"a11y.sound": "صدا",
+	"a11y.season": "تزئینات زمستانی",
 	"retro.explorer": "کاوشگر",
 	"retro.start": "شروع",
 	"retro.tagline": "کامپوننت‌های متحرک برای Svelte 5 — سازگار با کپی و چسباندن.",

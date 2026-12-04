@@ -301,6 +301,7 @@ export default {
 	"skin.beta": "测试版",
 	"a11y.changeSkin": "切换皮肤",
 	"a11y.sound": "音效",
+	"a11y.season": "冬季装饰",
 	"retro.explorer": "资源管理器",
 	"retro.start": "开始",
 	"retro.tagline": "面向 Svelte 5 的动画组件——便于复制粘贴。",

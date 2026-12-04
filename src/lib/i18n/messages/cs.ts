@@ -339,6 +339,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Změnit vzhled",
 	"a11y.sound": "Zvuk",
+	"a11y.season": "Zimní výzdoba",
 	"retro.explorer": "Průzkumník",
 	"retro.start": "Start",
 	"retro.tagline": "Animované komponenty pro Svelte 5 — připravené ke zkopírování.",

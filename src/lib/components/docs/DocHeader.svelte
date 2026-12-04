@@ -10,6 +10,8 @@
 	import { getRecipe } from "$lib/docs/recipes/registry.js";
 	import { GITHUB_URL } from "$lib/site.js";
 	import { SoundToggle } from "$lib/fancy-ui/sound/index.js";
+	import SeasonToggle from "$lib/components/season/SeasonToggle.svelte";
+	import SeasonStrand from "$lib/components/season/SeasonStrand.svelte";
 
 	interface Props {
 		onMenuClick?: () => void;
@@ -143,6 +145,10 @@
 
 	<!-- Right side -->
 	<div data-docs-controls class="ms-auto flex shrink-0 items-center justify-end gap-2">
+		<!-- Seasonal switch: first in the row, so when it appears after mount only
+		     the breadcrumb's free space shrinks and no other control moves. Phones
+		     skip it, like the sound switch: the current crumb needs the room. -->
+		<SeasonToggle class="hidden sm:flex" />
 		<!-- Search trigger: icon only below sm -->
 		<button
 			onclick={onSearchClick}
@@ -218,6 +224,9 @@
 			<ThemeSwitcher />
 		</div>
 	</div>
+
+	<!-- Seasonal light strand: hangs under the header, takes no room. -->
+	{#if !isRetro}<SeasonStrand />{/if}
 </header>
 
 <style>

@@ -331,6 +331,7 @@ export default {
 	"skin.beta": "베타",
 	"a11y.changeSkin": "스킨 변경",
 	"a11y.sound": "사운드",
+	"a11y.season": "겨울 장식",
 	"retro.explorer": "탐색기",
 	"retro.start": "시작",
 	"retro.tagline": "Svelte 5용 애니메이션 컴포넌트 — 복사해서 바로 쓰세요.",

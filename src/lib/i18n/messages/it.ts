@@ -340,6 +340,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Cambia skin",
 	"a11y.sound": "Suono",
+	"a11y.season": "Decorazioni invernali",
 	"retro.explorer": "Esplora risorse",
 	"retro.start": "Start",
 	"retro.tagline": "Componenti animati per Svelte 5 — pronti da copiare e incollare.",
