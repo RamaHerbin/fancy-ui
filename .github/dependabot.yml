@@ -27,11 +27,28 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # This is a library: a declared range is a promise to consumers. Only
+    # widen it when the new version falls outside it; otherwise move the
+    # lockfile alone.
+    versioning-strategy: increase-if-necessary
     # Majors change APIs or test environments and need a hand-made migration;
     # security updates still come through whatever the version jump.
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
     groups:
+      # The runtimes the components are written against change behaviour in
+      # minors (transition timing, bundle size, hydration). Each one comes as
+      # its own pull request so one regression does not block forty updates.
       minor-and-patch:
         update-types: [minor, patch]
+        exclude-patterns:
+          - svelte
+          - vue
+          - react
+          - react-dom
+          - three
+          - "@types/three"
+          - nuxt
+          - "@nuxt/*"
+          - bits-ui
