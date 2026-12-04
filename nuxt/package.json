@@ -63,7 +63,7 @@
 		"@tailwindcss/vite": "^4.1.17",
 		"fancy-ui-vue": "workspace:*",
 		"nuxt": "^4.5.0",
-		"playwright-core": "1.58.2",
+		"playwright-core": "1.65.1",
 		"publint": "^0.3.18",
 		"tailwindcss": "^4.1.17",
 		"typescript": "^5.9.3",
