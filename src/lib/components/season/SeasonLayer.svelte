@@ -1,6 +1,7 @@
 <!--
 	SeasonLayer — the snow of the seasonal dressing. Mounted once in the root
-	layout. Nothing renders before mount: the pages are prerendered and the
+	layout. It snows on the introduction page of the docs only (see
+	`snowOnPath`). Nothing renders before mount: the pages are prerendered and the
 	server knows neither the visitor's date nor their switch, so the prerendered
 	HTML carries no season markup. The Snowfall module is imported only once the
 	dressing is enabled, so a visitor out of season, switched off or with motion
@@ -18,7 +19,9 @@
 <script lang="ts">
 	import { onMount, type Component } from "svelte";
 	import { afterNavigate } from "$app/navigation";
+	import { page } from "$app/state";
 	import type { SnowfallProps } from "$lib/fancy-ui/snowfall/index.js";
+	import { snowOnPath } from "./season.js";
 	import { createSeasonState } from "./season.svelte.js";
 
 	const season = createSeasonState();
@@ -47,7 +50,7 @@
 		if (mounted) dark = readDark();
 	});
 
-	const show = $derived(mounted && season.enabled);
+	const show = $derived(mounted && season.enabled && snowOnPath(page.url.pathname));
 
 	$effect(() => {
 		if (!show || Snowfall) return;
