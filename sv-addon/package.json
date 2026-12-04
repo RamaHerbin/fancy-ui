@@ -46,9 +46,9 @@
 		"sv": "^1.1.1"
 	},
 	"devDependencies": {
-		"@sveltejs/sv-utils": "1.0.2",
+		"@sveltejs/sv-utils": "1.1.4",
 		"@types/node": "^25.2.3",
-		"sv": "1.1.1",
+		"sv": "1.7.1",
 		"typescript": "^5.9.3",
 		"vite": "^7.2.6",
 		"vitest": "^4.1.8"

@@ -9,15 +9,15 @@
 	},
 	"dependencies": {
 		"fancy-ui-react": "workspace:*",
-		"react": "^19.1.0",
-		"react-dom": "^19.1.0"
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1"
 	},
 	"devDependencies": {
-		"@tailwindcss/vite": "~4.1.17",
-		"@types/react": "^19.1.0",
-		"@types/react-dom": "^19.1.0",
+		"@tailwindcss/vite": "~4.3.5",
+		"@types/react": "^19.3.3",
+		"@types/react-dom": "^19.3.0",
 		"@vitejs/plugin-react": "^4.6.0",
-		"tailwindcss": "~4.1.17",
+		"tailwindcss": "~4.3.5",
 		"typescript": "^5.9.3",
 		"vite": "^7.2.6"
 	}
