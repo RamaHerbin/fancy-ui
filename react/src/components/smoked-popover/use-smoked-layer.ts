@@ -3,7 +3,13 @@
 // opening. Internal: not exported from the package.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { CSSProperties, RefObject } from "react";
+import type { CSSProperties } from "react";
+
+/**
+ * Structural mutable ref: assignable to a JSX `ref` and writable under both
+ * @types/react 18 (where `RefObject.current` is readonly) and 19.
+ */
+type MutableRef<T> = { current: T };
 import { useIsomorphicLayoutEffect } from "../../internals/dom/ssr.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
 import {
@@ -51,7 +57,7 @@ export interface SmokedLayerOptions {
 	/** Measure the panel with offset sizes, so a submenu inside it does not count. */
 	offsetSizes: boolean;
 	/** Set by a close that must leave focus where it is; reset here once read. */
-	keepFocusRef?: RefObject<boolean>;
+	keepFocusRef?: MutableRef<boolean>;
 	/** The panel is about to mount (an opening starts). */
 	onMount?: () => void;
 	/** The layer is closing. */
@@ -59,8 +65,8 @@ export interface SmokedLayerOptions {
 }
 
 export interface SmokedLayer {
-	hostRef: RefObject<HTMLDivElement | null>;
-	canvasRef: RefObject<HTMLCanvasElement | null>;
+	hostRef: MutableRef<HTMLDivElement | null>;
+	canvasRef: MutableRef<HTMLCanvasElement | null>;
 	triggerEl: HTMLElement | null;
 	setTriggerEl: (el: HTMLElement | null) => void;
 	panelEl: HTMLElement | null;
