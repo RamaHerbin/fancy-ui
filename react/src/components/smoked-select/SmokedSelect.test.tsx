@@ -175,6 +175,49 @@ describe("SmokedSelect", () => {
 		expect(list()).toBeNull();
 	});
 
+	it("types the letter of the option left highlighted when the list closed", () => {
+		const onValueChange = vi.fn();
+		const { container } = render(<SmokedSelect options={options} onValueChange={onValueChange} />);
+		const { button, list } = q(container);
+		button.focus();
+		key(button, "ArrowDown");
+		key(button, "ArrowDown");
+		fireEvent.keyDown(document, { key: "Escape" });
+		expect(list()).toBeNull();
+		expect(onValueChange).not.toHaveBeenCalled();
+		key(button, "d");
+		expect(button.textContent).toContain("Dark");
+		expect(onValueChange).toHaveBeenCalledWith("dark");
+	});
+
+	it("names the list after the button when only a label element names it", () => {
+		const { container } = render(<SmokedSelect options={options} />);
+		const { button, list } = q(container);
+		expect(button.id).not.toBe("");
+		fireEvent.click(button);
+		expect(list()!.getAttribute("aria-labelledby")).toBe(button.id);
+	});
+
+	it("keeps the native select on the value after a reset that does not change it", () => {
+		vi.useFakeTimers();
+		try {
+			const { container } = render(
+				<form>
+					<SmokedSelect options={options} name="roast" defaultValue="light" />
+				</form>
+			);
+			const form = container.querySelector("form")!;
+			act(() => {
+				form.reset();
+				vi.runAllTimers();
+			});
+			expect(q(container).button.textContent).toContain("Light");
+			expect(new FormData(form).get("roast")).toBe("light");
+		} finally {
+			vi.useRealTimers();
+		}
+	});
+
 	it("commits the highlighted option on Tab", () => {
 		const { container } = render(<SmokedSelect options={options} />);
 		const { button } = q(container);

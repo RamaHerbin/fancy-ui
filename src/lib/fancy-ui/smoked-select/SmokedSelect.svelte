@@ -119,7 +119,11 @@
 	const effectiveInvalid = $derived(field?.invalid ?? false);
 	const describedBy = $derived(mergeIds(field?.describedBy, consumerDescribedBy));
 	const ariaLabel = $derived(label ?? consumerAriaLabel);
-	const listLabelledBy = $derived(ariaLabel ? undefined : field?.labelId);
+	// The button's id: the consumer's, or an internal one the list can point at.
+	const triggerId = $derived(effectiveId ?? `${uid}-trigger`);
+	// Without its own label the list borrows the button's name, which a plain
+	// `<label for>` gives it.
+	const listLabelledBy = $derived(ariaLabel ? undefined : (field?.labelId ?? triggerId));
 
 	let host: HTMLDivElement;
 	let canvas: HTMLCanvasElement;
@@ -190,6 +194,15 @@
 		onActiveChange: handleActiveChange,
 	});
 
+	/**
+	 * While closed, the active option is the selected one: typeahead then
+	 * starts from the value, not from a row left highlighted when the list
+	 * last closed. Moving it here commits nothing, since it already is the value.
+	 */
+	function syncActiveToValue(): void {
+		listbox.setActive(selectedIndex !== -1 && isEnabled(selectedIndex) ? selectedIndex : -1);
+	}
+
 	// Options that shrink under an open list must not leave the active index
 	// pointing past the end.
 	$effect(() => {
@@ -206,7 +219,11 @@
 		let timer = 0;
 		const onReset = () => {
 			clearTimeout(timer);
-			timer = window.setTimeout(() => setValue(initialValue), 0);
+			timer = window.setTimeout(() => {
+				// The browser reset the native select to its empty first option; when
+				// the value does not change, nothing re-renders to write it back.
+				if (!setValue(initialValue) && native) native.value = initialValue;
+			}, 0);
 		};
 		form.addEventListener("reset", onReset);
 		return () => {
@@ -547,7 +564,10 @@
 					openList("last");
 					return;
 				default:
-					if (isTypeaheadKey(event)) listbox.typeahead(event.key, labelAt);
+					if (isTypeaheadKey(event)) {
+						syncActiveToValue();
+						listbox.typeahead(event.key, labelAt);
+					}
 					return;
 			}
 		}
@@ -625,7 +645,7 @@
 			{...rest}
 			bind:this={ref}
 			type="button"
-			id={effectiveId}
+			id={triggerId}
 			role="combobox"
 			aria-haspopup="listbox"
 			aria-expanded={open}

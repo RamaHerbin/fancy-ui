@@ -161,7 +161,11 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 		const effectiveInvalid = field?.invalid ?? false;
 		const describedBy = mergeIds(field?.describedBy, consumerDescribedBy);
 		const ariaLabel = label ?? consumerAriaLabel;
-		const listLabelledBy = ariaLabel ? undefined : field?.labelId;
+		// The button's id: the consumer's, or an internal one the list can point at.
+		const triggerId = effectiveId ?? `${uid}-trigger`;
+		// Without its own label the list borrows the button's name, which a plain
+		// `<label for>` gives it.
+		const listLabelledBy = ariaLabel ? undefined : (field?.labelId ?? triggerId);
 
 		const hostRef = useRef<HTMLDivElement>(null);
 		const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -282,6 +286,16 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 			onActiveChange: handleActiveChange,
 		});
 
+		/**
+		 * While closed, the active option is the selected one: typeahead then
+		 * starts from the value, not from a row left highlighted when the list
+		 * last closed. Moving it here commits nothing, since it already is the value.
+		 */
+		function syncActiveToValue(): void {
+			const i = options.findIndex((o) => o.value === valueRef.current);
+			listbox.setActive(i !== -1 && isEnabled(i) ? i : -1);
+		}
+
 		// Options that shrink under an open list must not leave the active index
 		// pointing past the end.
 		const setActive = listbox.setActive;
@@ -296,7 +310,13 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 			let timer: ReturnType<typeof setTimeout> | undefined;
 			const onReset = () => {
 				clearTimeout(timer);
-				timer = setTimeout(() => setValue(initialValueRef.current), 0);
+				timer = setTimeout(() => {
+					// The browser reset the native select to its empty first option; when
+					// the value does not change, nothing re-renders to write it back.
+					const initial = initialValueRef.current;
+					const native = nativeRef.current;
+					if (!setValue(initial) && native) native.value = initial;
+				}, 0);
 			};
 			form.addEventListener("reset", onReset);
 			return () => {
@@ -637,7 +657,10 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 						openList("last");
 						return;
 					default:
-						if (isTypeaheadKey(event)) listbox.typeahead(event.key, labelAt);
+						if (isTypeaheadKey(event)) {
+							syncActiveToValue();
+							listbox.typeahead(event.key, labelAt);
+						}
 						return;
 				}
 			}
@@ -733,7 +756,7 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 						{...rest}
 						ref={setButtonRef}
 						type="button"
-						id={effectiveId}
+						id={triggerId}
 						role="combobox"
 						aria-haspopup="listbox"
 						aria-expanded={open}

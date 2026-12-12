@@ -118,6 +118,8 @@ const field = useField();
 const uid = useFancyId();
 const listId = `${uid}-list`;
 const effectiveId = computed(() => field?.controlId ?? id);
+// The button's id: the consumer's, or an internal one the list can point at.
+const triggerId = computed(() => effectiveId.value ?? `${uid}-trigger`);
 const effectiveDisabled = computed(() => field?.disabled ?? disabled);
 const effectiveRequired = computed(() => field?.required ?? required);
 const effectiveInvalid = computed(() => field?.invalid ?? false);
@@ -160,8 +162,10 @@ const reduced = useReducedMotion();
 function ariaLabel(): string | undefined {
 	return label ?? (attrs["aria-label"] as string | undefined);
 }
+// Without its own label the list borrows the button's name, which a plain
+// `<label for>` gives it.
 function listLabelledBy(): string | undefined {
-	return ariaLabel() ? undefined : field?.labelId;
+	return ariaLabel() ? undefined : (field?.labelId ?? triggerId.value);
 }
 
 const selectedIndex = computed(() => options.findIndex((o) => o.value === value.value));
@@ -207,6 +211,16 @@ const listbox = useListbox({
 	onActiveChange: handleActiveChange,
 });
 
+/**
+ * While closed, the active option is the selected one: typeahead then
+ * starts from the value, not from a row left highlighted when the list
+ * last closed. Moving it here commits nothing, since it already is the value.
+ */
+function syncActiveToValue(): void {
+	const i = selectedIndex.value;
+	listbox.setActive(i !== -1 && isEnabled(i) ? i : -1);
+}
+
 // Options that shrink under an open list must not leave the active index
 // pointing past the end.
 watch(
@@ -227,7 +241,11 @@ watch(
 		let timer = 0;
 		const onReset = () => {
 			clearTimeout(timer);
-			timer = window.setTimeout(() => setValue(initialValue), 0);
+			timer = window.setTimeout(() => {
+				// The browser reset the native select to its empty first option; when
+				// the value does not change, nothing re-renders to write it back.
+				if (!setValue(initialValue)) native.value = initialValue;
+			}, 0);
 		};
 		form.addEventListener("reset", onReset);
 		onCleanup(() => {
@@ -603,7 +621,10 @@ function handleOwnKey(event: KeyboardEvent): void {
 				openList("last");
 				return;
 			default:
-				if (isTypeaheadKey(event)) listbox.typeahead(event.key, labelAt);
+				if (isTypeaheadKey(event)) {
+					syncActiveToValue();
+					listbox.typeahead(event.key, labelAt);
+				}
 				return;
 		}
 	}
@@ -700,7 +721,7 @@ function triggerAttrs(): Record<string, unknown> {
 			></canvas>
 			<button
 				ref="trigger"
-				:id="effectiveId"
+				:id="triggerId"
 				:disabled="effectiveDisabled"
 				class="fancy-smoked-select-trigger"
 				:data-placeholder="selectedOption ? undefined : ''"
@@ -830,7 +851,7 @@ function triggerAttrs(): Record<string, unknown> {
 	align-items: center;
 }
 
-:global([dir="rtl"]) .fancy-smoked-select-host[data-align="center"] {
+[dir="rtl"] .fancy-smoked-select-host[data-align="center"] {
 	translate: 50% 0;
 }
 

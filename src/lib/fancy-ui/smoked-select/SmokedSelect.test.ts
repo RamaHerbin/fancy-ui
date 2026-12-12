@@ -170,6 +170,49 @@ describe("SmokedSelect", () => {
 		expect(list()).toBeNull();
 	});
 
+	it("types the letter of the option left highlighted when the list closed", async () => {
+		const onValueChange = vi.fn();
+		const { container } = render(SmokedSelect, { props: { options, onValueChange } });
+		const { button, list } = q(container);
+		button.focus();
+		await key(button, "ArrowDown");
+		await key(button, "ArrowDown");
+		await fireEvent.keyDown(document, { key: "Escape" });
+		flushSync();
+		await tick();
+		expect(list()).toBeNull();
+		expect(onValueChange).not.toHaveBeenCalled();
+		await key(button, "d");
+		expect(button.textContent).toContain("Dark");
+		expect(onValueChange).toHaveBeenCalledWith("dark");
+	});
+
+	it("names the list after the button when only a label element names it", async () => {
+		const { container } = render(SmokedSelect, { props: { options } });
+		const { button, list } = q(container);
+		expect(button.id).not.toBe("");
+		await fireEvent.click(button);
+		flushSync();
+		expect(list()!.getAttribute("aria-labelledby")).toBe(button.id);
+	});
+
+	it("keeps the native select on the value after a reset that does not change it", async () => {
+		const form = document.createElement("form");
+		document.body.append(form);
+		const { container } = render(SmokedSelect, {
+			target: form,
+			props: { options, name: "roast", value: "light" },
+		});
+		vi.useFakeTimers();
+		form.reset();
+		vi.runAllTimers();
+		vi.useRealTimers();
+		flushSync();
+		expect(q(container).button.textContent).toContain("Light");
+		expect(new FormData(form).get("roast")).toBe("light");
+		form.remove();
+	});
+
 	it("commits the highlighted option on Tab", async () => {
 		const { container } = render(SmokedSelect, { props: { options } });
 		const { button } = q(container);
