@@ -149,6 +149,20 @@ describe("display list", () => {
 		expect(r.drawn).toBe(1);
 	});
 
+	it("places a sticky element inside a fixed one in the viewport, scrolled or not", async () => {
+		const { createPageCapture } = await load();
+		vi.spyOn(window, "scrollY", "get").mockReturnValue(800);
+		page(`
+			<div data-r="0,0,100,100" style="position: fixed; background-color: red">
+				<div data-r="0,0,100,20" style="position: sticky; background-color: blue"></div>
+			</div>
+		`);
+		const cap = createPageCapture(document);
+		cap.buildNow();
+		const r = cap.paint(target(), { x: 0, y: 800, width: 100, height: 100 }, 0.25);
+		expect(r.drawn).toBe(2);
+	});
+
 	it("replays only the entries under the rect", async () => {
 		const { createPageCapture } = await load();
 		page(`
@@ -276,6 +290,14 @@ describe("cross-origin images", () => {
 		expect(captureProbeCount()).toBe(1);
 	});
 
+	it("never reuses a CORS verdict for a no-CORS load of the same URL", async () => {
+		const { imageVerdict, captureProbeCount } = await load();
+		const src = "https://cdn.example/shared.png";
+		expect(imageVerdict(image(src, true, "anonymous"))).toBe(true);
+		expect(imageVerdict(image(src))).toBe(false);
+		expect(captureProbeCount()).toBe(1);
+	});
+
 	it("paints the element's background colour for an image it cannot read", async () => {
 		const { createPageCapture } = await load();
 		page(
@@ -349,6 +371,124 @@ describe("shared capture", () => {
 		vi.advanceTimersByTime(200);
 		expect(invalidate.mock.calls.length).toBeGreaterThan(2);
 		expect(invalidate.mock.calls.length).toBeLessThanOrEqual(LIVE_HZ + 1);
+		provider.release();
+	});
+
+	it("starts no rebuild loop for an animation that never ends", async () => {
+		const { pageBackdrop } = await load();
+		page(`<div id="a" style="animation-name: spin; animation-iteration-count: infinite"></div>`);
+		const provider = pageBackdrop(document, "live");
+		const invalidate = vi.fn();
+		provider.subscribe!(invalidate);
+		vi.advanceTimersByTime(50);
+		invalidate.mockClear();
+		const a = document.getElementById("a")!;
+		const start = new Event("animationstart", { bubbles: true });
+		Object.assign(start, { animationName: "spin", pseudoElement: "" });
+		a.dispatchEvent(start);
+		vi.advanceTimersByTime(3000);
+		// One rebuild for the start, then nothing.
+		expect(invalidate).toHaveBeenCalledTimes(1);
+		provider.release();
+	});
+
+	it("neither rebuilds nor repaints a view off screen, and catches up when it returns", async () => {
+		const { pageBackdrop } = await load();
+		page(`<div id="a"></div>`);
+		const provider = pageBackdrop(document, "live");
+		const invalidate = vi.fn();
+		provider.subscribe!(invalidate);
+		vi.advanceTimersByTime(50);
+		invalidate.mockClear();
+		provider.setVisible(false);
+		const a = document.getElementById("a")!;
+		for (let t = 0; t < 1000; t += 10) {
+			a.setAttribute("data-n", String(t));
+			await Promise.resolve();
+			vi.advanceTimersByTime(10);
+		}
+		expect(invalidate).not.toHaveBeenCalled();
+		provider.setVisible(true);
+		vi.advanceTimersByTime(200);
+		expect(invalidate).toHaveBeenCalledTimes(1);
+		provider.release();
+	});
+
+	it("waits for the tab to come back before rebuilding", async () => {
+		const { pageBackdrop, SETTLE_QUIET_MS } = await load();
+		page(`<div id="a"></div>`);
+		const provider = pageBackdrop(document, "settle");
+		const invalidate = vi.fn();
+		provider.subscribe!(invalidate);
+		vi.advanceTimersByTime(50);
+		invalidate.mockClear();
+		const state = vi.spyOn(document, "visibilityState", "get").mockReturnValue("hidden");
+		document.getElementById("a")!.setAttribute("data-x", "1");
+		await Promise.resolve();
+		vi.advanceTimersByTime(5000);
+		expect(invalidate).not.toHaveBeenCalled();
+		state.mockReturnValue("visible");
+		document.dispatchEvent(new Event("visibilitychange"));
+		vi.advanceTimersByTime(SETTLE_QUIET_MS + 50);
+		expect(invalidate).toHaveBeenCalledTimes(1);
+		provider.release();
+	});
+
+	it("backs off when the page never goes quiet", async () => {
+		const { pageBackdrop } = await load();
+		page(`<div id="a"></div>`);
+		const provider = pageBackdrop(document, "settle");
+		const invalidate = vi.fn();
+		provider.subscribe!(invalidate);
+		vi.advanceTimersByTime(50);
+		invalidate.mockClear();
+		const a = document.getElementById("a")!;
+		// A per-frame writer for 10 seconds: forced settles at about 1, 3 and 7 s.
+		for (let t = 0; t < 10_000; t += 16) {
+			a.style.opacity = String((t % 100) / 100);
+			await Promise.resolve();
+			vi.advanceTimersByTime(16);
+		}
+		expect(invalidate.mock.calls.length).toBeGreaterThanOrEqual(2);
+		expect(invalidate.mock.calls.length).toBeLessThanOrEqual(4);
+		provider.release();
+	});
+
+	it("rebuilds when the system theme or the viewport changes", async () => {
+		const queries: EventTarget[] = [];
+		vi.spyOn(window, "matchMedia").mockImplementation(() => {
+			const q = new EventTarget();
+			queries.push(q);
+			return q as unknown as MediaQueryList;
+		});
+		const { pageBackdrop, SETTLE_QUIET_MS } = await load();
+		page(`<div data-r="0,0,10,10" style="background-color: red"></div>`);
+		const provider = pageBackdrop(document, "settle");
+		const invalidate = vi.fn();
+		provider.subscribe!(invalidate);
+		vi.advanceTimersByTime(50);
+		invalidate.mockClear();
+		expect(queries.length).toBeGreaterThan(0);
+		queries[0]!.dispatchEvent(new Event("change"));
+		vi.advanceTimersByTime(SETTLE_QUIET_MS + 50);
+		expect(invalidate).toHaveBeenCalledTimes(1);
+		window.dispatchEvent(new Event("resize"));
+		vi.advanceTimersByTime(SETTLE_QUIET_MS + 50);
+		expect(invalidate).toHaveBeenCalledTimes(2);
+		provider.release();
+	});
+
+	it("leaves the repaint to the caller when refresh() finds the list current", async () => {
+		const { pageBackdrop } = await load();
+		page(`<div id="a"></div>`);
+		const provider = pageBackdrop(document, "manual");
+		const invalidate = vi.fn();
+		provider.subscribe!(invalidate);
+		vi.advanceTimersByTime(50);
+		invalidate.mockClear();
+		provider.refresh();
+		vi.advanceTimersByTime(50);
+		expect(invalidate).not.toHaveBeenCalled();
 		provider.release();
 	});
 

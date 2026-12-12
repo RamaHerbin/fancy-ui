@@ -1064,8 +1064,10 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 	const subscribe = () => {
 		v.unsubscribe?.();
 		v.unsubscribe = null;
-		if (v.options.backdrop === "page") v.page ??= pageBackdrop(s.doc, v.options.refresh);
-		else {
+		if (v.options.backdrop === "page") {
+			v.page ??= pageBackdrop(s.doc, v.options.refresh);
+			v.page.setVisible(v.visible);
+		} else {
 			v.page?.release();
 			v.page = null;
 		}
@@ -1100,6 +1102,8 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			const last = entries[entries.length - 1];
 			if (!last) return;
 			v.visible = last.isIntersecting;
+			// A page backdrop off screen neither rebuilds nor repaints.
+			v.page?.setVisible(v.visible);
 			if (v.visible) {
 				v.dirty = true;
 				kick(s);

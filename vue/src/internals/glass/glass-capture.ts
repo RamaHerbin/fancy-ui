@@ -34,10 +34,13 @@
  *   element's background colour. The canvas handed to `paint` is never tainted.
  * - **Change detection** (one shared capture per document, refcounted): one
  *   MutationObserver on the body (glass hosts ignored), a ResizeObserver on the
- *   root, a capture-phase passive scroll listener, `load`, `document.fonts
- *   .ready`, and transition / animation events. Each view chooses a refresh
- *   mode: `"settle"` repaints once the page is quiet, `"live"` follows it at
- *   most LIVE_HZ times a second, `"manual"` only on `refresh()`.
+ *   root, a capture-phase passive scroll listener, window `resize`, `load`,
+ *   `document.fonts.ready`, colour-scheme / forced-colors / contrast media
+ *   queries, and transition / animation events (an endless animation starts
+ *   no loop). Each view chooses a refresh mode: `"settle"` repaints once the
+ *   page is quiet, `"live"` follows it at most LIVE_HZ times a second,
+ *   `"manual"` only on `refresh()`. Nothing rebuilds while the tab is hidden
+ *   or no view is on screen; a view that comes back repaints once.
  * - **Budget:** above `cap` entries under one rect the replay drops to
  *   backgrounds only, then to the flat page colour.
  *
@@ -61,6 +64,10 @@ export const LIVE_HZ = 8;
 export const SETTLE_QUIET_MS = 150;
 /** Longest a settling view waits while the page keeps changing, ms. */
 export const SETTLE_MAX_WAIT_MS = 1000;
+/** Tile colours kept before the cache starts over. */
+const TILE_COLOURS_MAX = 64;
+/** A page that never goes quiet: each forced settle doubles the next wait, this many times at most. */
+const SETTLE_BACKOFF_STEPS = 3;
 /** Quiet time after the last scroll event before a settling view repaints, ms. */
 const SCROLL_QUIET_MS = 120;
 /** Largest side of a rasterised inline SVG, px. */
@@ -86,6 +93,8 @@ interface Anchor {
 	sticky: boolean;
 	el: Element;
 	parent: Anchor | null;
+	/** A sticky element inside a fixed one: `rx`/`ry` are viewport coordinates. */
+	fixed?: boolean;
 	rx: number;
 	ry: number;
 	dx: number;
@@ -208,8 +217,13 @@ export interface PageCapture {
 export interface GlassPageProvider extends GlassBackdropProvider {
 	readonly mode: GlassRefresh;
 	setRefresh(mode: GlassRefresh): void;
-	/** Rebuild the display list if the page changed, then repaint this view. */
+	/**
+	 * Rebuild the display list if the page changed, and repaint this view once
+	 * it is built. With a current list it does nothing: the caller repaints.
+	 */
 	refresh(): void;
+	/** The view is on screen (or not): views off screen neither rebuild nor repaint. */
+	setVisible(visible: boolean): void;
 	/** Give the shared capture back; the last release tears it down. */
 	release(): void;
 }
@@ -334,8 +348,13 @@ function now(doc: Document): number {
 
 // ---- cross-origin verdicts -----------------------------------------------------
 
-/** Verdict per image URL: true = drawable without tainting. */
+/**
+ * Verdict per image URL and CORS mode (a no-CORS load of a URL taints even when
+ * a CORS load of it does not): true = drawable without tainting.
+ */
 const verdicts = new Map<string, boolean>();
+/** Verdicts kept before the cache starts over. */
+const VERDICTS_MAX = 256;
 let probes = 0;
 
 /** How many 1×1 probes ran (tests and measurement). */
@@ -386,7 +405,7 @@ function probe(doc: Document, source: CanvasImageSource): boolean {
 /**
  * Can this image be drawn into the capture without tainting it? Decided from
  * the URL when it proves the answer, else probed once on a 1×1 canvas; the
- * verdict is cached per URL. `null` while the image has not loaded.
+ * verdict is cached per URL and CORS mode. `null` while the image has not loaded.
  */
 export function imageVerdict(
 	img: HTMLImageElement,
@@ -394,15 +413,14 @@ export function imageVerdict(
 ): boolean | null {
 	const url = img.currentSrc || img.src;
 	if (!url) return false;
-	const known = verdicts.get(url);
+	if (originVerdict(url, doc, img.crossOrigin) === false) return false;
+	const key = `${img.crossOrigin ?? "no-cors"}|${url}`;
+	const known = verdicts.get(key);
 	if (known !== undefined) return known;
-	if (originVerdict(url, doc, img.crossOrigin) === false) {
-		verdicts.set(url, false);
-		return false;
-	}
 	if (!img.complete || !img.naturalWidth) return null;
 	const ok = probe(doc, img);
-	verdicts.set(url, ok);
+	if (verdicts.size >= VERDICTS_MAX) verdicts.clear();
+	verdicts.set(key, ok);
 	return ok;
 }
 
@@ -857,6 +875,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 					sticky: true,
 					el,
 					parent: anchor,
+					fixed,
 					rx: box.x,
 					ry: box.y,
 					dx: 0,
@@ -1021,6 +1040,18 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 				}
 				list = out;
 				markers = nextMarkers;
+				// Keep only the backgrounds and masks this list still uses: a size
+				// that keeps changing would otherwise add a raster per build.
+				const urls = new Set<string>();
+				const masks = new Set<string>();
+				for (const L of nextRoot.layers) if (L.url) urls.add(L.url);
+				for (const e of out) {
+					if (e.mask) masks.add(e.mask.key);
+					if (e.layers) for (const L of e.layers) if (L.url) urls.add(L.url);
+				}
+				for (const k of bgImages.keys()) if (!urls.has(k)) bgImages.delete(k);
+				for (const k of maskRasters.keys()) if (!masks.has(k)) maskRasters.delete(k);
+				if (tileColours.size > TILE_COLOURS_MAX) tileColours.clear();
 				root = nextRoot;
 				ready = true;
 				stats = { ...stats, elements, entries: out.length };
@@ -1078,10 +1109,11 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		if (a.stamp === stamp) return [a.dx, a.dy];
 		let [dx, dy] = resolveAnchor(a.parent);
 		if (a.sticky) {
-			// Measured fresh, it already includes every scroll above it.
+			// Measured fresh, it already includes every scroll above it. Under a
+			// fixed ancestor the entry is placed in viewport coordinates.
 			const r = a.el.getBoundingClientRect();
-			dx = r.left + w.scrollX - a.rx;
-			dy = r.top + w.scrollY - a.ry;
+			dx = r.left + (a.fixed ? 0 : w.scrollX) - a.rx;
+			dy = r.top + (a.fixed ? 0 : w.scrollY) - a.ry;
 		} else {
 			dx += a.rx - a.el.scrollLeft;
 			dy += a.ry - a.el.scrollTop;
@@ -1134,10 +1166,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		let img = bgImages.get(url);
 		if (img) return img;
 		// Never fetch what could never be drawn.
-		if (originVerdict(url, doc, null) === false) {
-			verdicts.set(new URL(url, doc.baseURI).href, false);
-			return null;
-		}
+		if (originVerdict(url, doc, null) === false) return null;
 		img = new w.Image();
 		img.decoding = "async";
 		img.addEventListener("load", () => options.onAsset?.(), { once: true });
@@ -1760,6 +1789,8 @@ interface Subscriber {
 	queued: boolean;
 	/** A manual refresh waits for the rebuild in progress. */
 	wantsBuild: boolean;
+	/** On screen: a view off screen keeps its repaint queued until it returns. */
+	visible: boolean;
 }
 
 interface Shared {
@@ -1774,6 +1805,10 @@ interface Shared {
 	/** Changes arrived while building: build again once it finishes. */
 	again: boolean;
 	firstPoke: number;
+	/** The pending settle build was forced by the longest wait, not by quiet. */
+	capped: boolean;
+	/** Forced settle builds in a row (the page never went quiet). */
+	streak: number;
 	lastLive: number;
 	settleTimer: number;
 	liveTimer: number;
@@ -1790,9 +1825,27 @@ function ignored(node: Node | null): boolean {
 	return !!el?.closest("[data-glass-host], [data-glass-ignore]");
 }
 
+/** A view on screen, in a visible tab, follows the page in this mode. */
 function has(sh: Shared, mode: GlassRefresh): boolean {
-	for (const s of sh.subs) if (s.mode === mode) return true;
+	if (sh.doc.visibilityState === "hidden") return false;
+	for (const s of sh.subs) if (s.mode === mode && s.visible) return true;
 	return false;
+}
+
+/** An animation that never ends sends no end event: following it would rebuild forever. */
+function endless(e: Event): boolean {
+	if (e.type !== "animationstart") return false;
+	const a = e as AnimationEvent;
+	try {
+		const el = e.target as Element;
+		const st = el.ownerDocument.defaultView!.getComputedStyle(el, a.pseudoElement || null);
+		const names = splitTop(st.animationName || "", ",");
+		const counts = splitTop(st.animationIterationCount || "", ",");
+		const i = names.indexOf(a.animationName);
+		return i >= 0 && counts[i % counts.length] === "infinite";
+	} catch {
+		return false;
+	}
 }
 
 /** Repaint a subscriber on the next frame (at most once per frame). */
@@ -1806,7 +1859,7 @@ function queue(sh: Shared, sub: Subscriber): void {
 		// and the ones served go to the back of the line.
 		const t0 = now(sh.doc);
 		for (const s of [...sh.subs]) {
-			if (!s.queued) continue;
+			if (!s.queued || !s.visible) continue;
 			if (now(sh.doc) - t0 > FRAME_BUDGET_MS) {
 				queue(sh, s);
 				break;
@@ -1866,9 +1919,12 @@ function poke(sh: Shared): void {
 	if (has(sh, "settle")) {
 		if (!sh.settleTimer) sh.firstPoke = t;
 		else w.clearTimeout(sh.settleTimer);
-		const wait = Math.min(SETTLE_QUIET_MS, Math.max(0, sh.firstPoke + SETTLE_MAX_WAIT_MS - t));
+		const longest = SETTLE_MAX_WAIT_MS * 2 ** Math.min(sh.streak, SETTLE_BACKOFF_STEPS);
+		const wait = Math.min(SETTLE_QUIET_MS, Math.max(0, sh.firstPoke + longest - t));
+		sh.capped = wait < SETTLE_QUIET_MS;
 		sh.settleTimer = w.setTimeout(() => {
 			sh.settleTimer = 0;
+			sh.streak = sh.capped ? sh.streak + 1 : 0;
 			startBuild(sh, "settle");
 		}, wait);
 	}
@@ -1922,8 +1978,21 @@ function acquire(doc: Document): Shared {
 	});
 	const onChange = () => poke(sh);
 	const onScroll = () => scrolled(sh);
+	// The viewport alone can change size: fixed entries and fixed glass move.
+	const onResize = () => {
+		poke(sh);
+		scrolled(sh);
+	};
+	const onVisibility = () => {
+		if (doc.visibilityState !== "hidden" && sh.stale) poke(sh);
+	};
 	const onRun = (e: Event) => {
 		if (ignored(e.target as Node)) return;
+		if (endless(e)) {
+			// It changed the picture once, as it started.
+			poke(sh);
+			return;
+		}
 		const key = (e as TransitionEvent).propertyName ?? (e as AnimationEvent).animationName ?? "";
 		const set = sh.running.get(e.target!) ?? new Set<string>();
 		set.add(key);
@@ -1968,6 +2037,16 @@ function acquire(doc: Document): Shared {
 	const scrollOpts = { capture: true, passive: true } as const;
 	doc.addEventListener("scroll", onScroll, scrollOpts);
 	doc.addEventListener("load", onChange, true);
+	doc.addEventListener("visibilitychange", onVisibility);
+	w.addEventListener("resize", onResize);
+	// A theme that follows the system changes colours without any mutation.
+	const media =
+		typeof w.matchMedia === "function"
+			? ["(prefers-color-scheme: dark)", "(forced-colors: active)", "(prefers-contrast: more)"].map(
+					(q) => w.matchMedia(q)
+				)
+			: [];
+	for (const m of media) m.addEventListener?.("change", onChange);
 	const events: [string, (e: Event) => void][] = [
 		["transitionrun", onRun],
 		["animationstart", onRun],
@@ -1991,6 +2070,8 @@ function acquire(doc: Document): Shared {
 		reasons: new Set<GlassRefresh>(),
 		again: false,
 		firstPoke: 0,
+		capped: false,
+		streak: 0,
 		lastLive: -Infinity,
 		settleTimer: 0,
 		liveTimer: 0,
@@ -2003,6 +2084,9 @@ function acquire(doc: Document): Shared {
 			ro?.disconnect();
 			doc.removeEventListener("scroll", onScroll, scrollOpts);
 			doc.removeEventListener("load", onChange, true);
+			doc.removeEventListener("visibilitychange", onVisibility);
+			w.removeEventListener("resize", onResize);
+			for (const m of media) m.removeEventListener?.("change", onChange);
 			for (const [type, fn] of events) doc.removeEventListener(type, fn, true);
 			for (const t of [sh.settleTimer, sh.liveTimer, sh.scrollTimer]) if (t) w.clearTimeout(t);
 			if (sh.raf) w.cancelAnimationFrame(sh.raf);
@@ -2037,6 +2121,7 @@ export function pageBackdrop(doc: Document, refresh: GlassRefresh = "settle"): G
 		scrolls: false,
 		queued: false,
 		wantsBuild: false,
+		visible: true,
 	};
 	sh.subs.add(sub);
 	let released = false;
@@ -2071,10 +2156,19 @@ export function pageBackdrop(doc: Document, refresh: GlassRefresh = "settle"): G
 		},
 		refresh() {
 			if (released) return;
+			// With a current list, the caller's own repaint is the only one needed.
 			if (sh.stale || sh.capture.building || !sh.capture.ready) {
 				sub.wantsBuild = true;
 				startBuild(sh, "manual");
-			} else queue(sh, sub);
+			}
+		},
+		setVisible(visible) {
+			if (released || visible === sub.visible) return;
+			sub.visible = visible;
+			if (!visible) return;
+			// Back on screen: catch up once with what changed meanwhile.
+			if (sub.mode !== "manual" && sh.stale) poke(sh);
+			if (sub.queued) queue(sh, sub);
 		},
 		release() {
 			if (released) return;
