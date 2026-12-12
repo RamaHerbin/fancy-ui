@@ -275,20 +275,27 @@ describe("buildRegistry with the vue stack on the real vue/src tree", () => {
 	const base = "https://fancy-ui.rama.app/r/vue";
 	const all = Object.values(out.items).flatMap((i) => i.files);
 
-	it("emits 165 items (160 components + 5 shared)", () => {
-		expect(Object.keys(out.items)).toHaveLength(165);
-		expect(out.index.items).toHaveLength(165);
-		expect(Object.values(out.items).filter((i) => i.type === "registry:ui")).toHaveLength(160);
+	it("emits 184 items (178 components + 6 shared)", () => {
+		expect(Object.keys(out.items)).toHaveLength(184);
+		expect(out.index.items).toHaveLength(184);
+		expect(Object.values(out.items).filter((i) => i.type === "registry:ui")).toHaveLength(178);
 		expect(
 			Object.values(out.items)
 				.filter((i) => i.type === "registry:lib")
 				.map((i) => i.name)
-		).toEqual(["internals", "internals-dom", "internals-motion", "sound", "utils"]);
+		).toEqual([
+			"internals",
+			"internals-dom",
+			"internals-glass",
+			"internals-motion",
+			"sound",
+			"utils",
+		]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal: 548 shipped files. The gate pins the exact number.
-	it("ships 548 files, every one registry:ui under the steering path, no target", () => {
-		expect(all).toHaveLength(548);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu, smoked-select, smoked-dialog, smoked-accordion, smoked-toast: 634 shipped files. The gate pins the exact number.
+	it("ships 634 files, every one registry:ui under the steering path, no target", () => {
+		expect(all).toHaveLength(634);
 		for (const f of all) {
 			expect(f.type, f.path).toBe("registry:ui");
 			expect(f.path.startsWith(VUE_PATH_PREFIX), f.path).toBe(true);

@@ -1,0 +1,314 @@
+/* Anchored on the root class: the Svelte compiler scoped these rules, plain CSS
+   would leak them into every consumer element sharing a class name. */
+.fancy-smoked-search {
+	color: #f2f1ec;
+}
+
+/* The glass host: the field and, while mounted, the panel. It is absolutely
+   positioned so the panel overlays what follows instead of pushing it;
+   it is not portalled, so it lives in the root's stacking context. */
+.fancy-smoked-search-host {
+	position: absolute;
+	inset-inline: 0;
+	top: 0;
+	isolation: isolate;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	-webkit-tap-highlight-color: transparent;
+}
+
+.fancy-smoked-search-host[data-side="top"] {
+	top: auto;
+	bottom: 0;
+	flex-direction: column-reverse;
+}
+
+.fancy-smoked-search-host[data-mounted] {
+	z-index: 40;
+}
+
+.fancy-smoked-search-canvas {
+	position: absolute;
+	inset: -24px;
+	width: calc(100% + 48px);
+	height: calc(100% + 48px);
+	z-index: -1;
+	pointer-events: none;
+}
+
+.fancy-smoked-search-field {
+	position: relative;
+	display: flex;
+	align-items: center;
+	height: 2.75rem;
+	flex: none;
+	border-radius: 9999px;
+}
+
+.fancy-smoked-search-ink {
+	position: absolute;
+	inset-block: 0;
+	inset-inline: 44px 18px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	color: transparent;
+	pointer-events: none;
+	user-select: none;
+}
+
+.fancy-smoked-search-icon {
+	position: absolute;
+	inset-inline-start: 17px;
+	width: 16px;
+	height: 16px;
+	color: rgb(242 241 236 / 0.6);
+	pointer-events: none;
+}
+
+.fancy-smoked-search-input {
+	position: relative;
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+	border-radius: inherit;
+	padding-block: 0;
+	padding-inline: 44px 18px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	caret-color: #f2f1ec;
+	outline: none;
+}
+
+.fancy-smoked-search-input::placeholder {
+	color: rgb(242 241 236 / 0.46);
+	opacity: 1;
+}
+
+.fancy-smoked-search-input:focus-visible {
+	outline: 1.5px solid #f2f1ec;
+	outline-offset: 3px;
+	box-shadow: 0 0 0 5.5px rgb(16 16 20 / 0.5);
+}
+
+.fancy-smoked-search-input:disabled {
+	cursor: not-allowed;
+}
+
+.fancy-smoked-search-host[data-disabled] {
+	opacity: 0.45;
+}
+
+.fancy-smoked-search-empty {
+	position: absolute;
+	inset-inline-end: 18px;
+	font-size: 12px;
+	color: rgb(242 241 236 / 0.5);
+	pointer-events: none;
+}
+
+.fancy-smoked-search-pulse {
+	position: absolute;
+	inset-inline-end: 18px;
+	display: flex;
+	gap: 4px;
+	pointer-events: none;
+}
+
+.fancy-smoked-search-pulse i {
+	width: 4px;
+	height: 4px;
+	border-radius: 9999px;
+	background: #f2f1ec;
+	opacity: 0.5;
+}
+
+.fancy-smoked-search-list {
+	position: relative;
+	flex: none;
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	padding: 6px;
+	border-radius: 20px;
+	outline: none;
+	scrollbar-width: thin;
+	scrollbar-color: rgb(242 241 236 / 0.25) transparent;
+}
+
+.fancy-smoked-search-list[data-state="closing"] {
+	opacity: 0;
+}
+
+.fancy-smoked-search-option {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 2px;
+	height: 40px;
+	padding-inline: 12px;
+	border-radius: 12px;
+	color: rgb(242 241 236 / 0.82);
+	cursor: pointer;
+	user-select: none;
+}
+
+.fancy-smoked-search-option[data-tall] {
+	height: 56px;
+}
+
+.fancy-smoked-search-option[data-active] {
+	color: #f2f1ec;
+}
+
+.fancy-smoked-search-option[aria-disabled="true"] {
+	color: rgb(242 241 236 / 0.32);
+	cursor: default;
+}
+
+.fancy-smoked-search-label,
+.fancy-smoked-search-description {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.fancy-smoked-search-label mark {
+	background: none;
+	color: #f2f1ec;
+	font-weight: 600;
+}
+
+.fancy-smoked-search-description {
+	font-size: 12px;
+	color: rgb(242 241 236 / 0.52);
+}
+
+/* The selected item carries a small ivory mark. */
+.fancy-smoked-search-option[data-selected] .fancy-smoked-search-label::after {
+	content: "";
+	display: inline-block;
+	width: 5px;
+	height: 5px;
+	margin-inline-start: 8px;
+	vertical-align: middle;
+	border-radius: 9999px;
+	background: #f2f1ec;
+}
+
+.fancy-smoked-search-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	/* Rows arrive just behind the glass that pours under them. */
+	.fancy-smoked-search-list[data-state="open"] {
+		animation: fancy-smoked-search-rows var(--ft-duration-base, 300ms)
+			var(--ft-ease-out, cubic-bezier(0.16, 1, 0.3, 1)) var(--ft-duration-micro, 80ms) both;
+	}
+
+	.fancy-smoked-search-list {
+		transition: opacity var(--ft-duration-fast, 150ms)
+			var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
+	}
+
+	.fancy-smoked-search-pulse i {
+		animation: fancy-smoked-search-pulse 1.2s ease-in-out infinite;
+	}
+
+	.fancy-smoked-search-pulse i:nth-child(2) {
+		animation-delay: var(--ft-duration-fast, 150ms);
+	}
+
+	.fancy-smoked-search-pulse i:nth-child(3) {
+		animation-delay: var(--ft-duration-base, 300ms);
+	}
+}
+
+@keyframes fancy-smoked-search-rows {
+	from {
+		opacity: 0;
+		transform: translateY(-6px);
+	}
+}
+
+.fancy-smoked-search-host[data-side="top"] > .fancy-smoked-search-list[data-state="open"] {
+	animation-name: fancy-smoked-search-rows-up;
+}
+
+@keyframes fancy-smoked-search-rows-up {
+	from {
+		opacity: 0;
+		transform: translateY(6px);
+	}
+}
+
+@keyframes fancy-smoked-search-pulse {
+	50% {
+		opacity: 1;
+	}
+}
+
+/* CSS glass: on the server, before the first frame, and without WebGL2. */
+.fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-field,
+.fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-list {
+	background:
+		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%), rgb(16 16 20 / 0.86);
+	box-shadow:
+		inset 0 1px 0 rgb(242 241 236 / 0.16),
+		inset 0 0 0 1px rgb(242 241 236 / 0.14),
+		0 8px 22px -8px rgb(0 0 0 / 0.45);
+	-webkit-backdrop-filter: blur(12px) saturate(140%);
+	backdrop-filter: blur(12px) saturate(140%);
+}
+
+.fancy-smoked-search-host:not([data-glass="on"]) .fancy-smoked-search-option[data-active] {
+	background: rgb(242 241 236 / 0.1);
+	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.14);
+}
+
+.fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-canvas {
+	visibility: hidden;
+}
+
+@media (forced-colors: active) {
+	.fancy-smoked-search-canvas {
+		display: none;
+	}
+
+	.fancy-smoked-search-field,
+	.fancy-smoked-search-list,
+	.fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-field,
+	.fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-list {
+		background: Field;
+		color: FieldText;
+		border: 1px solid FieldText;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+
+	.fancy-smoked-search-option,
+	.fancy-smoked-search-description,
+	.fancy-smoked-search-icon {
+		color: FieldText;
+	}
+
+	.fancy-smoked-search-option[data-active],
+	.fancy-smoked-search-host:not([data-glass="on"]) .fancy-smoked-search-option[data-active] {
+		background: Highlight;
+		color: HighlightText;
+		box-shadow: none;
+	}
+
+	.fancy-smoked-search-option[aria-disabled="true"] {
+		color: GrayText;
+	}
+}
