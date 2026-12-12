@@ -420,7 +420,7 @@ Components are named by their exported Vue name.
 - **smoked-badge**: There is no bindable `ref` prop: the root `span` is exposed through `defineExpose({ ref })`.
 - **smoked-badge**: Extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"` instead of a rest spread; the fallback band's hue and period are set through `:style` on the band span.
 - **smoked-action-button**: There is no bindable `ref` prop: the `button` is exposed through `defineExpose({ ref })`; `icon` is a named slot with the arrow as its fallback.
-- **smoked-action-button**: `onclick` becomes the declared prop `onClick`, called through `callListener`; a click while busy also calls `stopImmediatePropagation`, so a consumer's `@click` does not run.
+- **smoked-action-button**: `onclick` becomes the declared prop `onClick`, called through `callListener`.
 - **smoked-action-button**: Native attributes go on the inner `button` through a filtered `buttonAttrs()` (`aria-busy` and `data-state` are bound after it), and `class` is a prop that lands on the outer span; `:global(svg)` becomes `:deep(svg)`.
 
 ## Tech Stack

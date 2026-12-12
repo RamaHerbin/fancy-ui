@@ -7630,7 +7630,7 @@
 		"loc": 249,
 		"testFiles": ["SmokedBadge.test.ts"],
 		"svelteFiles": 1,
-		"bindables": [],
+		"bindables": ["ref"],
 		"exposesRef": true,
 		"slotsWithParams": [],
 		"restSpread": true,
@@ -7689,7 +7689,7 @@
 		"loc": 623,
 		"testFiles": ["SmokedActionButton.test.ts"],
 		"svelteFiles": 1,
-		"bindables": [],
+		"bindables": ["ref"],
 		"exposesRef": true,
 		"slotsWithParams": [],
 		"restSpread": true,
@@ -7707,7 +7707,7 @@
 		"attempts": 1,
 		"divergences": [
 			"There is no bindable `ref` prop: the `button` is exposed through `defineExpose({ ref })`; `icon` is a named slot with the arrow as its fallback.",
-			"`onclick` becomes the declared prop `onClick`, called through `callListener`; a click while busy also calls `stopImmediatePropagation`, so a consumer's `@click` does not run.",
+			"`onclick` becomes the declared prop `onClick`, called through `callListener`.",
 			"Native attributes go on the inner `button` through a filtered `buttonAttrs()` (`aria-busy` and `data-state` are bound after it), and `class` is a prop that lands on the outer span; `:global(svg)` becomes `:deep(svg)`."
 		],
 		"minors": [],
