@@ -72,6 +72,8 @@ export * from "./snowfall/index.js";
 export * from "./string-lights/index.js";
 export * from "./frost-glass/index.js";
 export * from "./smoked-glass/index.js";
+export * from "./smoked-button/index.js";
+export * from "./smoked-group/index.js";
 export * from "./smoked-tabs/index.js";
 export * from "./slide-to-confirm/index.js";
 export * from "./ornament/index.js";

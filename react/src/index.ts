@@ -116,6 +116,8 @@ export * from "./components/snowfall/index.js";
 export * from "./components/string-lights/index.js";
 export * from "./components/frost-glass/index.js";
 export * from "./components/smoked-glass/index.js";
+export * from "./components/smoked-button/index.js";
+export * from "./components/smoked-group/index.js";
 export * from "./components/smoked-tabs/index.js";
 export * from "./components/slide-to-confirm/index.js";
 export * from "./components/ornament/index.js";

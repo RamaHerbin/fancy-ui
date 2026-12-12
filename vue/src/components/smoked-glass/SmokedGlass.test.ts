@@ -72,7 +72,13 @@ describe("SmokedGlass", () => {
 		expect(opts.host).toBe(root);
 		expect(opts.canvas).toBe(root.querySelector("canvas"));
 		expect(opts.inner).toBe(root.querySelector(".fancy-smoked-glass-inner"));
-		expect(opts).toMatchObject({ smoke: 0.7, frost: 0.2, backdrop: "none", reducedMotion: false });
+		expect(opts).toMatchObject({
+			smoke: 0.7,
+			frost: 0.2,
+			backdrop: "none",
+			refresh: "settle",
+			reducedMotion: false,
+		});
 		expect(view.addShape).toHaveBeenCalledWith(
 			root,
 			expect.objectContaining({ glow: "cyan", swell: true, press: true })
@@ -93,6 +99,25 @@ describe("SmokedGlass", () => {
 		expect(shape.update).toHaveBeenLastCalledWith(
 			expect.objectContaining({ glow: "#ff0000", swell: true, press: true })
 		);
+	});
+
+	it("reads the page with a refresh mode, and refreshes on demand", async () => {
+		const wrapper = mount(SmokedGlass, {
+			props: { backdrop: "page", refresh: "live" },
+			attachTo: document.body,
+		});
+		expect(attach.mock.calls[0]![0]).toMatchObject({ backdrop: "page", refresh: "live" });
+		view.update.mockClear();
+		await wrapper.setProps({ backdrop: "page", refresh: "manual" });
+		await nextTick();
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(
+			expect.objectContaining({ backdrop: "page", refresh: "manual" })
+		);
+		view.refresh.mockClear();
+		(wrapper.vm as unknown as { refreshBackdrop(): void }).refreshBackdrop();
+		expect(view.refresh).toHaveBeenCalledTimes(1);
+		wrapper.unmount();
 	});
 
 	it("passes reduced motion to the engine", () => {
