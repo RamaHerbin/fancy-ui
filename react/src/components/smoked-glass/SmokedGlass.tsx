@@ -1,7 +1,8 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cn } from "../../utils.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
+import { useComposedRefs } from "../../internals/dom/use-composed-refs.js";
 import { useReducedMotion } from "../../internals/motion/media-query.js";
 import {
 	attachGlass,
@@ -17,8 +18,11 @@ import "./smoked-glass.css";
 export type SmokedGlassBackdrop = GlassBackdrop;
 export type SmokedGlassRefresh = GlassRefresh;
 
-/** The ref value: the root element, plus a method to repaint the backdrop on demand. */
-export type SmokedGlassHandle = HTMLDivElement & { refreshBackdrop(): void };
+/** What `handleRef` receives: the method that repaints the backdrop on demand. */
+export interface SmokedGlassHandle {
+	/** Re-read the layout and repaint the backdrop, capturing the page again first if it changed. */
+	refreshBackdrop(): void;
+}
 
 export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "className"> {
 	/** Smoke over what is behind the glass, 0..1. Ivory text keeps 4.5:1 whatever you set. */
@@ -36,9 +40,14 @@ export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 	backdrop?: SmokedGlassBackdrop;
 	/**
 	 * With `backdrop="page"`: repaint once the page settles (`"settle"`), follow it live at most
-	 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` on the ref (`"manual"`).
+	 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` (`"manual"`).
 	 */
 	refresh?: SmokedGlassRefresh;
+	/**
+	 * Receives `{ refreshBackdrop() }`, the counterpart of the Svelte component's exposed method.
+	 * `ref` stays the root element.
+	 */
+	handleRef?: Ref<SmokedGlassHandle>;
 	/**
 	 * Swell on hover and light up on press. Space / Enter light it only while the root itself
 	 * has focus: give it a `role` and `tabindex` when it acts as a control.
@@ -57,7 +66,7 @@ export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * only owns the elements and forwards the props. Without WebGL2, on the
  * server and before the first frame, a CSS glass shows instead.
  */
-export const SmokedGlass = forwardRef<SmokedGlassHandle, SmokedGlassProps>(function SmokedGlass(
+export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function SmokedGlass(
 	{
 		smoke = GLASS_DEFAULT_SMOKE,
 		frost = GLASS_DEFAULT_FROST,
@@ -67,11 +76,13 @@ export const SmokedGlass = forwardRef<SmokedGlassHandle, SmokedGlassProps>(funct
 		interactive = false,
 		className = "",
 		children,
+		handleRef,
 		...rest
 	},
 	forwardedRef
 ) {
 	const hostRef = useRef<HTMLDivElement | null>(null);
+	const setRef = useComposedRefs<HTMLDivElement>(forwardedRef, hostRef);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const innerRef = useRef<HTMLDivElement>(null);
 	const [view, setView] = useState<GlassView | null>(null);
@@ -80,16 +91,9 @@ export const SmokedGlass = forwardRef<SmokedGlassHandle, SmokedGlassProps>(funct
 	viewRef.current = view;
 	const reducedMotion = useReducedMotion();
 
-	// The ref is the root element carrying `refreshBackdrop`, the counterpart of the Svelte
-	// component's exposed method (a prop already uses the name `refresh`).
-	useImperativeHandle(
-		forwardedRef,
-		() =>
-			Object.assign(hostRef.current as HTMLDivElement, {
-				refreshBackdrop: () => viewRef.current?.refresh(),
-			}) as SmokedGlassHandle,
-		[]
-	);
+	// The method gets its own ref, so `ref` stays a plain root element (a prop already
+	// uses the name `refresh`).
+	useImperativeHandle(handleRef, () => ({ refreshBackdrop: () => viewRef.current?.refresh() }), []);
 
 	// Mount-time values are read through a ref, so no prop can rebuild the engine.
 	const initRef = useLiveRef({ backdrop, refresh, smoke, frost, glow, interactive, reducedMotion });
@@ -140,7 +144,7 @@ export const SmokedGlass = forwardRef<SmokedGlassHandle, SmokedGlassProps>(funct
 
 	return (
 		<div
-			ref={hostRef}
+			ref={setRef}
 			{...rest}
 			className={cn("fancy-smoked-glass relative isolate rounded-[20px]", className)}
 			data-glass-host=""

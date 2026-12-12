@@ -1,4 +1,4 @@
-import { StrictMode, createRef } from "react";
+import { StrictMode, createRef, useRef } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SmokedGlass, type SmokedGlassHandle } from "./SmokedGlass.js";
@@ -116,19 +116,37 @@ describe("SmokedGlass", () => {
 	});
 
 	it("reads the page with a refresh mode, and refreshes on demand", () => {
-		const ref = createRef<SmokedGlassHandle>();
-		const { rerender } = render(<SmokedGlass ref={ref} backdrop="page" refresh="live" />);
+		const ref = createRef<HTMLDivElement>();
+		const handle = createRef<SmokedGlassHandle>();
+		const { rerender } = render(
+			<SmokedGlass ref={ref} handleRef={handle} backdrop="page" refresh="live" />
+		);
 		expect(attach.mock.calls[0]![0]).toMatchObject({ backdrop: "page", refresh: "live" });
 		view.update.mockClear();
-		rerender(<SmokedGlass ref={ref} backdrop="page" refresh="manual" />);
+		rerender(<SmokedGlass ref={ref} handleRef={handle} backdrop="page" refresh="manual" />);
 		expect(attach).toHaveBeenCalledTimes(1);
 		expect(view.update).toHaveBeenLastCalledWith(
 			expect.objectContaining({ backdrop: "page", refresh: "manual" })
 		);
 		view.refresh.mockClear();
 		expect(ref.current).toBe(document.querySelector(".fancy-smoked-glass"));
-		ref.current!.refreshBackdrop();
+		expect("refreshBackdrop" in ref.current!).toBe(false);
+		handle.current!.refreshBackdrop();
 		expect(view.refresh).toHaveBeenCalledTimes(1);
+	});
+
+	it("takes a plain element ref (type-checked by tsc)", () => {
+		let seen: HTMLDivElement | null = null;
+		function Probe() {
+			const r = useRef<HTMLDivElement>(null);
+			seen = null;
+			return <SmokedGlass ref={r} onPointerDown={() => (seen = r.current)} />;
+		}
+		render(<Probe />);
+		document
+			.querySelector<HTMLDivElement>(".fancy-smoked-glass")!
+			.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+		expect(seen).toBe(document.querySelector(".fancy-smoked-glass"));
 	});
 
 	it("passes reduced motion to the view", () => {
