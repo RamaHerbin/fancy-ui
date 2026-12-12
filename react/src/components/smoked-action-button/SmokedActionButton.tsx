@@ -3,7 +3,7 @@ import type { ButtonHTMLAttributes, MouseEvent as ReactMouseEvent, ReactNode } f
 import { cn } from "../../utils.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
 import { useComposedRefs } from "../../internals/dom/use-composed-refs.js";
-import { useReducedMotion } from "../../internals/motion/media-query.js";
+import { useMediaQuery, useReducedMotion } from "../../internals/motion/media-query.js";
 import {
 	attachGlass,
 	GLASS_UNION_RADIUS,
@@ -131,6 +131,8 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 		const viewRef = useRef<GlassView | null>(null);
 		const bodyRef = useRef<GlassShape | null>(null);
 		const reducedMotion = useReducedMotion();
+		// Forced colours hide the canvas: no droplet to draw, so the icon stays put.
+		const forcedColors = useMediaQuery("(forced-colors: active)");
 
 		// The machine's snapshot: replaced wholesale, mirrored in a ref so handlers
 		// and timers always read the newest one.
@@ -149,7 +151,15 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 		const tint = core.phase === "success" ? "green" : core.phase === "error" ? "amber" : glow;
 
 		// Latest props for the long-lived closures (animation loop, promise callbacks).
-		const live$ = useLiveRef({ onAction, onClick, size, glow, disabled, reducedMotion });
+		const live$ = useLiveRef({
+			onAction,
+			onClick,
+			size,
+			glow,
+			disabled,
+			reducedMotion,
+			forcedColors,
+		});
 		const initRef = useLiveRef({ glow, disabled, reducedMotion });
 
 		// ---- the droplet -----------------------------------------------------------------
@@ -235,7 +245,8 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 			const iconEl = iconRef.current;
 			const v = viewRef.current;
 			const props = live$.current;
-			if (!v || !button || !host || !iconEl || props.reducedMotion || d.shape) return;
+			if (!v || !button || !host || !iconEl || props.reducedMotion || props.forcedColors || d.shape)
+				return;
 			// Measured with offsets, which ignore transforms; RTL is read at click time.
 			const b = {
 				x: button.offsetLeft,
@@ -472,6 +483,7 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 						<span ref={iconRef} className="fancy-smoked-action-icon" aria-hidden="true">
 							{icon ?? (
 								<svg
+									className="fancy-smoked-action-arrow"
 									viewBox="0 0 16 16"
 									fill="none"
 									stroke="currentColor"

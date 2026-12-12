@@ -30,7 +30,7 @@ It belongs to the smoked-glass family and draws with the same engine as [SmokedB
 
 `onAction` may return a promise: resolve shows `successLabel`, reject (or a throw) shows `errorLabel`. Anything else counts as done at once. A rejected promise never leaves the button pending.
 
-The droplet docks beside the button in a room the component reserves (28 / 33 / 40 px for `sm` / `md` / `lg`) without moving the layout: keep that much free space after the button. In a right-to-left page it leaves from the left.
+The droplet docks beside the button in a room the component reserves (28 / 33 / 40 px for `sm` / `md` / `lg`) without moving the layout: keep that much free space after the button. In a right-to-left page it leaves from the left and the default arrow (`.fancy-smoked-action-arrow`) is mirrored; a custom `icon` is drawn as given.
 
 ## Props
 
@@ -84,9 +84,9 @@ Other attributes and listeners go to the `<button>`; `type` defaults to `"button
 
 - A real `<button>`. While busy (`pending` and `settling`) it has `aria-busy="true"`, keeps focus and stays focusable, and ignores clicks and Enter / Space: nothing is queued.
 - The accessible name is the visible label of the current state. A `role="status"` region outside the button announces the pending label (when given), then the outcome; the error is announced assertively.
-- The focus ring is on the button (an ivory line with a dark halo), never in the canvas.
+- The focus ring is on the button (an ivory line with a dark halo, kept on the CSS fallback too), never in the canvas.
 - With `prefers-reduced-motion: reduce` there is no droplet: the glass holds a still light while the action runs, and the outcome swaps in at once.
-- In forced-colours mode the canvas is hidden and the button takes system button colours.
+- In forced-colours mode the canvas is hidden, the button takes system button colours, and there is no droplet: the icon stays in the button.
 
 ## Fallback
 

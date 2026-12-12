@@ -49,6 +49,18 @@ function runFrames(ms: number): void {
 	});
 }
 
+/** Forced colours on, reduced motion off. */
+function setForcedColors(): void {
+	window.matchMedia = ((query: string) => ({
+		matches: query.includes("forced-colors"),
+		media: query,
+		addEventListener: () => {},
+		removeEventListener: () => {},
+		addListener: () => {},
+		removeListener: () => {},
+	})) as unknown as typeof window.matchMedia;
+}
+
 function deferred() {
 	let resolve!: () => void;
 	let reject!: (e: unknown) => void;
@@ -286,6 +298,37 @@ describe("SmokedActionButton", () => {
 		job.resolve();
 		await flushPromises();
 		expect(shapes[0]!.update).toHaveBeenLastCalledWith(expect.objectContaining({ band: 0 }));
+	});
+
+	it("draws no droplet and leaves the icon in place under forced colours", async () => {
+		setForcedColors();
+		const job = deferred();
+		const { getByRole, container } = render(
+			<SmokedActionButton onAction={() => job.promise}>Save</SmokedActionButton>
+		);
+		fireEvent.click(getByRole("button"));
+		act(() => runFrames(300));
+		expect(view.addShape).toHaveBeenCalledTimes(1);
+		const icon = container.querySelector<HTMLElement>(".fancy-smoked-action-icon")!;
+		expect(icon.style.transform).toBe("");
+		job.resolve();
+		await flushPromises();
+		expect(container.querySelector(".fancy-smoked-action")!.getAttribute("data-state")).toBe(
+			"success"
+		);
+	});
+
+	it("marks only its own arrow for the right-to-left flip", () => {
+		const { container } = render(<SmokedActionButton>Save</SmokedActionButton>);
+		expect(container.querySelector(".fancy-smoked-action-icon > svg")!.classList).toContain(
+			"fancy-smoked-action-arrow"
+		);
+		cleanup();
+		const custom = render(
+			<SmokedActionButton icon={<svg data-custom="" />}>Save</SmokedActionButton>
+		);
+		expect(custom.container.querySelector("[data-custom]")).not.toBeNull();
+		expect(custom.container.querySelector(".fancy-smoked-action-arrow")).toBeNull();
 	});
 
 	it("is natively disabled", () => {

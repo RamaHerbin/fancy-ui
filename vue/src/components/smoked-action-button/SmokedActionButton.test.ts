@@ -49,6 +49,16 @@ function runFrames(ms: number): void {
 
 const slots = { default: "<span>Save</span>" };
 
+/** Forced colours on, reduced motion off. */
+function setForcedColors(): void {
+	window.matchMedia = ((query: string) => ({
+		matches: query.includes("forced-colors"),
+		media: query,
+		addEventListener: () => {},
+		removeEventListener: () => {},
+	})) as unknown as typeof window.matchMedia;
+}
+
 function deferred() {
 	let resolve!: () => void;
 	let reject!: (e: unknown) => void;
@@ -291,6 +301,43 @@ describe("SmokedActionButton", () => {
 		expect(shapes[0]!.update).toHaveBeenLastCalledWith(expect.objectContaining({ band: 0 }));
 	});
 
+	it("draws no droplet and leaves the icon in place under forced colours", async () => {
+		setForcedColors();
+		const job = deferred();
+		const { getByRole, container } = render(SmokedActionButton, {
+			props: { onAction: () => job.promise },
+			slots,
+		});
+		await flushPromises();
+		await fireEvent.click(getByRole("button"));
+		runFrames(300);
+		expect(view.addShape).toHaveBeenCalledTimes(1);
+		const icon = container.querySelector<HTMLElement>(".fancy-smoked-action-icon")!;
+		expect(icon.style.transform).toBe("");
+		job.resolve();
+		await flushPromises();
+		expect(container.querySelector(".fancy-smoked-action")!.getAttribute("data-state")).toBe(
+			"success"
+		);
+	});
+
+	it("lets a click while busy bubble to the consumer's ancestors, as the other ports do", async () => {
+		const job = deferred();
+		const onAction = vi.fn(() => job.promise);
+		const outer = vi.fn();
+		const { getByRole, container } = render(SmokedActionButton, {
+			props: { onAction },
+			slots,
+		});
+		container.addEventListener("click", outer);
+		await fireEvent.click(getByRole("button"));
+		await fireEvent.click(getByRole("button"));
+		expect(onAction).toHaveBeenCalledTimes(1);
+		expect(outer).toHaveBeenCalledTimes(2);
+		job.resolve();
+		await flushPromises();
+	});
+
 	it("is natively disabled and refuses a synthetic click", async () => {
 		const onAction = vi.fn();
 		const { getByRole } = render(SmokedActionButton, {
@@ -313,5 +360,13 @@ describe("SmokedActionButton", () => {
 		expect(button.getAttribute("name")).toBe("go");
 		expect(container.querySelector(".fancy-smoked-action")!.classList.contains("ms-2")).toBe(true);
 		expect(button.querySelector("[data-custom]")).toBeTruthy();
+		expect(button.querySelector(".fancy-smoked-action-arrow")).toBeNull();
+	});
+
+	it("marks its own arrow for the right-to-left flip", () => {
+		const { container } = render(SmokedActionButton, { slots });
+		expect(container.querySelector(".fancy-smoked-action-icon > svg")!.classList).toContain(
+			"fancy-smoked-action-arrow"
+		);
 	});
 });

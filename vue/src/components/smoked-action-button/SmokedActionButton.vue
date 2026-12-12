@@ -46,7 +46,7 @@ import {
 } from "vue";
 import { callListener } from "../../internals/call-listener.js";
 import { cn } from "../../utils.js";
-import { useReducedMotion } from "../../internals/motion/use-media-query.js";
+import { useMediaQuery, useReducedMotion } from "../../internals/motion/use-media-query.js";
 import {
 	attachGlass,
 	GLASS_UNION_RADIUS,
@@ -108,6 +108,8 @@ const view = shallowRef<GlassView | null>(null);
 const body = shallowRef<GlassShape | null>(null);
 
 const reducedMotion = useReducedMotion();
+// Forced colours hide the canvas: no droplet to draw, so the icon stays put.
+const forcedColors = useMediaQuery("(forced-colors: active)");
 
 // The machine's snapshot, replaced wholesale.
 const core = shallowRef(createActionState());
@@ -250,7 +252,8 @@ function startDroplet(): void {
 	const host = hostRef.value;
 	const iconEl = iconRef.value;
 	const v = view.value;
-	if (!v || !button || !host || !iconEl || reducedMotion.value || drop) return;
+	if (!v || !button || !host || !iconEl || reducedMotion.value || forcedColors.value || drop)
+		return;
 	layout = measure(button, host, iconEl);
 	const f = detachFrame(layout, 0);
 	const { rect, radius } = dropletRect(f);
@@ -328,7 +331,6 @@ function handleClick(event: MouseEvent): void {
 	if (!started) {
 		// Busy: the click is swallowed, never queued. The button keeps focus.
 		event.preventDefault();
-		event.stopImmediatePropagation();
 		return;
 	}
 	core.value = started.state;
@@ -449,6 +451,7 @@ function buttonAttrs(): Record<string, unknown> {
 				<span ref="icon" class="fancy-smoked-action-icon" aria-hidden="true">
 					<slot name="icon">
 						<svg
+							class="fancy-smoked-action-arrow"
 							viewBox="0 0 16 16"
 							fill="none"
 							stroke="currentColor"
@@ -541,7 +544,7 @@ function buttonAttrs(): Record<string, unknown> {
 }
 
 /* The default arrow points the way the droplet leaves. */
-.fancy-smoked-action-icon:dir(rtl) > svg {
+.fancy-smoked-action-icon:dir(rtl) > .fancy-smoked-action-arrow {
 	transform: scaleX(-1);
 }
 
@@ -576,6 +579,14 @@ function buttonAttrs(): Record<string, unknown> {
 		0 8px 20px -8px rgb(0 0 0 / 0.5);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
+}
+
+/* The fallback shadow would replace the focus halo: put it back. */
+.fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-button:focus-visible {
+	box-shadow:
+		inset 0 1px 0 rgb(242 241 236 / 0.2),
+		inset 0 0 0 1px rgb(242 241 236 / 0.16),
+		0 0 0 6px rgb(16 16 20 / 0.55);
 }
 
 .fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-canvas {

@@ -49,7 +49,10 @@
 <script lang="ts">
 	import { untrack } from "svelte";
 	import { cn } from "$lib/utils.js";
-	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
+	import {
+		createMediaQuery,
+		createReducedMotion,
+	} from "../_internals/motion/media-query.svelte.js";
 	import {
 		attachGlass,
 		GLASS_UNION_RADIUS,
@@ -105,6 +108,9 @@
 
 	const reduced = createReducedMotion();
 	$effect(() => reduced.start());
+	// Forced colours hide the canvas: no droplet to draw, so the icon stays put.
+	const forced = createMediaQuery("(forced-colors: active)");
+	$effect(() => forced.start());
 
 	// The machine's snapshot, replaced wholesale.
 	let core = $state.raw(createActionState());
@@ -233,7 +239,7 @@
 	/** Detach the droplet, when there is glass to draw it and motion is welcome. */
 	function startDroplet(): void {
 		const button = ref;
-		if (!view || !button || reduced.current || drop) return;
+		if (!view || !button || reduced.current || forced.current || drop) return;
 		layout = measure(button);
 		const f = detachFrame(layout, 0);
 		const { rect, radius } = dropletRect(f);
@@ -411,6 +417,7 @@
 					{@render icon()}
 				{:else}
 					<svg
+						class="fancy-smoked-action-arrow"
 						viewBox="0 0 16 16"
 						fill="none"
 						stroke="currentColor"
@@ -501,7 +508,7 @@
 	}
 
 	/* The default arrow points the way the droplet leaves. */
-	.fancy-smoked-action-icon:dir(rtl) > svg {
+	.fancy-smoked-action-icon:dir(rtl) > .fancy-smoked-action-arrow {
 		transform: scaleX(-1);
 	}
 
@@ -536,6 +543,14 @@
 			0 8px 20px -8px rgb(0 0 0 / 0.5);
 		-webkit-backdrop-filter: blur(12px) saturate(140%);
 		backdrop-filter: blur(12px) saturate(140%);
+	}
+
+	/* The fallback shadow would replace the focus halo: put it back. */
+	.fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-button:focus-visible {
+		box-shadow:
+			inset 0 1px 0 rgb(242 241 236 / 0.2),
+			inset 0 0 0 1px rgb(242 241 236 / 0.16),
+			0 0 0 6px rgb(16 16 20 / 0.55);
 	}
 
 	.fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-canvas {
