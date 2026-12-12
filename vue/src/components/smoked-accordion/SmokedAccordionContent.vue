@@ -41,14 +41,16 @@ watch(open, (isOpen) => {
 </script>
 
 <!-- Closed content stays in the DOM, hidden until found, so the trigger's
-     aria-controls always points at an element and find in page can open it. -->
+     aria-controls always points at an element and find in page can open it.
+     Only an open panel is a named region: a closed one would list as an empty
+     landmark. -->
 <template>
 	<div
 		ref="el"
 		v-bind="$attrs"
 		:id="item?.contentId"
-		role="region"
-		:aria-labelledby="item?.triggerId"
+		:role="open ? 'region' : undefined"
+		:aria-labelledby="open ? item?.triggerId : undefined"
 		:hidden.attr="open ? undefined : 'until-found'"
 		class="fancy-smoked-accordion-content"
 		:data-state="open ? 'open' : 'closed'"

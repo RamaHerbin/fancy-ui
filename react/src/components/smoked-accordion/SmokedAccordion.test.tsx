@@ -66,7 +66,8 @@ function Rig({
 
 const triggers = (c: HTMLElement) =>
 	Array.from(c.querySelectorAll<HTMLButtonElement>("[data-smoked-accordion-trigger]"));
-const regions = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>("[role=region]"));
+const regions = (c: HTMLElement) =>
+	Array.from(c.querySelectorAll<HTMLElement>(".fancy-smoked-accordion-content"));
 
 describe("SmokedAccordion", () => {
 	beforeEach(() => {
@@ -88,7 +89,7 @@ describe("SmokedAccordion", () => {
 		expect(html.match(/<canvas/g)).toHaveLength(1);
 		expect(html).toContain('aria-hidden="true"');
 		expect(html.match(/role="heading"/g)).toHaveLength(3);
-		expect(html.match(/role="region"/g)).toHaveLength(3);
+		expect(html.match(/role="region"/g)).toHaveLength(1);
 		expect(html).toContain('aria-expanded="true"');
 		// The `until-found` keyword is set on the client, before paint.
 		expect(html).toContain('hidden=""');
@@ -112,6 +113,10 @@ describe("SmokedAccordion", () => {
 		expect(r[1]!.getAttribute("aria-labelledby")).toBe(t[1]!.id);
 		expect(r[1]!.hasAttribute("hidden")).toBe(false);
 		expect(r[0]!.getAttribute("hidden")).toBe("until-found");
+		// A closed panel is not a landmark: no role, no name.
+		expect(r[1]!.getAttribute("role")).toBe("region");
+		expect(r[0]!.hasAttribute("role")).toBe(false);
+		expect(r[0]!.hasAttribute("aria-labelledby")).toBe(false);
 	});
 
 	it("honours headingLevel and merges a class and the ref", () => {

@@ -10,7 +10,7 @@ describe("SmokedAccordion (SSR)", () => {
 		expect(body.match(/<canvas/g)).toHaveLength(1);
 		expect(body).toContain('aria-hidden="true"');
 		expect(body.match(/role="heading"/g)).toHaveLength(3);
-		expect(body.match(/role="region"/g)).toHaveLength(3);
+		expect(body.match(/role="region"/g)).toHaveLength(1);
 		expect(body).toContain('aria-expanded="true"');
 		expect(body).toContain('hidden="until-found"');
 		expect(body).not.toContain('data-glass="on"');

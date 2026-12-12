@@ -54,8 +54,9 @@ export const SmokedAccordionContent = forwardRef<HTMLDivElement, SmokedAccordion
 				ref={setRef}
 				{...rest}
 				id={item?.contentId}
-				role="region"
-				aria-labelledby={item?.triggerId}
+				// Only an open panel is a named region: a closed one would list as an empty landmark.
+				role={open ? "region" : undefined}
+				aria-labelledby={open ? item?.triggerId : undefined}
 				hidden={open ? undefined : true}
 				className="fancy-smoked-accordion-content"
 				data-state={open ? "open" : "closed"}

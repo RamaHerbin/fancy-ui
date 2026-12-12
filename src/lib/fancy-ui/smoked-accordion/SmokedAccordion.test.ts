@@ -35,7 +35,8 @@ function setReducedMotion(matches: boolean): void {
 
 const triggers = (c: HTMLElement) =>
 	Array.from(c.querySelectorAll<HTMLButtonElement>("[data-smoked-accordion-trigger]"));
-const regions = (c: HTMLElement) => Array.from(c.querySelectorAll<HTMLElement>("[role=region]"));
+const regions = (c: HTMLElement) =>
+	Array.from(c.querySelectorAll<HTMLElement>(".fancy-smoked-accordion-content"));
 
 describe("SmokedAccordion", () => {
 	beforeEach(() => {
@@ -67,6 +68,10 @@ describe("SmokedAccordion", () => {
 		expect(r[1]!.getAttribute("aria-labelledby")).toBe(t[1]!.id);
 		expect(r[1]!.hasAttribute("hidden")).toBe(false);
 		expect(r[0]!.getAttribute("hidden")).toBe("until-found");
+		// A closed panel is not a landmark: no role, no name.
+		expect(r[1]!.getAttribute("role")).toBe("region");
+		expect(r[0]!.hasAttribute("role")).toBe(false);
+		expect(r[0]!.hasAttribute("aria-labelledby")).toBe(false);
 	});
 
 	it("honours headingLevel", () => {
