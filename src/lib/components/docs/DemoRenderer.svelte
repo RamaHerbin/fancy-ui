@@ -78,6 +78,8 @@
 		"smoked-slider",
 		"smoked-input",
 		"smoked-search",
+		"smoked-select",
+		"smoked-dialog",
 		"smoked-badge",
 		"smoked-action-button",
 		"mosaic-glow",

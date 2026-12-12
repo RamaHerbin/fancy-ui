@@ -81,6 +81,8 @@ export * from "./smoked-checkbox/index.js";
 export * from "./smoked-slider/index.js";
 export * from "./smoked-input/index.js";
 export * from "./smoked-search/index.js";
+export * from "./smoked-select/index.js";
+export * from "./smoked-dialog/index.js";
 export * from "./smoked-badge/index.js";
 export * from "./smoked-action-button/index.js";
 export * from "./ornament/index.js";

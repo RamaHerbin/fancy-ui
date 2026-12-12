@@ -4882,6 +4882,207 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	"smoked-select": {
+		name: "SmokedSelect",
+		slug: "smoked-select",
+		description:
+			"A smoked-glass select: the list swells out of the button on a liquid neck that stretches and snaps, then rests as its own piece of glass with the active option as a sliding lens",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "select", "listbox", "combobox", "dropdown", "form", "dark"],
+		props: [
+			{
+				name: "options",
+				type: "{ value: string; label: string; disabled?: boolean }[]",
+				required: true,
+				description: "The options to choose from, in order",
+			},
+			{
+				name: "value",
+				type: "string",
+				default: '""',
+				description: 'The selected value. Bindable; "" means nothing is selected',
+			},
+			{
+				name: "onValueChange",
+				type: "(value: string) => void",
+				description: "Called with the new value whenever the selection changes",
+			},
+			{
+				name: "placeholder",
+				type: "string",
+				default: '"Select"',
+				description: "Shown in the button while nothing is selected",
+			},
+			{
+				name: "side",
+				type: '"bottom" | "top"',
+				default: '"bottom"',
+				description: "Side of the button the list opens on; it flips when there is no room",
+			},
+			{
+				name: "align",
+				type: '"start" | "center" | "end"',
+				default: '"start"',
+				description: "Alignment of a list wider than the button, along the writing direction",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks opening and leaves the value out of form submission. Overridden by a surrounding FormField",
+			},
+			{
+				name: "name",
+				type: "string",
+				default: "undefined",
+				description:
+					"Native name: a hidden native select carries the value in form submission and follows a form reset",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description:
+					"A value must be picked before the form submits. Overridden by a surrounding FormField",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
+			},
+			{
+				name: "label",
+				type: "string",
+				default: "undefined",
+				description:
+					"Accessible name of the button and the list, for a control with no visible label",
+			},
+			{
+				name: "id",
+				type: "string",
+				default: "undefined",
+				description: "Id of the button. Overridden by a surrounding FormField",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root, which reserves the button's place (set the width here). The list overlays what follows",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | null",
+				default: "null",
+				description:
+					"Bindable button (role combobox). Other native button attributes and listeners go to it too",
+			},
+		],
+	},
+
+	"smoked-dialog": {
+		name: "SmokedDialog",
+		slug: "smoked-dialog",
+		description:
+			"A modal pane of frosted smoked glass that rises over the dimmed page on a spring with a slight overshoot, its rim catching a soft light as it lands; an alert mode for decisions that interrupt",
+		category: "overlays",
+		group: "fancy",
+		status: "done",
+		dependencies: ["smoked-button"],
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "dialog", "modal", "alertdialog", "overlay", "dark"],
+		props: [
+			{
+				name: "open",
+				type: "boolean",
+				default: "false",
+				description: "SmokedDialog: whether the dialog is open. Bindable",
+			},
+			{
+				name: "onOpenChange",
+				type: "(open: boolean) => void",
+				description:
+					"SmokedDialog: called whenever open changes (the trigger, a Close, Escape or an outside press)",
+			},
+			{
+				name: "alert",
+				type: "boolean",
+				default: "false",
+				description:
+					'SmokedDialog: role="alertdialog". An outside press never closes it, Escape does, and focus starts on the first SmokedDialogClose that is not destructive',
+			},
+			{
+				name: "dismissible",
+				type: "boolean",
+				default: "true",
+				description:
+					"SmokedDialog: Escape and an outside press close the dialog. Ignored with alert",
+			},
+			{
+				name: "initialFocus",
+				type: "HTMLElement | null",
+				default: "null",
+				description:
+					"SmokedDialogContent: element focused on open. Default: the first focusable element (alert: the least destructive Close)",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"SmokedDialogContent: colour of the light the rim catches as the pane lands (a house hue or #rgb / #rrggbb). On a Trigger or Close: its press light",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"page"',
+				description:
+					'SmokedDialogContent: what the glass shows through. "page" reads the dimmed page behind the pane; "none" is flat smoke',
+			},
+			{
+				name: "destructive",
+				type: "boolean",
+				default: "false",
+				description:
+					"SmokedDialogClose: the action that does harm. It glows rose, and an alert dialog never starts focus on it",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"SmokedDialogContent: classes on the glass pane (width, padding, radius). Title, Description, Trigger and Close take their own",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description:
+					'SmokedDialogContent: the dialog element (role "dialog" or "alertdialog"). Trigger and Close bind their button',
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"SmokedDialog holds a SmokedDialogTrigger (SmokedButton props) and a SmokedDialogContent, which holds SmokedDialogTitle, SmokedDialogDescription, the body and SmokedDialogClose buttons (SmokedButton props; a click handler that calls preventDefault() keeps the dialog open)",
+			},
+		],
+	},
+
 	"smoked-badge": {
 		name: "SmokedBadge",
 		slug: "smoked-badge",
