@@ -192,15 +192,6 @@ function handleFocus(): void {
 	font-variant-numeric: tabular-nums;
 }
 
-/* CSS glass: the active row is a soft pill of light instead of the lens. */
-:global(.fancy-smoked-menu-host:not([data-glass="on"])) .fancy-smoked-menu-item:focus,
-:global(.fancy-smoked-menu-sub-host:not([data-glass="on"])) .fancy-smoked-menu-item:focus {
-	background:
-		radial-gradient(120% 140% at 50% 50%, rgb(139 92 246 / 0.28), rgb(139 92 246 / 0.06) 70%),
-		rgb(242 241 236 / 0.06);
-	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.14);
-}
-
 @media (forced-colors: active) {
 	.fancy-smoked-menu-item,
 	.fancy-smoked-menu-item-shortcut,
@@ -208,9 +199,7 @@ function handleFocus(): void {
 		color: CanvasText;
 	}
 
-	.fancy-smoked-menu-item:focus,
-	:global(.fancy-smoked-menu-host:not([data-glass="on"])) .fancy-smoked-menu-item:focus,
-	:global(.fancy-smoked-menu-sub-host:not([data-glass="on"])) .fancy-smoked-menu-item:focus {
+	.fancy-smoked-menu-item:focus {
 		background: Highlight;
 		color: HighlightText;
 		box-shadow: none;
@@ -222,6 +211,30 @@ function handleFocus(): void {
 
 	.fancy-smoked-menu-item-mark i {
 		background: CanvasText;
+		box-shadow: none;
+	}
+}
+</style>
+
+<!--
+	Rules keyed on the host's state live in an unscoped block: in a scoped block a selector
+	that holds :global(...) compiles to that part alone, which would style the host itself.
+-->
+<style>
+/* CSS glass: the active row is a soft pill of light instead of the lens. */
+.fancy-smoked-menu-host:not([data-glass="on"]) .fancy-smoked-menu-item:focus,
+.fancy-smoked-menu-sub-host:not([data-glass="on"]) .fancy-smoked-menu-item:focus {
+	background:
+		radial-gradient(120% 140% at 50% 50%, rgb(139 92 246 / 0.28), rgb(139 92 246 / 0.06) 70%),
+		rgb(242 241 236 / 0.06);
+	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.14);
+}
+
+@media (forced-colors: active) {
+	.fancy-smoked-menu-host:not([data-glass="on"]) .fancy-smoked-menu-item:focus,
+	.fancy-smoked-menu-sub-host:not([data-glass="on"]) .fancy-smoked-menu-item:focus {
+		background: Highlight;
+		color: HighlightText;
 		box-shadow: none;
 	}
 }

@@ -101,10 +101,6 @@ function handleKeydown(event: KeyboardEvent): void {
 	-webkit-tap-highlight-color: transparent;
 }
 
-:global(.fancy-smoked-menu-host[data-mounted]) > .fancy-smoked-menu-trigger {
-	position: absolute;
-}
-
 .fancy-smoked-menu-trigger:disabled {
 	cursor: not-allowed;
 	opacity: 0.45;
@@ -118,8 +114,32 @@ function handleKeydown(event: KeyboardEvent): void {
 	box-shadow: 0 0 0 6px rgb(16 16 20 / 0.55);
 }
 
+@media (forced-colors: active) {
+	.fancy-smoked-menu-trigger {
+		background: ButtonFace;
+		color: ButtonText;
+		border: 1px solid ButtonText;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+
+	.fancy-smoked-menu-trigger:focus-visible {
+		outline-color: Highlight;
+	}
+}
+</style>
+
+<!--
+	Rules keyed on the host's state live in an unscoped block: in a scoped block a selector
+	that holds :global(...) compiles to that part alone, which would style the host itself.
+-->
+<style>
+.fancy-smoked-menu-host[data-mounted] > .fancy-smoked-menu-trigger {
+	position: absolute;
+}
+
 /* CSS glass: on the server, before the first frame, and without WebGL2. */
-:global(.fancy-smoked-menu-host:not([data-glass="on"])) > .fancy-smoked-menu-trigger {
+.fancy-smoked-menu-host:not([data-glass="on"]) > .fancy-smoked-menu-trigger {
 	background:
 		linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 45%), rgb(16 16 20 / 0.84);
 	box-shadow:
@@ -131,14 +151,13 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 @media (hover: hover) and (pointer: fine) {
-	:global(.fancy-smoked-menu-host:not([data-glass="on"]))
-		> .fancy-smoked-menu-trigger:not(:disabled):hover {
+	.fancy-smoked-menu-host:not([data-glass="on"]) > .fancy-smoked-menu-trigger:not(:disabled):hover {
 		background:
 			linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%), rgb(22 22 27 / 0.86);
 	}
 }
 
-:global(.fancy-smoked-menu-host:not([data-glass="on"])) > .fancy-smoked-menu-trigger:focus-visible {
+.fancy-smoked-menu-host:not([data-glass="on"]) > .fancy-smoked-menu-trigger:focus-visible {
 	box-shadow:
 		inset 0 1px 0 rgb(242 241 236 / 0.2),
 		inset 0 0 0 1px rgb(242 241 236 / 0.16),
@@ -146,17 +165,12 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 @media (forced-colors: active) {
-	.fancy-smoked-menu-trigger,
-	:global(.fancy-smoked-menu-host:not([data-glass="on"])) > .fancy-smoked-menu-trigger {
+	.fancy-smoked-menu-host:not([data-glass="on"]) > .fancy-smoked-menu-trigger {
 		background: ButtonFace;
 		color: ButtonText;
 		border: 1px solid ButtonText;
 		box-shadow: none;
 		backdrop-filter: none;
-	}
-
-	.fancy-smoked-menu-trigger:focus-visible {
-		outline-color: Highlight;
 	}
 }
 </style>

@@ -144,8 +144,24 @@ useDismissable(panelRef, () => ({
 	}
 }
 
+@media (forced-colors: active) {
+	.fancy-smoked-popover-panel {
+		background: Canvas;
+		color: CanvasText;
+		border: 1px solid CanvasText;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+}
+</style>
+
+<!--
+	Rules keyed on the host's state live in an unscoped block: in a scoped block a selector
+	that holds :global(...) compiles to that part alone, which would style the host itself.
+-->
+<style>
 /* CSS glass: on the server, before the first frame, and without WebGL2. */
-:global(.fancy-smoked-popover-host:not([data-glass="on"])) > .fancy-smoked-popover-panel {
+.fancy-smoked-popover-host:not([data-glass="on"]) > .fancy-smoked-popover-panel {
 	background:
 		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%), rgb(16 16 20 / 0.88);
 	box-shadow:
@@ -157,8 +173,7 @@ useDismissable(panelRef, () => ({
 }
 
 @media (forced-colors: active) {
-	.fancy-smoked-popover-panel,
-	:global(.fancy-smoked-popover-host:not([data-glass="on"])) > .fancy-smoked-popover-panel {
+	.fancy-smoked-popover-host:not([data-glass="on"]) > .fancy-smoked-popover-panel {
 		background: Canvas;
 		color: CanvasText;
 		border: 1px solid CanvasText;

@@ -1,6 +1,9 @@
 import { cleanup, fireEvent, render } from "@testing-library/vue";
 import { renderToString } from "vue/server-renderer";
 import { createSSRApp, defineComponent, h, nextTick, ref, watch } from "vue";
+import { readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { compileStyle, parse } from "vue/compiler-sfc";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SmokedPopover from "./SmokedPopover.vue";
 import SmokedPopoverTrigger from "./SmokedPopoverTrigger.vue";
@@ -201,5 +204,36 @@ describe("SmokedPopover", () => {
 		const again = render(Harness);
 		again.unmount();
 		expect(view.detach).toHaveBeenCalled();
+	});
+});
+
+// In a scoped block, a selector holding :global(...) compiles to that part alone and
+// loses the scope attribute, so a rule meant for a child of the host would style the
+// host itself. Rules keyed on the host's state belong in an unscoped block instead.
+describe("compiled styles", () => {
+	it("keep every scoped selector scoped", () => {
+		const dir = __dirname;
+		const files = readdirSync(dir).filter((name) => name.endsWith(".vue"));
+		expect(files.length).toBeGreaterThan(0);
+		for (const file of files) {
+			const source = readFileSync(join(dir, file), "utf8");
+			const { descriptor } = parse(source, { filename: file });
+			for (const style of descriptor.styles.filter((s) => s.scoped)) {
+				const { code } = compileStyle({
+					source: style.content,
+					filename: file,
+					id: "data-v-test",
+					scoped: true,
+				});
+				for (const [, selector] of code
+					.replace(/\/\*[\s\S]*?\*\//g, "")
+					.replace(/@keyframes[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "")
+					.matchAll(/(?:^|[{};])\s*([^{};@]+)\{/g)) {
+					for (const part of selector!.split(",")) {
+						expect(part.trim(), file).toContain("[data-v-test]");
+					}
+				}
+			}
+		}
 	});
 });
