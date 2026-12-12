@@ -116,6 +116,8 @@ export * from "./components/smoked-checkbox/index.js";
 export * from "./components/smoked-glass/index.js";
 export * from "./components/smoked-group/index.js";
 export * from "./components/smoked-input/index.js";
+export * from "./components/smoked-menu/index.js";
+export * from "./components/smoked-popover/index.js";
 export * from "./components/ornament/index.js";
 export * from "./components/gift-reveal/index.js";
 export * from "./components/number-input/index.js";
