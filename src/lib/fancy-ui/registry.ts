@@ -4365,6 +4365,144 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	"smoked-badge": {
+		name: "SmokedBadge",
+		slug: "smoked-badge",
+		description:
+			"A short smoked-glass pill for one or two words; a soft band of light in a house hue drifts slowly through the thickness of the glass behind the label. Other native attributes are forwarded to the span",
+		category: "data-display",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "badge", "label", "status", "webgl", "shader", "dark"],
+		props: [
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour of the band of light: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md"',
+				default: '"md"',
+				description: "Height (20 / 24 px), padding and type size",
+			},
+			{
+				name: "flow",
+				type: "boolean",
+				default: "true",
+				description:
+					"Let the band drift through the glass; false holds it still, left of centre (as reduced motion does)",
+			},
+			{
+				name: "speed",
+				type: "number",
+				default: "1",
+				description: "Drift speed multiplier; 1 is one glide across and back in about 9 s",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description: "Additional CSS classes",
+			},
+			{
+				name: "ref",
+				type: "HTMLSpanElement | null",
+				default: "null",
+				description: "Bindable rendered span",
+			},
+		],
+		slots: [{ name: "children", description: "The label: one or two words" }],
+	},
+
+	"smoked-action-button": {
+		name: "SmokedActionButton",
+		slug: "smoked-action-button",
+		description:
+			"A smoked-glass button for an async action: its icon leaves the body as a droplet while the action runs, melts back when it settles, then the outcome shows and is announced. Other native attributes are forwarded to the button",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "button", "async", "loading", "status", "webgl", "shader"],
+		props: [
+			{
+				name: "onAction",
+				type: "() => unknown",
+				description:
+					"The action. Return a promise to keep the button busy until it settles: resolve shows successLabel, reject (or a throw) shows errorLabel. Anything else counts as done at once",
+			},
+			{
+				name: "pendingLabel",
+				type: "string",
+				description: "Shown and announced while the action runs; unset keeps the label",
+			},
+			{
+				name: "successLabel",
+				type: "string",
+				default: '"Done"',
+				description: "Shown and announced after the action resolves",
+			},
+			{
+				name: "errorLabel",
+				type: "string",
+				default: '"Failed"',
+				description: "Shown and announced (assertively) after the action rejects",
+			},
+			{
+				name: "resetAfter",
+				type: "number",
+				default: "1800",
+				description: "How long the outcome shows before the button returns to idle, in ms",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb. The outcome answers in green or amber",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height (36 / 44 / 56 px), padding and type size",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Native disabled",
+			},
+			{
+				name: "icon",
+				type: "Snippet",
+				description:
+					"The trailing icon that leaves as the droplet; an arrow by default. Decorative (aria-hidden)",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the outer element (margins, width); the droplet docks in the room it reserves beside the button",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | null",
+				default: "null",
+				description: "Bindable rendered button",
+			},
+		],
+		slots: [
+			{ name: "children", description: "The label" },
+			{ name: "icon", description: "The trailing icon (Svelte snippet)" },
+		],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",

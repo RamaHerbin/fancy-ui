@@ -73,6 +73,8 @@
 		"smoked-group",
 		"smoked-tabs",
 		"slide-to-confirm",
+		"smoked-badge",
+		"smoked-action-button",
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",

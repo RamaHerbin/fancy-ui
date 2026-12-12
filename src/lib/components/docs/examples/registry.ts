@@ -741,6 +741,45 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-badge": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A smoked-glass pill; a band of light drifts slowly through the glass behind the label.",
+		},
+		{ name: "Hues", title: "Hues", description: "The six house hues." },
+		{
+			name: "InContext",
+			title: "In a List",
+			description: "Small badges beside the rows they qualify.",
+		},
+		{
+			name: "Still",
+			title: "Still and Speed",
+			description: "A still band (flow off), a slower drift and a brisker one.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-action-button": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The arrow leaves the glass as a droplet while the action runs, then melts back when it is done.",
+		},
+		{
+			name: "Outcomes",
+			title: "Success and Failure",
+			description: "A resolved action shows its success label; a rejected one shows the error.",
+		},
+		{
+			name: "CustomIcon",
+			title: "Custom Icon and Sizes",
+			description: "Any icon can be the droplet; large and small sizes.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-group": [
 		{
 			name: "BasicUsage",
