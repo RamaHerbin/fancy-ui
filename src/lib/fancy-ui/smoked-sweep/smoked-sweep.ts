@@ -9,13 +9,16 @@
  * afterwards. It draws through a small WebGL2 program of its own; the context
  * is created when the sweep starts and released when it ends (the canvas is
  * dropped and the context explicitly lost), so a page never holds a second
- * long-lived WebGL context next to the glass engine's. Without WebGL2 the
- * same band is painted with Canvas 2D; without either, the timeline still
+ * long-lived WebGL context next to the glass engine's. Without WebGL2, or
+ * when its program fails to build, the same band is painted with Canvas 2D
+ * (on a fresh canvas); without either, the timeline still
  * runs and `onCovered` is still called.
  *
  * Sweeps queue: a second call waits for the first to finish. An aborted
  * `signal` rejects with its reason (an `AbortError` by default) and removes
- * the band at once; `onCovered` is not called if the page was never covered.
+ * the band at once, or, for a queued sweep, rejects without waiting its turn;
+ * `onCovered` is not called if the page was never covered. An abort does not
+ * stop an `onCovered` already running: it should check the signal itself.
  *
  * Framework-free and SSR-safe: on the server it only awaits `onCovered`.
  */
@@ -54,7 +57,10 @@ export interface SmokedSweepOptions {
 	onCovered?: () => void | Promise<void>;
 	/** Called on every phase change: covering, covered, revealing, idle. */
 	onPhase?: (phase: SweepPhase) => void;
-	/** Cancels the sweep: the band is removed and the promise rejects with the reason. */
+	/**
+	 * Cancels the sweep: the band is removed and the promise rejects with the
+	 * reason. A running `onCovered` is not stopped; check the signal in it.
+	 */
 	signal?: AbortSignal;
 	/** Stacking order of the band. Default 2147483000. */
 	zIndex?: number;
@@ -443,11 +449,22 @@ export function smokedSweep(options: SmokedSweepOptions = {}): Promise<void> {
 	}
 	const doc = document;
 	const before = queues.get(doc) ?? Promise.resolve();
-	const run = before.then(() => play(doc, options));
-	queues.set(
-		doc,
-		run.catch(() => {})
-	);
+	const signal = options.signal;
+	// A queued sweep that is aborted rejects at once instead of waiting its turn.
+	const turn = signal
+		? new Promise<void>((resolve, reject) => {
+				if (signal.aborted) return reject(abortError(signal));
+				const onAbort = () => reject(abortError(signal));
+				signal.addEventListener("abort", onAbort, { once: true });
+				void before.then(() => {
+					signal.removeEventListener("abort", onAbort);
+					resolve();
+				});
+			})
+		: before;
+	const run = turn.then(() => play(doc, options));
+	// The next sweep still waits for the one ahead, even when this one left early.
+	queues.set(doc, Promise.all([before, run.catch(() => {})]));
 	return run;
 }
 
@@ -465,7 +482,7 @@ async function play(doc: Document, o: SmokedSweepOptions): Promise<void> {
 	const scene: Scene = { direction: sweepDirection(o.direction), colors };
 	const lights = colors.length;
 
-	const canvas = doc.createElement("canvas");
+	let canvas = doc.createElement("canvas");
 	canvas.setAttribute("aria-hidden", "true");
 	canvas.setAttribute("data-smoked-sweep", "");
 	canvas.style.cssText = [
@@ -479,7 +496,15 @@ async function play(doc: Document, o: SmokedSweepOptions): Promise<void> {
 		`z-index:${Number.isFinite(o.zIndex) ? Math.round(o.zIndex as number) : 2147483000}`,
 	].join(";");
 	doc.body.appendChild(canvas);
-	const renderer = createGlRenderer(canvas, scene) ?? create2dRenderer(canvas, scene);
+	let renderer = createGlRenderer(canvas, scene);
+	if (!renderer) {
+		// A canvas that has given out a WebGL2 context (whose shaders then failed)
+		// never gives a 2D one: paint the fallback on a fresh copy.
+		const fresh = canvas.cloneNode(false) as HTMLCanvasElement;
+		canvas.replaceWith(fresh);
+		canvas = fresh;
+		renderer = create2dRenderer(canvas, scene);
+	}
 	canvas.setAttribute("data-renderer", renderer?.kind ?? "none");
 
 	const size = () => {

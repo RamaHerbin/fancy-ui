@@ -100,6 +100,78 @@ describe("smokedSweep", () => {
 		expect(performance.now() - t0).toBeLessThan(1500);
 	});
 
+	it("paints the 2D fallback when WebGL2 is there but its shaders fail", async () => {
+		// A canvas keeps the first kind of context it gave out, as browsers do.
+		const kinds = new WeakMap<HTMLCanvasElement, string>();
+		const noop = () => {};
+		const gl = {
+			VERTEX_SHADER: 1,
+			FRAGMENT_SHADER: 2,
+			COMPILE_STATUS: 3,
+			createShader: () => ({}),
+			shaderSource: noop,
+			compileShader: noop,
+			getShaderParameter: () => false,
+			deleteShader: noop,
+			createProgram: () => ({}),
+			getExtension: () => ({ loseContext: noop }),
+		};
+		const ctx2d = new Proxy({} as Record<string | symbol, unknown>, {
+			get: (target, key) =>
+				key in target
+					? target[key]
+					: key === "createLinearGradient"
+						? () => ({ addColorStop: noop })
+						: noop,
+			set: (target, key, v) => ((target[key] = v), true),
+		});
+		const spy = vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (
+			this: HTMLCanvasElement,
+			kind: string
+		) {
+			const had = kinds.get(this);
+			if (had && had !== kind) return null;
+			kinds.set(this, kind);
+			return (kind === "webgl2" ? gl : kind === "2d" ? ctx2d : null) as never;
+		});
+		try {
+			let renderer: string | null = null;
+			let count = 0;
+			await smokedSweep({
+				duration: 240,
+				onCovered: () => {
+					const bands = document.querySelectorAll("[data-smoked-sweep]");
+					count = bands.length;
+					renderer = bands[0]?.getAttribute("data-renderer") ?? null;
+				},
+			});
+			expect(renderer).toBe("2d");
+			expect(count).toBe(1);
+			expect(document.querySelector("[data-smoked-sweep]")).toBeNull();
+		} finally {
+			spy.mockRestore();
+		}
+	});
+
+	it("rejects a queued sweep as soon as it is aborted", async () => {
+		const first = new AbortController();
+		const running = smokedSweep({ duration: 2000, signal: first.signal });
+		running.catch(() => {});
+		const queued = new AbortController();
+		const onCovered = vi.fn();
+		const waiting = smokedSweep({ duration: 240, signal: queued.signal, onCovered });
+		const t0 = performance.now();
+		setTimeout(() => queued.abort(), 20);
+		await expect(waiting).rejects.toMatchObject({ name: "AbortError" });
+		expect(performance.now() - t0).toBeLessThan(1000);
+		expect(onCovered).not.toHaveBeenCalled();
+		// The sweep ahead still runs, and the queue goes on after it.
+		expect(document.querySelector("[data-smoked-sweep]")).not.toBeNull();
+		first.abort();
+		await expect(running).rejects.toMatchObject({ name: "AbortError" });
+		await expect(smokedSweep({ duration: 240 })).resolves.toBeUndefined();
+	});
+
 	it("does not move focus", async () => {
 		const button = document.createElement("button");
 		document.body.appendChild(button);
