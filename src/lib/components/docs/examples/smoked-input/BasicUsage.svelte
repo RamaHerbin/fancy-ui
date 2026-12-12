@@ -2,6 +2,8 @@
 	import { SmokedInput } from "$lib/fancy-ui/smoked-input";
 
 	let email = $state("night@shift.dev");
+	// The docs page shows this example twice: each copy needs its own id.
+	const id = $props.id();
 </script>
 
 <!-- Plain page markup behind the field: the glass reads it live. -->
@@ -23,11 +25,9 @@
 	</div>
 
 	<div class="flex w-full max-w-sm flex-col gap-2">
-		<label for="smoked-input-email" class="text-sm font-medium text-[#1b1a17] dark:text-[#f2f1ec]">
-			Email
-		</label>
+		<label for={id} class="text-sm font-medium text-[#1b1a17] dark:text-[#f2f1ec]"> Email </label>
 		<SmokedInput
-			id="smoked-input-email"
+			{id}
 			type="email"
 			autocomplete="email"
 			placeholder="you@example.com"
