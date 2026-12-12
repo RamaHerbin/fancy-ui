@@ -32,6 +32,17 @@ const RELEASE_MINOR: Record<string, string[]> = {
 	"pixel-scene.md": PUBLISHED_PACKAGES.slice(),
 	"sun-switch.md": PUBLISHED_PACKAGES.slice(),
 	"winter-set.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-glass-surface.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-button-group.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-glass-page-backdrop.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-tabs-slide-to-confirm.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-toggles.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-popover-menu.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-accordion-toast.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-fields.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-badge-action-button.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-select-dialog.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-date-reel-sweep.md": PUBLISHED_PACKAGES.slice(),
 };
 
 describe("pending changesets in the repository", () => {

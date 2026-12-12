@@ -656,6 +656,419 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-glass": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A smoked-glass card over a rich page: it reads the glows, rings and type behind it live. Hover it and press anywhere to light the glass.",
+		},
+		{
+			name: "OverPage",
+			title: "Over the Page",
+			description:
+				"A sticky glass bar over a scrolling feed, following the page live as it moves underneath.",
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The glass reads the photo that sits behind it and bends it at the rim.",
+		},
+		{
+			name: "Glow",
+			title: "Glow Hues",
+			description: "The six house hues as press light.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-accordion": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Closed items sit joined as one glass slab; the open one parts from it with a gap, reaches a little past its height and settles.",
+		},
+		{
+			name: "Multiple",
+			title: "Several Open",
+			description:
+				'type="multiple": any number of tiles stand apart; the closed runs between them stay joined.',
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The tiles read the photo behind them and bend it at the rim.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-toast": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A toast springs in from the edge and one pass of light runs back through the stack. Hover to open the stack; swipe one away.",
+		},
+		{
+			name: "Promise",
+			title: "Promise",
+			description:
+				"A loading toast that turns into a success or an error when the promise settles.",
+		},
+		{
+			name: "WithAction",
+			title: "With an Action",
+			description: "An undo button in the toast; Escape or the close button dismisses it.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-tabs": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A glass lens slides to the option you pick and settles with a slight overshoot.",
+		},
+		{
+			name: "WithPanels",
+			title: "With Panels",
+			description:
+				"SmokedTabs only selects: pass id and controls in the options to tie each tab to its panel.",
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The track reads the photo behind it; the lens magnifies what it sits on.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"slide-to-confirm": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Drag the glass thumb to the end, or press it twice: once to arm, again to confirm.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "Submits its form once confirmed; the hidden input exists only after that.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the thumb starts on the right and slides left.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-switch": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A native switch under smoked glass: the knob swells into a lens as it crosses, then settles, and the track lights from inside while on.",
+		},
+		{ name: "Sizes", title: "Sizes", description: "Small, medium and large." },
+		{
+			name: "Settings",
+			title: "Settings List",
+			description:
+				"One hue per setting on a dark panel; the locked row is disabled and still submits nothing.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the knob starts on the right.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-checkbox": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A native checkbox under a glass cap: the cap swells while pressed, lights once checked, and the tick draws under it.",
+		},
+		{
+			name: "Indeterminate",
+			title: "Indeterminate",
+			description: "A parent box shows a dash while only some of its children are checked.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "A native form field; invalid draws a destructive ring outside the cap.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-slider": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A native range under smoked glass: hold the thumb and it opens into a lens that bends the lit fill under it.",
+		},
+		{
+			name: "WithValue",
+			title: "With Value",
+			description: "The value follows the thumb; fractional steps work as on the native control.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "The range input is the form field, labelled by a visible label.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the range runs from the right.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-input": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A frosted glass field over the page. Focus brightens its rim; once it holds text, a clear droplet buds from its end.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description:
+				"A refused value shakes the field once and draws a rose line inside the rim; aria-invalid carries the state.",
+		},
+		{
+			name: "States",
+			title: "States",
+			description: "Empty, filled, invalid, read only and disabled.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-select": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The list swells out of the button on a neck that stretches, snaps, and leaves the list as its own piece of glass.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description:
+				"A hidden native select carries the value: name, required validation and form reset work as with a native control.",
+		},
+		{
+			name: "Placement",
+			title: "Side and Alignment",
+			description:
+				'A list wider than its button follows align; side="top" opens upward, and either side flips when there is no room.',
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-dialog": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A frosted pane rises over the dimmed page with a slight overshoot; its rim catches a soft light as it lands.",
+		},
+		{
+			name: "AlertMode",
+			title: "Alert",
+			description:
+				'alert gives role="alertdialog": an outside press never closes it, Escape does, and focus starts on the action that does no harm.',
+		},
+		{
+			name: "WithForm",
+			title: "With a Form",
+			description:
+				"initialFocus puts the caret in the field; dismissible={false} keeps a half-typed form open on Escape and outside presses.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-search": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Type and the results pour out of the field as one piece of glass; the active row is a lens.",
+		},
+		{
+			name: "RemoteResults",
+			title: "Remote Results",
+			description:
+				"Results fetched as you type: debounced, a quiet pulse while loading, and filter={() => true}.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "Enter on a row picks it; Enter otherwise submits the query with the form.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-popover": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The panel grows out of its trigger through a glass neck that thickens, and draws back into it on close.",
+		},
+		{
+			name: "Sides",
+			title: "Sides",
+			description: "Top, right, bottom or left: the neck always joins the panel to the trigger.",
+		},
+		{
+			name: "WithForm",
+			title: "With a Form",
+			description:
+				"An interactive panel: focus moves into it on open, Escape or Save closes it and focus returns to the trigger.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-menu": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The menu grows out of its trigger; a submenu pours from its row; the active item is a lens holding a soft light.",
+		},
+		{
+			name: "Options",
+			title: "Checkbox and Radio Items",
+			description:
+				"Toggles and a single choice in labelled groups; the menu stays open while you set them.",
+		},
+		{
+			name: "Sides",
+			title: "Sides",
+			description: "A menu grows from its trigger on any side.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-button": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A smoked-glass button: it swells and leans toward the pointer, and a press lights it from where you pressed.",
+		},
+		{ name: "Sizes", title: "Sizes", description: "Small, medium and large." },
+		{
+			name: "States",
+			title: "Loading, Link and Disabled",
+			description: "A busy button that refuses clicks, an anchor with href, and a disabled button.",
+		},
+		{
+			name: "OverImage",
+			title: "Over a Photo",
+			description:
+				"The button reads the photo behind it and bends it at the rim; the smoke keeps the label readable.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-badge": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A smoked-glass pill; a band of light drifts slowly through the glass behind the label.",
+		},
+		{ name: "Hues", title: "Hues", description: "The six house hues." },
+		{
+			name: "InContext",
+			title: "In a List",
+			description: "Small badges beside the rows they qualify.",
+		},
+		{
+			name: "Still",
+			title: "Still and Speed",
+			description: "A still band (flow off), a slower drift and a brisker one.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-action-button": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The arrow leaves the glass as a droplet while the action runs, then melts back when it is done.",
+		},
+		{
+			name: "Outcomes",
+			title: "Success and Failure",
+			description: "A resolved action shows its success label; a rejected one shows the error.",
+		},
+		{
+			name: "CustomIcon",
+			title: "Custom Icon and Sizes",
+			description: "Any icon can be the droplet; large and small sizes.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-date-reel": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Flick a wheel: it glides, slows and seats on a value under the glass lens. Drag past an end and it stretches back.",
+		},
+		{
+			name: "DateAndTime",
+			title: "Date and Time",
+			description:
+				"Both sets of wheels, a 12-hour clock with an AM/PM wheel, and minutes in steps of five.",
+		},
+		{
+			name: "BookingWindow",
+			title: "Booking Window",
+			description:
+				"min and max keep the wheels inside a range; rows outside it fade, and a wheel let go there springs back.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description:
+				"A named, required reel submits YYYY-MM-DD like a native date input; reset brings back the first value.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-sweep": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Turn the page: the band covers the screen, the page changes underneath, the band leaves.",
+		},
+		{
+			name: "Directions",
+			title: "Directions and Colours",
+			description: "Left, right, up or down, with up to four sheets of light ahead of the glass.",
+		},
+		{
+			name: "SlowSwap",
+			title: "Waiting for the Page",
+			description:
+				"onCovered returns a promise (a slow fetch here); the glass holds until it settles.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-group": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Three buttons on one piece of glass; a press lights the pressed button and the light runs across the others.",
+		},
+		{
+			name: "Toolbar",
+			title: "Toolbar",
+			description:
+				"One tab stop, arrow keys between the enabled items; the disabled one is skipped.",
+		},
+		{ name: "Vertical", title: "Vertical", description: "The same glass body, stacked." },
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"frost-glass": [
 		{
 			name: "BasicUsage",

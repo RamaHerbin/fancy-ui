@@ -39,6 +39,8 @@ const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
 
 /**
+ * Measured on 2026-12-12 with 180 components: 828.9 kB of JS and 114.5 kB of
+ * CSS gzipped; ceilings at the next round 10 kB above that, 840 and 130 kB.
  * Measured on this package's own build (2026-10-23): 620 kB of JS and
  * 89 kB of CSS gzipped for 154 components — the JS crossed the previous
  * 600 kB ceiling when three canvas components with their own engines
@@ -49,8 +51,8 @@ const dist = new URL("dist/", root);
  * growth; re-measure and move both numbers again the next time the build's
  * actual size approaches either ceiling.
  */
-const BUDGET_GZIP_JS = 720 * 1024;
-const BUDGET_GZIP_CSS = 110 * 1024;
+const BUDGET_GZIP_JS = 840 * 1024;
+const BUDGET_GZIP_CSS = 130 * 1024;
 
 /**
  * Raised by every porting wave. It starts at zero so the gate is green on the
