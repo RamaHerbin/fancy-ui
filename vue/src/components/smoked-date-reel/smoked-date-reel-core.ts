@@ -360,6 +360,18 @@ export function normaliseMinuteStep(step: number | undefined): number {
 	return Math.min(30, Math.max(1, s));
 }
 
+/**
+ * Put the minute on the minute wheel's grid (rounded down), so the value that
+ * is submitted is the one the wheel shows. A date-only reel has no minute
+ * wheel and keeps its time as it is. Returns `p` itself when nothing changes.
+ */
+export function snapParts(p: ReelParts, mode: ReelMode, minuteStep: number | undefined): ReelParts {
+	if (mode === "date") return p;
+	const step = normaliseMinuteStep(minuteStep);
+	const minute = Math.floor(p.minute / step) * step;
+	return minute === p.minute ? p : { ...p, minute };
+}
+
 /** The values a field's wheel offers, in wheel order. */
 export function fieldValues(field: ReelField, p: ReelParts, o: ReelFieldOptions = {}): number[] {
 	switch (field) {

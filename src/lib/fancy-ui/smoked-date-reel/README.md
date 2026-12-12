@@ -38,7 +38,7 @@ Inside a range, in a form:
 | `onValueChange` | `(value: Date) => void`          | —          | Called when a wheel lands on a new value or a key moves it                                                                          |
 | `mode`          | `"date" \| "time" \| "datetime"` | `"date"`   | Which wheels                                                                                                                        |
 | `min` / `max`   | `Date \| string \| null`         | —          | Range, same shapes as `value`. In `time` mode only the time of day counts                                                           |
-| `minuteStep`    | `number`                         | `1`        | Minutes between rows of the minute wheel, 1–30                                                                                      |
+| `minuteStep`    | `number`                         | `1`        | Minutes between rows of the minute wheel, 1–30. A value off the step is moved down onto it and written back                         |
 | `locale`        | `string`                         | runtime    | Order of the wheels, month names, wheel labels                                                                                      |
 | `hour12`        | `boolean`                        | `false`    | 12-hour wheel plus an AM/PM wheel                                                                                                   |
 | `disabled`      | `boolean`                        | `false`    | Blocks every wheel; submits nothing                                                                                                 |
@@ -52,14 +52,14 @@ Other attributes (`aria-label`, `aria-labelledby`, `id`…) go to the outer `rol
 
 ## Keyboard and assistive tech
 
-Each wheel is a focusable `role="spinbutton"` named in the locale ("Day", "Month", "Year", "Hours", "Minutes", "AM/PM" in English), with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` (the range `min` and `max` let it reach, given the other wheels) and `aria-valuetext` (the full month name, the period).
+Each wheel is a focusable `role="spinbutton"` named in the locale ("Day", "Month", "Year", "Hours", "Minutes", "AM/PM" in English), with `aria-valuenow`, `aria-valuemin`, `aria-valuemax` (the range `min` and `max` let it reach, given the other wheels) and `aria-valuetext` (the full month name, the period). A 12-hour wheel runs 12, 1 … 11, so it reports 12 as 0 (range 0–11) and its number rises with ArrowUp; `aria-valuetext` gives the hour as it is said.
 
-| Key                 | Action                                                                                             |
-| ------------------- | -------------------------------------------------------------------------------------------------- |
-| ArrowUp / ArrowDown | Next / previous value                                                                              |
-| PageUp / PageDown   | A larger step: 7 days, 3 months, 10 years, 6 hours (3 on a 12-hour clock), 15 minutes              |
-| Home / End          | First / last value the range allows                                                                |
-| Digits and letters  | Jump to the first value whose number or name starts with what was typed (typing gathers for 0.9 s) |
+| Key                 | Action                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------- |
+| ArrowUp / ArrowDown | Next / previous value                                                                                           |
+| PageUp / PageDown   | A larger step: 7 days, 3 months, 10 years, 6 hours (3 on a 12-hour clock), 15 minutes                           |
+| Home / End          | First / last value the range allows                                                                             |
+| Digits and letters  | Jump to the first value whose number or name starts with what was typed (typing gathers for 0.9 s on one wheel) |
 
 ## Markup and state
 

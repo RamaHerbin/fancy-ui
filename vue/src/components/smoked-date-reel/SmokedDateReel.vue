@@ -80,6 +80,7 @@ import {
 	reelRelease,
 	reelSeek,
 	reelVelocity,
+	snapParts,
 	stepReel,
 	withField,
 	type ReelField,
@@ -143,7 +144,7 @@ const fields = computed(() => reelFields(mode, locale, hour12));
 /** The value the wheels show: the bound one, or the current date while there is none. */
 function seedParts(): ReelParts {
 	const d = parseReelValue(value.value) ?? new Date();
-	return clampParts(partsOf(d), mode, minParts.value, maxParts.value);
+	return clampParts(snapParts(partsOf(d), mode, minuteStep), mode, minParts.value, maxParts.value);
 }
 // Shallow: `clampParts` returns the same object when nothing changes, and the
 // clamp watcher below relies on that identity.
@@ -287,18 +288,34 @@ watch(
 		if (key === lastKey) return;
 		lastKey = key;
 		parts.value = seedParts();
+		snapValue();
 	}
 );
 
-// min, max or mode changed: what is shown is kept inside the range.
-watch([minParts, maxParts, () => mode], ([lo, hi, m]) => {
-	const next = clampParts(parts.value, m, lo, hi);
+/** A value off the minute step is written back as the wheel shows it. */
+function snapValue(): void {
+	const d = parseReelValue(value.value);
+	if (!d) return;
+	const raw = partsOf(d);
+	if (snapParts(raw, mode, minuteStep) !== raw) commit(parts.value);
+}
+onMounted(snapValue);
+
+// min, max, mode or the minute step changed: what is shown is kept inside the
+// range and on the step.
+watch([minParts, maxParts, () => mode, () => minuteStep], ([lo, hi, m, step]) => {
+	const next = clampParts(snapParts(parts.value, m, step), m, lo, hi);
 	if (next !== parts.value) commit(next, !!parseReelValue(value.value));
 });
 
-/** Show `next` (clamped) and, when `emit`, write it to the value. */
+/** Show `next` (on the minute step, clamped) and, when `emit`, write it to the value. */
 function commit(next: ReelParts, emit = true): void {
-	const clamped = clampParts(next, mode, minParts.value, maxParts.value);
+	const clamped = clampParts(
+		snapParts(next, mode, minuteStep),
+		mode,
+		minParts.value,
+		maxParts.value
+	);
 	parts.value = clamped;
 	if (!emit) return;
 	const date = dateOf(clamped);
@@ -590,8 +607,10 @@ function onWheel(event: WheelEvent): void {
 	}, WHEEL_IDLE);
 }
 
+/** What was typed, on which wheel: typing on another wheel starts afresh. */
 let typed = "";
 let typedAt = 0;
+let typedOn: ReelField | null = null;
 
 function onKeydown(event: KeyboardEvent, col: Column): void {
 	if (disabled || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -621,8 +640,10 @@ function onKeydown(event: KeyboardEvent, col: Column): void {
 		default:
 			if (event.key.length === 1 && /[\p{L}\p{N}]/u.test(event.key)) {
 				const now = event.timeStamp;
-				typed = now - typedAt > TYPE_RESET ? event.key : typed + event.key;
+				const fresh = now - typedAt > TYPE_RESET || typedOn !== col.field;
+				typed = fresh ? event.key : typed + event.key;
 				typedAt = now;
+				typedOn = col.field;
 				let i = matchTyped(typed, col.values, col.labels, col.field);
 				if (i < 0) {
 					typed = event.key;
@@ -657,6 +678,8 @@ watch(
 				lastKey = "";
 				value.value = back;
 				if (back) onValueChange?.(back);
+				// Back to no value: the key does not change, so the wheels are put back here.
+				else parts.value = seedParts();
 				// The same value as before the reset is not written again: restore it.
 				input.value = formValue.value;
 			}, 0);
@@ -679,9 +702,14 @@ function rowsOf(col: Column): number[] {
 	return out;
 }
 
-/** aria-valuenow / min / max are the numbers people say: months from 1, 12-hour hours. */
+/**
+ * aria-valuenow / min / max: months from 1. A 12-hour wheel runs 12, 1 … 11,
+ * so it reports 12 as 0 and the number rises with ArrowUp; aria-valuetext
+ * carries the hour as it is said.
+ */
 function spoken(col: Column, index: number): number {
 	const v = col.values[index] ?? 0;
+	if (col.field === "hour" && hour12) return v % 12;
 	return col.field === "month" ? v + 1 : v;
 }
 
@@ -722,16 +750,10 @@ function focusFirstWheel(): void {
 						role="spinbutton"
 						:tabindex="disabled ? -1 : 0"
 						:aria-label="col.name"
-						:aria-valuenow="
-							col.field === 'hour' && hour12 ? col.values[col.index] : spoken(col, col.index)
-						"
+						:aria-valuenow="spoken(col, col.index)"
 						:aria-valuetext="fieldValueText(col.field, col.values[col.index] ?? 0, locale)"
-						:aria-valuemin="
-							col.field === 'hour' && hour12 ? 1 : spoken(col, Math.max(0, col.bounds[0]))
-						"
-						:aria-valuemax="
-							col.field === 'hour' && hour12 ? 12 : spoken(col, Math.max(0, col.bounds[1]))
-						"
+						:aria-valuemin="spoken(col, Math.max(0, col.bounds[0]))"
+						:aria-valuemax="spoken(col, Math.max(0, col.bounds[1]))"
 						:aria-disabled="disabled ? 'true' : undefined"
 						:aria-required="required ? 'true' : undefined"
 						:data-reel-field="col.field"
@@ -967,7 +989,7 @@ function focusFirstWheel(): void {
 	}
 
 	.fancy-smoked-date-reel .fancy-smoked-date-reel-lens {
-		visibility: visible;
+		visibility: visible !important; /* beats the glass-on rule above */
 		background: transparent;
 		border: 1px solid Highlight;
 	}

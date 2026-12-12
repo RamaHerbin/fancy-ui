@@ -241,6 +241,83 @@ describe("SmokedDateReel", () => {
 		expect(input.checkValidity()).toBe(false);
 	});
 
+	it("starts a fresh search when typing moves to another wheel", () => {
+		const { container } = render(<SmokedDateReel defaultValue="2026-03-09" locale="en-GB" />);
+		fireEvent.keyDown(wheel(container, "Day"), { key: "1" });
+		const month = wheel(container, "Month");
+		fireEvent.keyDown(month, { key: "2" });
+		expect(month.getAttribute("aria-valuenow")).toBe("2");
+	});
+
+	it("puts the minute on the step and submits what it shows", () => {
+		const onValueChange = vi.fn();
+		const { container } = render(
+			<SmokedDateReel
+				defaultValue="2026-03-09T09:07"
+				mode="time"
+				minuteStep={15}
+				name="at"
+				onValueChange={onValueChange}
+			/>
+		);
+		const input = container.querySelector("input[name='at']") as HTMLInputElement;
+		const minute = container.querySelector('[data-reel-field="minute"]')!;
+		expect(minute.getAttribute("aria-valuenow")).toBe("0");
+		expect(input.value).toBe("09:00");
+		fireEvent.keyDown(container.querySelector('[data-reel-field="hour"]')!, { key: "ArrowUp" });
+		expect(input.value).toBe("10:00");
+		expect((onValueChange.mock.calls.at(-1)![0] as Date).getMinutes()).toBe(0);
+	});
+
+	it("moves the value onto a new minute step", () => {
+		const { container, rerender } = render(
+			<SmokedDateReel defaultValue="2026-03-09T18:47" mode="time" name="at" />
+		);
+		const input = container.querySelector("input[name='at']") as HTMLInputElement;
+		expect(input.value).toBe("18:47");
+		rerender(
+			<SmokedDateReel defaultValue="2026-03-09T18:47" mode="time" name="at" minuteStep={15} />
+		);
+		expect(input.value).toBe("18:45");
+	});
+
+	it("numbers a 12-hour wheel so it rises with ArrowUp and Home / End match min / max", () => {
+		const { container } = render(
+			<SmokedDateReel defaultValue="2026-03-09T14:05" mode="time" hour12 locale="en-US" />
+		);
+		const hour = container.querySelector('[data-reel-field="hour"]')!;
+		expect(hour.getAttribute("aria-valuemin")).toBe("0");
+		expect(hour.getAttribute("aria-valuemax")).toBe("11");
+		fireEvent.keyDown(hour, { key: "Home" });
+		expect(hour.getAttribute("aria-valuenow")).toBe("0");
+		expect(hour.getAttribute("aria-valuetext")).toBe("12");
+		fireEvent.keyDown(hour, { key: "ArrowUp" });
+		expect(hour.getAttribute("aria-valuenow")).toBe("1");
+		fireEvent.keyDown(hour, { key: "End" });
+		expect(hour.getAttribute("aria-valuenow")).toBe("11");
+	});
+
+	it("puts the wheels back on today when a form resets to no value", async () => {
+		const { container } = render(
+			<form>
+				<SmokedDateReel defaultValue={null} name="d" required locale="en-GB" />
+			</form>
+		);
+		const form = container.querySelector("form")!;
+		const day = wheel(form, "Day");
+		const before = day.getAttribute("aria-valuenow");
+		fireEvent.keyDown(day, { key: "ArrowUp" });
+		fireEvent.keyDown(day, { key: "ArrowUp" });
+		expect(day.getAttribute("aria-valuenow")).not.toBe(before);
+		await act(async () => {
+			form.reset();
+			await new Promise((r) => setTimeout(r, 10));
+		});
+		const input = form.querySelector("input[name='d']") as HTMLInputElement;
+		expect(input.value).toBe("");
+		expect(wheel(form, "Day").getAttribute("aria-valuenow")).toBe(before);
+	});
+
 	it("moves with a mouse wheel notch", () => {
 		const { container } = render(<SmokedDateReel defaultValue="2026-03-09" locale="en-GB" />);
 		const day = wheel(container, "Day");

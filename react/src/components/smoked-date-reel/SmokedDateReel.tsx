@@ -36,6 +36,7 @@ import {
 	reelRelease,
 	reelSeek,
 	reelVelocity,
+	snapParts,
 	stepReel,
 	withField,
 	type ReelField,
@@ -133,9 +134,14 @@ function formString(d: Date | null, mode: ReelMode): string {
 const rangeKey = (v: Date | string | null | undefined): string =>
 	v instanceof Date ? `d${v.getTime()}` : v == null ? "" : `s${v}`;
 
-/** aria-valuenow / min / max are the numbers people say: months from 1, 12-hour hours. */
-function spoken(col: Column, index: number): number {
+/**
+ * aria-valuenow / min / max: months from 1. A 12-hour wheel runs 12, 1 … 11,
+ * so it reports 12 as 0 and the number rises with ArrowUp; aria-valuetext
+ * carries the hour as it is said.
+ */
+function spoken(col: Column, index: number, hour12: boolean): number {
 	const v = col.values[index] ?? 0;
+	if (col.field === "hour" && hour12) return v % 12;
 	return col.field === "month" ? v + 1 : v;
 }
 
@@ -190,14 +196,12 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 		const fields = useMemo(() => reelFields(mode, locale, hour12), [mode, locale, hour12]);
 
 		/** The value the wheels show: the bound one, or the current date while there is none. */
-		const seedParts = (): ReelParts => {
-			const d = parseReelValue(currentRef.current) ?? new Date();
-			return clampParts(partsOf(d), mode, minParts, maxParts);
+		const seedParts = (from: Date | string | null | undefined = currentRef.current): ReelParts => {
+			const d = parseReelValue(from) ?? new Date();
+			return clampParts(snapParts(partsOf(d), mode, minuteStep), mode, minParts, maxParts);
 		};
-		const [parts, setParts] = useState<ReelParts>(() => {
-			const d = parseReelValue(current) ?? new Date();
-			return clampParts(partsOf(d), mode, minParts, maxParts);
-		});
+		const seedRef = useLiveRef(seedParts);
+		const [parts, setParts] = useState<ReelParts>(() => seedParts(current));
 		const partsRef = useRef(parts);
 
 		const options = useMemo(
@@ -257,19 +261,25 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 			if (firstSync.current) {
 				firstSync.current = false;
 				lastKeyRef.current = syncKey;
-				return;
+			} else {
+				if (syncKey === lastKeyRef.current) return;
+				lastKeyRef.current = syncKey;
+				const next = seedParts();
+				partsRef.current = next;
+				setParts(next);
 			}
-			if (syncKey === lastKeyRef.current) return;
-			lastKeyRef.current = syncKey;
-			const next = seedParts();
-			partsRef.current = next;
-			setParts(next);
+			// A value off the minute step is written back as the wheel shows it.
+			const d = parseReelValue(currentRef.current);
+			if (d) {
+				const raw = partsOf(d);
+				if (snapParts(raw, mode, minuteStep) !== raw) commit(partsRef.current);
+			}
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 		}, [syncKey]);
 
-		/** Show `next` (clamped) and, when `emit`, write it to the value. */
+		/** Show `next` (on the minute step, clamped) and, when `emit`, write it to the value. */
 		const commit = useEventCallback((next: ReelParts, emit = true): void => {
-			const clamped = clampParts(next, mode, minParts, maxParts);
+			const clamped = clampParts(snapParts(next, mode, minuteStep), mode, minParts, maxParts);
 			partsRef.current = clamped;
 			setParts(clamped);
 			if (!emit) return;
@@ -281,12 +291,18 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 			onValueChange?.(date);
 		});
 
-		// min, max or mode changed: what is shown is kept inside the range.
+		// min, max, mode or the minute step changed: what is shown is kept inside the
+		// range and on the step.
 		useEffect(() => {
-			const next = clampParts(partsRef.current, mode, minParts, maxParts);
+			const next = clampParts(
+				snapParts(partsRef.current, mode, minuteStep),
+				mode,
+				minParts,
+				maxParts
+			);
 			if (next !== partsRef.current) commit(next, !!parseReelValue(currentRef.current));
 			// eslint-disable-next-line react-hooks/exhaustive-deps
-		}, [minParts, maxParts, mode]);
+		}, [minParts, maxParts, mode, minuteStep]);
 
 		/** Pick the row at `index` on a field's wheel (clamped into its bounds). */
 		const choose = useEventCallback((field: ReelField, index: number): void => {
@@ -635,7 +651,12 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 			// eslint-disable-next-line react-hooks/exhaustive-deps
 		}, []);
 
-		const typed = useRef({ text: "", at: 0 });
+		/** What was typed, on which wheel: typing on another wheel starts afresh. */
+		const typed = useRef<{ text: string; at: number; field: ReelField | null }>({
+			text: "",
+			at: 0,
+			field: null,
+		});
 
 		const onKeyDown = (event: KeyboardEvent<HTMLDivElement>, col: Column): void => {
 			if (disabled || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -666,8 +687,10 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 					if (event.key.length === 1 && /[\p{L}\p{N}]/u.test(event.key)) {
 						const now = event.timeStamp;
 						const t = typed.current;
-						t.text = now - t.at > TYPE_RESET ? event.key : t.text + event.key;
+						const fresh = now - t.at > TYPE_RESET || t.field !== col.field;
+						t.text = fresh ? event.key : t.text + event.key;
 						t.at = now;
+						t.field = col.field;
 						let i = matchTyped(t.text, col.values, col.labels, col.field);
 						if (i < 0) {
 							t.text = event.key;
@@ -685,8 +708,9 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 		// ---- form --------------------------------------------------------------------
 
 		const fieldRef = useRef<HTMLInputElement | null>(null);
-		const initialValue = useRef<Date | null>(null);
-		if (initialValue.current === null) {
+		// Read once, on the first render: a null start is kept as null.
+		const initialValue = useRef<Date | null | undefined>(undefined);
+		if (initialValue.current === undefined) {
 			const d = parseReelValue(current);
 			initialValue.current = d ? new Date(d) : null;
 		}
@@ -708,6 +732,12 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 					lastKeyRef.current = "";
 					if (!isControlledRef.current) setInternal(back);
 					if (back) onValueChangeRef.current?.(back);
+					else if (!isControlledRef.current) {
+						// Back to no value: the key does not change, so the wheels are put back here.
+						const seed = seedRef.current(null);
+						partsRef.current = seed;
+						setParts(seed);
+					}
 					input.value = formString(back, modeRef.current);
 				}, 0);
 			};
@@ -763,16 +793,10 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 									role="spinbutton"
 									tabIndex={disabled ? -1 : 0}
 									aria-label={col.name}
-									aria-valuenow={
-										col.field === "hour" && hour12 ? col.values[col.index] : spoken(col, col.index)
-									}
+									aria-valuenow={spoken(col, col.index, hour12)}
 									aria-valuetext={fieldValueText(col.field, col.values[col.index] ?? 0, locale)}
-									aria-valuemin={
-										col.field === "hour" && hour12 ? 1 : spoken(col, Math.max(0, col.bounds[0]))
-									}
-									aria-valuemax={
-										col.field === "hour" && hour12 ? 12 : spoken(col, Math.max(0, col.bounds[1]))
-									}
+									aria-valuemin={spoken(col, Math.max(0, col.bounds[0]), hour12)}
+									aria-valuemax={spoken(col, Math.max(0, col.bounds[1]), hour12)}
 									aria-disabled={disabled ? "true" : undefined}
 									aria-required={required ? "true" : undefined}
 									data-reel-field={col.field}

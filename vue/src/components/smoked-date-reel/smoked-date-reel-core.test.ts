@@ -28,6 +28,7 @@ import {
 	reelUndisplay,
 	reelVelocity,
 	rubberBand,
+	snapParts,
 	stepReel,
 	withField,
 	type ReelMotion,
@@ -227,6 +228,16 @@ describe("calendar fields", () => {
 		expect(normaliseMinuteStep(0)).toBe(1);
 		expect(normaliseMinuteStep(90)).toBe(30);
 		expect(normaliseMinuteStep(Number.NaN)).toBe(1);
+	});
+
+	it("snaps the minute onto the step, except on a date-only reel", () => {
+		const at = { year: 2026, month: 2, day: 9, hour: 18, minute: 47 };
+		expect(snapParts(at, "time", 15)).toEqual({ ...at, minute: 45 });
+		expect(snapParts(at, "datetime", 5)).toEqual({ ...at, minute: 45 });
+		expect(snapParts(at, "date", 15)).toBe(at);
+		const on = { ...at, minute: 30 };
+		expect(snapParts(on, "time", 15)).toBe(on);
+		expect(snapParts(at, "time", 1)).toBe(at);
 	});
 
 	it("offers the years in range", () => {
