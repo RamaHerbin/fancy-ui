@@ -81,6 +81,32 @@ describe("glass spring", () => {
 		expect(stepSpring(s, 1 / 60)).toBe(true);
 	});
 
+	it("comes to rest with zero or negative damping", () => {
+		for (const z of [0, -1]) {
+			const { s } = run(z, 3, 30);
+			expect(springAtRest(s)).toBe(true);
+			expect(s.value).toBe(1);
+		}
+	});
+
+	it("never keeps moving on non-finite parameters or state", () => {
+		for (const patch of [
+			{ damping: Number.NaN },
+			{ frequency: Number.NaN },
+			{ value: Number.NaN },
+			{ velocity: Number.POSITIVE_INFINITY },
+		]) {
+			const s = { ...createSpring(0, 3, 0.7), target: 1, ...patch };
+			expect(stepSpring(s, 1 / 60)).toBe(false);
+			expect(s.value).toBe(1);
+			expect(s.velocity).toBe(0);
+		}
+		const s = createSpring(0, 3, 0.7);
+		s.target = Number.NaN;
+		expect(stepSpring(s, 1 / 60)).toBe(false);
+		expect(s.value).toBe(0);
+	});
+
 	it("snapSpring jumps to the target", () => {
 		const s = createSpring(0, 3, 0.7);
 		s.target = 5;

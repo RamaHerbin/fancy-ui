@@ -24,12 +24,18 @@
  *   `attachGlass` and kept for the life of the document (never deliberately
  *   lost), so an attach → detach → attach sequence (React Strict Mode, Svelte
  *   HMR) is cheap and safe.
- * - Document listeners are installed on the first attach and removed on the
- *   last detach. Each view owns a ResizeObserver and an IntersectionObserver.
+ * - Document listeners (visibility, font loading, device pixel ratio) are
+ *   installed on the first attach and removed on the last detach. Each view
+ *   owns a ResizeObserver, an IntersectionObserver and a MutationObserver on
+ *   its content (text that changes moves the contrast box).
+ * - A context that is lost, or programs that fail to build, drop every host
+ *   back to the CSS fallback; a failed build is remembered per document.
  * - The engine never writes style on the host. Motion (swell, pull) goes to
  *   the optional `inner` element; the host only receives `data-glass="on"`
  *   after its first good frame, which is what the wrapper's CSS fallback keys on.
- * - Layout is read on attach, on resize and on `refresh()`, never per frame.
+ * - Layout is read on attach, on resize, on a pixel-ratio change and on
+ *   `refresh()`, never per frame. A resize redraws in the same callback, so
+ *   the cleared canvas is never painted blank.
  *
  * Framework-free; safe to import during SSR.
  */
@@ -65,9 +71,22 @@ export type GlassImageSource = HTMLImageElement | HTMLCanvasElement | ImageBitma
  * Supplies a backdrop the engine cannot read by itself (the page capture).
  * `paint` draws what lies under `rect` (document CSS px) into `target`, sized
  * by the engine to `rect × scale`, and returns false to fall back to flat smoke.
+ * `view` names the glass being painted, so a provider that rasterises the page
+ * can leave its host (and every other `[data-glass-host]`) out of the capture
+ * and key a per-view cache on it.
  */
+export interface GlassBackdropView {
+	host: HTMLElement;
+	canvas: HTMLCanvasElement;
+}
+
 export interface GlassBackdropProvider {
-	paint(target: HTMLCanvasElement, rect: GlassRect, scale: number): boolean;
+	paint(
+		target: HTMLCanvasElement,
+		rect: GlassRect,
+		scale: number,
+		view: GlassBackdropView
+	): boolean;
 	/** The provider calls `invalidate` when what it paints has changed. */
 	subscribe?(invalidate: () => void): () => void;
 }
@@ -113,7 +132,10 @@ export interface GlassShapeSpec {
 	swell?: boolean;
 	/** Lean toward the pointer. Default false. */
 	pull?: boolean;
-	/** Light up from the press point (pointer) or the centre (Space/Enter). Default true. */
+	/**
+	 * Light up from the press point (pointer) or the centre (Space/Enter while the
+	 * shape's element itself has focus). Default true.
+	 */
 	press?: boolean;
 	/** Shape box in host-local CSS px. Without it, the box of the shape's element. */
 	rect?: GlassRect;
@@ -178,6 +200,25 @@ const SPREAD_SECONDS = 0.55;
 const PULL_GAIN = 0.07;
 const PULL_MAX = 5;
 const SWELL_SCALE = 0.015;
+
+/** The layout spring of a spec, with non-finite values replaced by the defaults. */
+function layoutSpring(spec: GlassShapeSpec): [number, number] {
+	const f = spec.layoutFrequency;
+	const z = spec.layoutDamping;
+	return [
+		typeof f === "number" && Number.isFinite(f) ? f : LAYOUT[0],
+		typeof z === "number" && Number.isFinite(z) ? z : LAYOUT[1],
+	];
+}
+
+/** Handed out by a detached view: every call is a no-op. */
+const INERT_SHAPE: GlassShape = Object.freeze({
+	update() {},
+	remove() {},
+	press() {},
+	release() {},
+	hover() {},
+});
 
 /** `"violet"` / `"#abc"` / `"#aabbcc"` → linear 0..1 triple; anything else → violet. */
 export function resolveGlassHue(input: string | undefined): [number, number, number] {
@@ -252,6 +293,7 @@ interface View {
 	pool: HTMLCanvasElement[];
 	resize: ResizeObserver | null;
 	intersect: IntersectionObserver | null;
+	mutate: MutationObserver | null;
 	unsubscribe: (() => void) | null;
 	pendingImage: { img: HTMLImageElement; fn: () => void } | null;
 }
@@ -269,6 +311,12 @@ interface Shared {
 	lost: boolean;
 	listening: boolean;
 	onVisibility: () => void;
+	/** Re-measures every view's text once web fonts finish loading. */
+	onFonts: () => void;
+	/** Watches the device pixel ratio while views are attached. */
+	dprQuery: { mq: MediaQueryList; fn: () => void } | null;
+	/** Largest slot side (device px) the drawing buffer can hold. */
+	maxWidth: number;
 	maxHeight: number;
 }
 
@@ -330,9 +378,26 @@ function buildResources(s: Shared): boolean {
 	s.vao = gl.createVertexArray();
 	gl.disable(gl.BLEND);
 	gl.disable(gl.DEPTH_TEST);
-	const max = Number(gl.getParameter(gl.MAX_TEXTURE_SIZE)) || 4096;
-	s.maxHeight = Math.min(max, 8192);
+	// The drawing buffer is clamped by the texture, renderbuffer and viewport
+	// limits; a slot must fit all three or the copy reads the wrong rows.
+	const limit = (value: unknown) => Number(value) || 4096;
+	const dims = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as ArrayLike<number> | null;
+	const max = Math.min(
+		limit(gl.getParameter(gl.MAX_TEXTURE_SIZE)),
+		limit(gl.getParameter(gl.MAX_RENDERBUFFER_SIZE)),
+		8192
+	);
+	s.maxWidth = Math.min(max, limit(dims?.[0]));
+	s.maxHeight = Math.min(max, limit(dims?.[1]));
 	return true;
+}
+
+/** Drop back to the CSS fallback on every host until the next good frame. */
+function fallBack(s: Shared): void {
+	for (const v of s.views) {
+		v.firstFrame = false;
+		v.host.removeAttribute("data-glass");
+	}
 }
 
 function getShared(doc: Document): Shared | null {
@@ -370,17 +435,37 @@ function getShared(doc: Document): Shared | null {
 			if (doc.hidden) stop(s);
 			else kick(s);
 		},
+		onFonts: () => {
+			for (const v of s.views) {
+				measureText(s, v);
+				v.dirty = true;
+			}
+			kick(s);
+		},
+		dprQuery: null,
+		maxWidth: 4096,
 		maxHeight: 4096,
 	};
-	if (!buildResources(s)) return null;
+	if (!buildResources(s)) {
+		// Remember the failure (every later attach keeps its CSS fallback) and
+		// give the context back, so failed attaches never pile up live contexts.
+		gl.getExtension("WEBGL_lose_context")?.loseContext();
+		canvas.width = canvas.height = 0;
+		contexts.set(doc, s);
+		return null;
+	}
 	canvas.addEventListener("webglcontextlost", (event) => {
 		event.preventDefault();
 		s.lost = true;
 		stop(s);
+		fallBack(s);
 	});
 	canvas.addEventListener("webglcontextrestored", () => {
 		s.lost = false;
-		if (!buildResources(s)) return;
+		if (!buildResources(s)) {
+			fallBack(s);
+			return;
+		}
 		for (const v of s.views) {
 			v.texture = null;
 			paintBackdrop(s, v);
@@ -475,21 +560,40 @@ function render(s: Shared, now: number): void {
 	if (s.lost || !s.single || !s.multi) return;
 	const ready = [...s.views].filter((v) => v.dirty && v.visible && v.cssW > 0 && v.cssH > 0);
 	// Batches of slots stacked vertically in the shared buffer, each batch
-	// no taller than the texture limit.
+	// no taller than the buffer limit. measureView keeps every slot within
+	// maxWidth × maxHeight, so a lone view always fits a batch of its own.
+	const batches: View[][] = [];
 	let batch: View[] = [];
 	let height = 0;
-	let width = 0;
-	const flush = () => {
-		if (!batch.length) return;
-		const c = s.canvas;
-		if (c.width < width) c.width = width;
-		if (c.height < height) c.height = height;
-		for (const v of batch) {
+	let needW = 0;
+	let needH = 0;
+	for (const v of ready) {
+		const [pw, ph] = deviceSize(v);
+		if (batch.length && height + ph > s.maxHeight) {
+			batches.push(batch);
+			batch = [];
+			height = 0;
+		}
+		v.slotY = height;
+		height += ph;
+		needW = Math.max(needW, pw);
+		needH = Math.max(needH, height);
+		batch.push(v);
+	}
+	if (batch.length) batches.push(batch);
+	if (!batches.length) return;
+	// Grow on demand; shrink once the need falls under half, so one tall view
+	// that went away does not pin a large buffer.
+	const c = s.canvas;
+	if (c.width < needW || c.width > 2 * needW) c.width = needW;
+	if (c.height < needH || c.height > 2 * needH) c.height = needH;
+	for (const group of batches) {
+		for (const v of group) {
 			const [, ph] = deviceSize(v);
 			drawView(s, v, c.height - v.slotY - ph, now);
 		}
 		if (s.gl.isContextLost()) return;
-		for (const v of batch) {
+		for (const v of group) {
 			const [pw, ph] = deviceSize(v);
 			v.ctx.globalCompositeOperation = "copy";
 			v.ctx.drawImage(c, 0, v.slotY, pw, ph, 0, 0, pw, ph);
@@ -499,19 +603,7 @@ function render(s: Shared, now: number): void {
 				v.host.setAttribute("data-glass", "on");
 			}
 		}
-		batch = [];
-		height = 0;
-		width = 0;
-	};
-	for (const v of ready) {
-		const [pw, ph] = deviceSize(v);
-		if (height + ph > s.maxHeight) flush();
-		v.slotY = height;
-		height += ph;
-		width = Math.max(width, pw);
-		batch.push(v);
 	}
-	flush();
 }
 
 function drawView(s: Shared, v: View, vy: number, now: number): void {
@@ -708,7 +800,7 @@ function paintBackdrop(s: Shared, v: View): void {
 	let ok = false;
 	if (isProvider(b)) {
 		try {
-			ok = b.paint(paint, rect, scale);
+			ok = b.paint(paint, rect, scale, { host: v.host, canvas: v.canvas });
 		} catch {
 			ok = false;
 		}
@@ -772,15 +864,31 @@ function paintBackdrop(s: Shared, v: View): void {
 
 // ---- layout -------------------------------------------------------------------------------
 
-function measureView(s: Shared, v: View): void {
+/** Returns true when the view canvas was resized (which clears its bitmap). */
+function measureView(s: Shared, v: View): boolean {
 	const w = v.host.offsetWidth + 2 * GLASS_PAD;
 	const h = v.host.offsetHeight + 2 * GLASS_PAD;
 	v.cssW = w;
 	v.cssH = h;
-	v.dpr = Math.min(win(s).devicePixelRatio || 1, MAX_PIXEL_RATIO);
+	// A view larger than the drawing buffer allows renders at a lower ratio
+	// and is scaled up by its canvas, instead of overflowing its slot.
+	v.dpr = Math.min(
+		win(s).devicePixelRatio || 1,
+		MAX_PIXEL_RATIO,
+		(s.maxWidth - 1) / w,
+		(s.maxHeight - 1) / h
+	);
 	const [pw, ph] = deviceSize(v);
-	if (v.canvas.width !== pw) v.canvas.width = pw;
-	if (v.canvas.height !== ph) v.canvas.height = ph;
+	let resized = false;
+	if (v.canvas.width !== pw) {
+		v.canvas.width = pw;
+		resized = true;
+	}
+	if (v.canvas.height !== ph) {
+		v.canvas.height = ph;
+		resized = true;
+	}
+	return resized;
 }
 
 /** Bounding box of the view's text, view-local CSS px: where the contrast floor holds. */
@@ -838,23 +946,53 @@ function layoutShape(v: View, sh: Shape, snapNow: boolean): void {
 }
 
 function relayout(s: Shared, v: View, repaint: boolean): void {
-	measureView(s, v);
+	const resized = measureView(s, v);
 	measureText(s, v);
 	for (const sh of v.shapes) layoutShape(v, sh, !v.firstFrame);
 	if (repaint) paintBackdrop(s, v);
 	v.dirty = true;
+	// Resizing cleared a canvas that was already showing glass. A resize
+	// observer runs after this frame's animation callbacks and before paint,
+	// so redraw now: waiting for the next frame would paint it blank.
+	if (resized && v.firstFrame && v.visible) render(s, win(s).performance.now());
 	kick(s);
 }
 
 // ---- attach ---------------------------------------------------------------------------------
 
+/** `value` when it is a finite number, otherwise `fallback`. */
+function finite(value: number | undefined, fallback: number): number {
+	return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 function normalise(o: GlassViewOptions, prev?: View["options"]): View["options"] {
 	return {
 		backdrop: o.backdrop ?? prev?.backdrop ?? "none",
-		smoke: Math.min(Math.max(o.smoke ?? prev?.smoke ?? GLASS_DEFAULT_SMOKE, 0), 1),
-		frost: Math.min(Math.max(o.frost ?? prev?.frost ?? GLASS_DEFAULT_FROST, 0), 1),
+		smoke: Math.min(Math.max(finite(o.smoke, prev?.smoke ?? GLASS_DEFAULT_SMOKE), 0), 1),
+		frost: Math.min(Math.max(finite(o.frost, prev?.frost ?? GLASS_DEFAULT_FROST), 0), 1),
 		reducedMotion: o.reducedMotion ?? prev?.reducedMotion ?? false,
 	};
+}
+
+/** Watch the device pixel ratio; a change re-measures every view. */
+function watchDpr(s: Shared): void {
+	unwatchDpr(s);
+	const w = win(s);
+	if (typeof w.matchMedia !== "function") return;
+	const mq = w.matchMedia(`(resolution: ${w.devicePixelRatio || 1}dppx)`);
+	if (!mq || typeof mq.addEventListener !== "function") return;
+	const fn = () => {
+		for (const v of s.views) relayout(s, v, false);
+		// The query names one ratio: ask again for the new one.
+		if (s.views.size) watchDpr(s);
+	};
+	mq.addEventListener("change", fn);
+	s.dprQuery = { mq, fn };
+}
+
+function unwatchDpr(s: Shared): void {
+	s.dprQuery?.mq.removeEventListener("change", s.dprQuery.fn);
+	s.dprQuery = null;
 }
 
 /**
@@ -894,15 +1032,20 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 		pool: [],
 		resize: null,
 		intersect: null,
+		mutate: null,
 		unsubscribe: null,
 		pendingImage: null,
 	};
 
 	if (!s.listening) {
 		s.doc.addEventListener("visibilitychange", s.onVisibility);
+		s.doc.fonts?.addEventListener?.("loadingdone", s.onFonts);
+		watchDpr(s);
 		s.listening = true;
 	}
 	s.views.add(v);
+
+	let detached = false;
 
 	const subscribe = () => {
 		v.unsubscribe?.();
@@ -910,6 +1053,8 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 		const b = v.options.backdrop;
 		if (isProvider(b) && b.subscribe) {
 			v.unsubscribe = b.subscribe(() => {
+				// A provider may flush invalidations queued before it was unsubscribed.
+				if (detached) return;
 				paintBackdrop(s, v);
 				kick(s);
 			});
@@ -920,6 +1065,16 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 	if (typeof w.ResizeObserver !== "undefined") {
 		v.resize = new w.ResizeObserver(() => relayout(s, v, true));
 		v.resize.observe(host);
+	}
+	// Text that changes inside a fixed-size glass moves the contrast box
+	// without resizing anything.
+	if (typeof w.MutationObserver !== "undefined") {
+		v.mutate = new w.MutationObserver(() => {
+			measureText(s, v);
+			v.dirty = true;
+			kick(s);
+		});
+		v.mutate.observe(v.inner ?? host, { childList: true, characterData: true, subtree: true });
 	}
 	if (typeof w.IntersectionObserver !== "undefined") {
 		v.intersect = new w.IntersectionObserver((entries) => {
@@ -935,14 +1090,15 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 	}
 	relayout(s, v, true);
 
-	let detached = false;
-
 	const view: GlassView = {
 		addShape(el, spec = {}) {
+			// A late member of a view that already detached: nothing to draw, and
+			// no listener may be added that no detach would ever remove.
+			if (detached) return INERT_SHAPE;
 			if (v.shapes.length >= GLASS_MAX_SHAPES) {
 				throw new Error(`smoked glass: a view holds at most ${GLASS_MAX_SHAPES} shapes`);
 			}
-			const [lf, lz] = [spec.layoutFrequency ?? LAYOUT[0], spec.layoutDamping ?? LAYOUT[1]];
+			const [lf, lz] = layoutSpring(spec);
 			const target = el ?? host;
 			const sh: Shape = {
 				el,
@@ -973,7 +1129,9 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 						const a = next[key];
 						const b = sh.spec[key];
 						const same =
-							key === "rect" ? JSON.stringify(a ?? null) === JSON.stringify(b ?? null) : a === b;
+							key === "rect"
+								? JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+								: Object.is(a, b);
 						if (!same) {
 							(sh.spec as Record<string, unknown>)[key] = a;
 							changed = true;
@@ -981,9 +1139,10 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 					}
 					if (!changed || detached) return;
 					sh.hue = resolveGlassHue(sh.spec.glow);
+					const [f, z] = layoutSpring(sh.spec);
 					for (const sp of [sh.cx, sh.cy, sh.hw, sh.hh]) {
-						sp.frequency = sh.spec.layoutFrequency ?? LAYOUT[0];
-						sp.damping = sh.spec.layoutDamping ?? LAYOUT[1];
+						sp.frequency = f;
+						sp.damping = z;
 					}
 					layoutShape(v, sh, false);
 					v.dirty = true;
@@ -1030,6 +1189,7 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 				},
 			};
 
+			let keyPressed = false;
 			const on = (type: string, fn: (event: never) => void) => {
 				target.addEventListener(type, fn as EventListener);
 				sh.listeners.push([type, fn as EventListener]);
@@ -1055,11 +1215,28 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			on("pointerdown", (e: PointerEvent) => handle.press(e.clientX, e.clientY));
 			on("pointerup", () => handle.release());
 			on("pointercancel", () => handle.release());
+			// Keys count only when the target itself has focus (a focusable host
+			// or member): a space typed in a field inside the glass is not a press.
 			on("keydown", (e: KeyboardEvent) => {
-				if ((e.key === " " || e.key === "Enter") && !e.repeat) handle.press();
+				if (e.target !== target || (e.key !== " " && e.key !== "Enter")) return;
+				// Space would also scroll the page; a native button needs it to click.
+				if (e.key === " " && target.localName !== "button") e.preventDefault();
+				if (e.repeat) return;
+				keyPressed = true;
+				handle.press();
 			});
 			on("keyup", (e: KeyboardEvent) => {
-				if (e.key === " " || e.key === "Enter") handle.release();
+				if (e.target !== target || (e.key !== " " && e.key !== "Enter")) return;
+				keyPressed = false;
+				handle.release();
+			});
+			// Enter that opens a dialog moves focus before keyup: the keyup then
+			// lands elsewhere and would leave the light on. Only a key press is
+			// released here; a pointer press already has pointerup / pointerleave.
+			on("focusout", () => {
+				if (!keyPressed) return;
+				keyPressed = false;
+				handle.release();
 			});
 
 			v.dirty = true;
@@ -1098,6 +1275,7 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			detached = true;
 			v.resize?.disconnect();
 			v.intersect?.disconnect();
+			v.mutate?.disconnect();
 			v.unsubscribe?.();
 			if (v.pendingImage) v.pendingImage.img.removeEventListener("load", v.pendingImage.fn);
 			for (const sh of v.shapes) {
@@ -1111,8 +1289,12 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			s.views.delete(v);
 			if (s.views.size === 0) {
 				stop(s);
+				// Give the drawing buffer back; the context itself is kept.
+				s.canvas.width = s.canvas.height = 1;
 				if (s.listening) {
 					s.doc.removeEventListener("visibilitychange", s.onVisibility);
+					s.doc.fonts?.removeEventListener?.("loadingdone", s.onFonts);
+					unwatchDpr(s);
 					s.listening = false;
 				}
 			}

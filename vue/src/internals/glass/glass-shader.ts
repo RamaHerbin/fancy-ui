@@ -17,7 +17,8 @@
  * luminance above TEXT_LUM_CAP (ivory text keeps at least 4.5:1 over white);
  * away from text and on the bevel it relaxes so a light page reads through.
  * A press injects a hue at the press point that spreads with time, lingers in
- * the bevel (light trapped in the thickness) and fades. Output is
+ * the bevel (light trapped in the thickness) and fades; under the text it is
+ * held below the same TEXT_LUM_CAP. Output is
  * premultiplied and hash-dithered (±0.5/255) so gradients never band.
  *
  * Framework-free and DOM-free.
@@ -157,14 +158,17 @@ vec3 backdrop(vec2 p) {
 }
 float lum(vec3 c) { return dot(c, vec3(0.2126, 0.7152, 0.0722)); }
 
+// Distance to the text box (+4 px margin); far away when there is no text.
+float textD(vec2 p) {
+	if (uTextRect.z <= 0.0) return 1e5;
+	vec2 h = uTextRect.zw * 0.5;
+	return sdBox(p - uTextRect.xy - h, h + 4.0, min(h.x, h.y) + 4.0);
+}
 // 1 under the text block (+ margin), 0 away from it.
 float textMask(vec2 p) {
-	if (uTextRect.z <= 0.0) return 0.0;
-	vec2 h = uTextRect.zw * 0.5;
-	// Full floor inside the text box (+4 px), then a long soft falloff so the
+	// Full floor inside the text box, then a long soft falloff so the
 	// darker smoke reads as depth in the glass, never as a patch.
-	float d = sdBox(p - uTextRect.xy - h, h + 4.0, min(h.x, h.y) + 4.0);
-	float t = 1.0 - smoothstep(0.0, 84.0, d);
+	float t = 1.0 - smoothstep(0.0, 84.0, textD(p));
 	return t * t * (3.0 - 2.0 * t);
 }
 
@@ -284,6 +288,14 @@ void main() {
 		float halo = exp(-dist / (R * 2.2));
 		float fade = 1.0 - 0.45 * spread;            // energy thins as it spreads
 		glow += uHue[i] * e * fade * (core * 0.32 + halo * (0.03 + 0.55 * bevel));
+	}
+	// Under the text the light may only fill the room left below the contrast
+	// cap, so a held press never takes ivory text under 4.5:1.
+	float gLum = lum(glow);
+	if (gLum > 1e-4) {
+		float inText = 1.0 - smoothstep(0.0, 2.0, textD(p));
+		float room = max(TEXT_LUM_CAP - lum(col), 0.0);
+		glow *= mix(1.0, min(1.0, room / gLum), inText);
 	}
 	col += glow;
 

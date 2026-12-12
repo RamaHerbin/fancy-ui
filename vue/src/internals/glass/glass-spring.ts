@@ -26,6 +26,8 @@ export const SPRING_MAX_DT = 1 / 20;
 export const SPRING_REST_DISTANCE = 1e-3;
 /** … and |velocity| below this (units per second). */
 export const SPRING_REST_VELOCITY = 1e-2;
+/** Lowest damping ratio integrated: an undamped spring would never come to rest. */
+export const SPRING_MIN_DAMPING = 0.05;
 
 export function createSpring(value: number, frequency: number, damping: number): GlassSpring {
 	return { value, velocity: 0, target: value, frequency, damping };
@@ -47,15 +49,27 @@ export function snapSpring(s: GlassSpring): void {
 /**
  * Advance by `dt` seconds (clamped to [0, SPRING_MAX_DT]). Snaps and returns
  * false once at rest; returns true while the spring is still moving.
+ * A non-finite state or parameter snaps to the target (or stops in place when
+ * the target itself is not finite), so a bad input can never keep a loop alive.
  */
 export function stepSpring(s: GlassSpring, dt: number): boolean {
-	if (springAtRest(s)) {
+	if (!Number.isFinite(s.target)) {
+		s.velocity = 0;
+		return false;
+	}
+	if (
+		springAtRest(s) ||
+		!Number.isFinite(s.value) ||
+		!Number.isFinite(s.velocity) ||
+		!Number.isFinite(s.frequency) ||
+		!Number.isFinite(s.damping)
+	) {
 		snapSpring(s);
 		return false;
 	}
-	const t = Math.min(Math.max(dt, 0), SPRING_MAX_DT);
+	const t = Math.min(Math.max(Number.isFinite(dt) ? dt : 0, 0), SPRING_MAX_DT);
 	const w = 2 * Math.PI * Math.max(s.frequency, 1e-3);
-	const z = Math.max(s.damping, 0);
+	const z = Math.max(s.damping, SPRING_MIN_DAMPING);
 	const x0 = s.value - s.target;
 	const v0 = s.velocity;
 	let x: number;

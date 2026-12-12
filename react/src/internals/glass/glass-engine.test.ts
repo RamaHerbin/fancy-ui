@@ -12,6 +12,7 @@ interface Ledger {
 	glCanvases: HTMLCanvasElement[];
 	webgl2: boolean;
 	lost: boolean;
+	shaderOk: boolean;
 	drawImages: number;
 }
 
@@ -25,7 +26,11 @@ function fakeGL(): WebGL2RenderingContext {
 		createProgram: () => ({ id: Math.random() }),
 		createTexture: () => ({}),
 		createVertexArray: () => ({}),
-		getShaderParameter: () => true,
+		getShaderParameter: () => ledger.shaderOk,
+		getExtension: (name) =>
+			name === "WEBGL_lose_context"
+				? { loseContext: () => ledger.calls.push(["loseContext", []]) }
+				: null,
 		getProgramParameter: () => true,
 		getUniformLocation: (_p, name) => ({ name }),
 		getParameter: () => 4096,
@@ -93,7 +98,14 @@ function host(): { host: HTMLElement; canvas: HTMLCanvasElement; inner: HTMLElem
 }
 
 beforeEach(() => {
-	ledger = { calls: [], glCanvases: [], webgl2: true, lost: false, drawImages: 0 };
+	ledger = {
+		calls: [],
+		glCanvases: [],
+		webgl2: true,
+		lost: false,
+		shaderOk: true,
+		drawImages: 0,
+	};
 	frames = [];
 	clock = 0;
 	vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(function (
@@ -260,21 +272,246 @@ describe("glass engine", () => {
 		expect(types).toEqual(expect.arrayContaining(["pointerenter", "pointerdown", "keydown"]));
 	});
 
-	it("stops on context loss and rebuilds programs after restore", async () => {
+	it("stops on context loss, falls back to CSS, and rebuilds after restore", async () => {
 		const { attachGlass } = await load();
 		const h = host();
-		attachGlass(h)!.addShape(null);
+		const source = document.createElement("canvas");
+		source.width = source.height = 8;
+		const shape = attachGlass({ ...h, backdrop: source })!.addShape(null);
 		flush();
+		expect(h.host.getAttribute("data-glass")).toBe("on");
+		shape.hover(true); // motion in flight when the context goes
+		expect(frames.length).toBe(1);
 		const glCanvas = ledger.glCanvases[0]!;
 		ledger.lost = true;
 		glCanvas.dispatchEvent(new Event("webglcontextlost"));
+		expect(frames.length).toBe(0);
+		expect(h.host.hasAttribute("data-glass")).toBe(false);
+		shape.press(); // nothing may be scheduled while the context is lost
 		expect(frames.length).toBe(0);
 		ledger.lost = false;
 		ledger.calls = [];
 		glCanvas.dispatchEvent(new Event("webglcontextrestored"));
 		expect(count("createProgram")).toBe(2);
+		expect(count("texImage2D")).toBe(1); // the backdrop texture is recreated
 		flush();
-		expect(count("drawArrays")).toBe(1);
+		expect(count("drawArrays")).toBeGreaterThan(0);
+		expect(h.host.getAttribute("data-glass")).toBe("on");
+	});
+
+	it("keeps the CSS fallback when programs fail to build again after a restore", async () => {
+		const { attachGlass } = await load();
+		const h = host();
+		attachGlass(h)!.addShape(null);
+		flush();
+		const glCanvas = ledger.glCanvases[0]!;
+		glCanvas.dispatchEvent(new Event("webglcontextlost"));
+		h.host.setAttribute("data-glass", "on"); // even if something set it again
+		ledger.shaderOk = false;
+		glCanvas.dispatchEvent(new Event("webglcontextrestored"));
+		expect(h.host.hasAttribute("data-glass")).toBe(false);
+	});
+
+	it("remembers a failed shader build and gives its context back", async () => {
+		ledger.shaderOk = false;
+		const { attachGlass } = await load();
+		const results = [host(), host(), host()].map((h) => attachGlass(h));
+		expect(results).toEqual([null, null, null]);
+		expect(ledger.glCanvases.length).toBe(1);
+		expect(count("loseContext")).toBe(1);
+		expect(ledger.glCanvases[0]!.width).toBe(0);
+	});
+
+	it("redraws in the same callback when a resize clears the canvas", async () => {
+		const { attachGlass } = await load();
+		const h = host();
+		const view = attachGlass(h)!;
+		view.addShape(null);
+		flush();
+		ledger.calls = [];
+		const copies = ledger.drawImages;
+		view.refresh(); // same size: the next frame is enough
+		expect(count("drawArrays")).toBe(0);
+		flush();
+		ledger.calls = [];
+		Object.defineProperty(h.host, "offsetWidth", { configurable: true, value: 120 });
+		const before = ledger.drawImages;
+		view.refresh();
+		expect(h.canvas.width).toBe(120 + 48);
+		expect(count("drawArrays")).toBe(1); // before any animation frame runs
+		expect(ledger.drawImages).toBe(before + 1);
+		expect(copies).toBeLessThan(before);
+	});
+
+	it("fits a view taller than the buffer limit and gives the buffer back on the last detach", async () => {
+		const { attachGlass } = await load();
+		const h = host();
+		Object.defineProperty(h.host, "offsetHeight", { configurable: true, value: 10_000 });
+		const view = attachGlass(h)!;
+		view.addShape(null);
+		ledger.calls = [];
+		flush();
+		const glCanvas = ledger.glCanvases[0]!;
+		const [, , , vh] = argsOf("viewport")[0] as number[];
+		expect(vh).toBeLessThanOrEqual(4096);
+		expect(h.canvas.height).toBeLessThanOrEqual(4096);
+		expect(glCanvas.height).toBeLessThanOrEqual(4096);
+		expect(glCanvas.height).toBeGreaterThan(4000);
+		view.detach();
+		expect(glCanvas.width).toBe(1);
+		expect(glCanvas.height).toBe(1);
+	});
+
+	it("splits views that do not fit one buffer into batches, never an empty one", async () => {
+		const { attachGlass } = await load();
+		const tall = () => {
+			const h = host();
+			Object.defineProperty(h.host, "offsetHeight", { configurable: true, value: 3000 });
+			return h;
+		};
+		attachGlass(tall())!.addShape(null);
+		attachGlass(tall())!.addShape(null);
+		ledger.calls = [];
+		flush();
+		expect(count("drawArrays")).toBe(2);
+		expect(ledger.glCanvases[0]!.height).toBeLessThanOrEqual(4096);
+		for (const [, vy] of argsOf("viewport") as number[][]) expect(vy).toBeGreaterThanOrEqual(0);
+	});
+
+	it("re-measures every view when the device pixel ratio changes", async () => {
+		let listener: (() => void) | null = null;
+		const queries: string[] = [];
+		Object.defineProperty(window, "matchMedia", {
+			configurable: true,
+			value: (query: string) => {
+				queries.push(query);
+				return {
+					matches: false,
+					media: query,
+					addEventListener: (_: string, fn: () => void) => (listener = fn),
+					removeEventListener: () => (listener = null),
+				};
+			},
+		});
+		const dpr = vi.spyOn(window, "devicePixelRatio", "get").mockReturnValue(1);
+		try {
+			const { attachGlass } = await load();
+			const h = host();
+			const view = attachGlass(h)!;
+			view.addShape(null);
+			flush();
+			expect(h.canvas.width).toBe(48);
+			dpr.mockReturnValue(2);
+			listener!();
+			expect(h.canvas.width).toBe(96);
+			expect(queries).toEqual(["(resolution: 1dppx)", "(resolution: 2dppx)"]);
+			view.detach();
+			expect(listener).toBeNull();
+		} finally {
+			delete (window as { matchMedia?: unknown }).matchMedia;
+		}
+	});
+
+	it("re-measures the text box when the content changes inside a fixed-size glass", async () => {
+		const proto = Range.prototype as Range & { getClientRects?: () => DOMRectList };
+		const original = proto.getClientRects;
+		proto.getClientRects = function (this: Range) {
+			const w = (this.startContainer.textContent ?? "").length * 10;
+			return [{ left: 0, top: 0, right: w, bottom: 10, width: w, height: 10 }] as never;
+		};
+		try {
+			const { attachGlass } = await load();
+			const h = host();
+			attachGlass(h)!.addShape(null);
+			flush();
+			h.inner.textContent = "A much longer label";
+			await Promise.resolve();
+			expect(frames.length).toBe(1);
+			ledger.calls = [];
+			flush();
+			const box = argsOf("uniform4f").find((a) => (a[0] as { name: string }).name === "uTextRect")!;
+			expect(box[3]).toBe("A much longer label".length * 10);
+		} finally {
+			proto.getClientRects = original!;
+		}
+	});
+
+	it("presses from the keyboard only on the focused target, and lets go when focus leaves", async () => {
+		const { attachGlass } = await load();
+		const h = host();
+		attachGlass({ ...h, reducedMotion: true })!.addShape(null);
+		flush();
+		const energy = () => {
+			const p = argsOf("uniform4fv").filter((a) => (a[0] as { name: string }).name === "uParam");
+			return (p[p.length - 1]![1] as Float32Array)[2];
+		};
+		// A space typed in a field inside the glass is not a press.
+		const field = document.createElement("input");
+		h.inner.append(field);
+		field.dispatchEvent(new KeyboardEvent("keydown", { key: " ", bubbles: true }));
+		expect(frames.length).toBe(0);
+		const down = new KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true });
+		h.host.dispatchEvent(down);
+		expect(down.defaultPrevented).toBe(true); // no page scroll
+		flush();
+		expect(energy()).toBe(1);
+		// Enter opened a dialog: focus left before keyup.
+		h.host.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+		flush();
+		expect(energy()).toBe(0);
+	});
+
+	it("keeps a pointer press when focus moves inside the glass", async () => {
+		const { attachGlass } = await load();
+		const h = host();
+		const shape = attachGlass({ ...h, reducedMotion: true })!.addShape(null);
+		flush();
+		shape.press(0, 0);
+		h.host.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+		ledger.calls = [];
+		flush();
+		const p = argsOf("uniform4fv").filter((a) => (a[0] as { name: string }).name === "uParam");
+		expect((p[p.length - 1]![1] as Float32Array)[2]).toBe(1);
+	});
+
+	it("is inert after detach: no listeners from a late member, no texture from a late invalidate", async () => {
+		const { attachGlass } = await load();
+		const h = host();
+		let invalidate: (() => void) | null = null;
+		const paint = vi.fn(() => true);
+		const provider = { paint, subscribe: (fn: () => void) => ((invalidate = fn), () => {}) };
+		const view = attachGlass({ ...h, backdrop: provider })!;
+		expect(paint).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.any(Number), {
+			host: h.host,
+			canvas: h.canvas,
+		});
+		view.detach();
+		const add = vi.spyOn(h.host, "addEventListener");
+		const shape = view.addShape(null);
+		expect(add).not.toHaveBeenCalled();
+		expect(() => (shape.press(), shape.hover(true), shape.remove())).not.toThrow();
+		ledger.calls = [];
+		invalidate!();
+		expect(count("createTexture")).toBe(0);
+		expect(frames.length).toBe(0);
+	});
+
+	it("ignores non-finite options and cannot spin on a zero-damped layout spring", async () => {
+		const { attachGlass } = await load();
+		const view = attachGlass(host())!;
+		const rect = { x: 0, y: 0, width: 100, height: 40 };
+		const shape = view.addShape(null, { rect, layoutDamping: 0, layoutFrequency: 20 });
+		flush();
+		view.update({ frost: Number.NaN, smoke: Number.NaN });
+		shape.update({ layoutFrequency: 20 });
+		expect(frames.length).toBe(0);
+		shape.update({ rect: { ...rect, x: 200 } });
+		expect(flush()).toBeLessThan(600);
+		expect(frames.length).toBe(0);
+		shape.update({ layoutDamping: Number.NaN });
+		flush();
+		shape.update({ layoutDamping: Number.NaN }); // NaN equals NaN for the diff
+		expect(frames.length).toBe(0);
 	});
 
 	it("keeps a lens inside its body", async () => {
