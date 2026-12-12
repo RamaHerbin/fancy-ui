@@ -660,7 +660,14 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		{
 			name: "BasicUsage",
 			title: "Basic Usage",
-			description: "A smoked-glass card; hover it and press anywhere to light the glass.",
+			description:
+				"A smoked-glass card over a rich page: it reads the glows, rings and type behind it live. Hover it and press anywhere to light the glass.",
+		},
+		{
+			name: "OverPage",
+			title: "Over the Page",
+			description:
+				"A sticky glass bar over a scrolling feed, following the page live as it moves underneath.",
 		},
 		{
 			name: "OverImage",

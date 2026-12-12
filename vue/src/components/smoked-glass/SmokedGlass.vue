@@ -1,8 +1,9 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassRefresh } from "../../internals/glass/glass-engine.js";
 
 export type SmokedGlassBackdrop = GlassBackdrop;
+export type SmokedGlassRefresh = GlassRefresh;
 
 export interface SmokedGlassProps {
 	/** Smoke over what is behind the glass, 0..1. Ivory text keeps 4.5:1 whatever you set. */
@@ -12,11 +13,17 @@ export interface SmokedGlassProps {
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
 	/**
-	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` element
-	 * on the page (sampled where it sits), a detached image/canvas/bitmap (covers the glass), or a
-	 * provider object `{ paint, subscribe? }` that paints the backdrop itself.
+	 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind it),
+	 * an `<img>` or `<canvas>` element on the page (sampled where it sits), a detached
+	 * image/canvas/bitmap (covers the glass), or a provider object `{ paint, subscribe? }` that
+	 * paints the backdrop itself.
 	 */
 	backdrop?: SmokedGlassBackdrop;
+	/**
+	 * With `backdrop="page"`: repaint once the page settles (`"settle"`), follow it live at most
+	 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` (`"manual"`).
+	 */
+	refresh?: SmokedGlassRefresh;
 	/**
 	 * Swell on hover and light up on press. Space / Enter light it only while the root itself
 	 * has focus: give it a `role` and `tabindex` when it acts as a control.
@@ -46,6 +53,7 @@ const {
 	frost = GLASS_DEFAULT_FROST,
 	glow = "violet",
 	backdrop = "none",
+	refresh = "settle",
 	interactive = false,
 	class: className = "",
 } = defineProps<SmokedGlassProps>();
@@ -56,11 +64,19 @@ const rootRef = useTemplateRef<HTMLDivElement>("root");
 const canvasRef = useTemplateRef<HTMLCanvasElement>("canvas");
 const innerRef = useTemplateRef<HTMLDivElement>("inner");
 
-defineExpose({ ref: rootRef });
-
 // Shallow refs: the engine objects hold DOM nodes and GL state, never made reactive.
 const view = shallowRef<GlassView | null>(null);
 const shape = shallowRef<GlassShape | null>(null);
+
+/**
+ * Re-read the layout and repaint the backdrop. With `backdrop="page"` the page is captured
+ * again first if it changed: the way to update a `refresh="manual"` glass.
+ */
+function refreshBackdrop(): void {
+	view.value?.refresh();
+}
+
+defineExpose({ ref: rootRef, refreshBackdrop });
 
 // `matchMedia` is only asked from `onMounted`; the query starts before the
 // engine is attached below, so the first frame already knows.
@@ -78,6 +94,7 @@ onMounted(() => {
 		canvas,
 		inner,
 		backdrop,
+		refresh,
 		smoke,
 		frost,
 		reducedMotion: reducedMotion.value,
@@ -97,10 +114,11 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, () => backdrop, () => smoke, () => frost, reducedMotion],
-	([v, nextBackdrop, nextSmoke, nextFrost, reduced]) => {
+	[view, () => backdrop, () => refresh, () => smoke, () => frost, reducedMotion],
+	([v, nextBackdrop, nextRefresh, nextSmoke, nextFrost, reduced]) => {
 		v?.update({
 			backdrop: nextBackdrop,
+			refresh: nextRefresh,
 			smoke: nextSmoke,
 			frost: nextFrost,
 			reducedMotion: reduced,

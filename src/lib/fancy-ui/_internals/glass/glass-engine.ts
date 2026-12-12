@@ -14,8 +14,9 @@
  * - The backdrop is painted once per change into a small Canvas2D surface,
  *   blurred by halving, and uploaded as a texture. Sources: `"none"` (flat
  *   smoke), an `<img>`/`<canvas>` element on the page (sampled where it sits),
- *   a detached image/canvas/bitmap (stretched to cover the view), or a
- *   {@link GlassBackdropProvider} (the seam the page capture plugs into).
+ *   a detached image/canvas/bitmap (stretched to cover the view), `"page"`
+ *   (the live page under the glass, painted by `glass-capture.ts`), or any
+ *   {@link GlassBackdropProvider}.
  * - The loop runs only while a spring moves or a view is dirty: zero
  *   requestAnimationFrame callbacks at rest.
  *
@@ -48,6 +49,7 @@ import {
 	glassFragmentSource,
 	type GlassUniform,
 } from "./glass-shader.js";
+import { pageBackdrop, type GlassPageProvider, type GlassRefresh } from "./glass-capture.js";
 import {
 	createSpring,
 	snapSpring,
@@ -91,8 +93,11 @@ export interface GlassBackdropProvider {
 	subscribe?(invalidate: () => void): () => void;
 }
 
+export type { GlassRefresh } from "./glass-capture.js";
+
 /**
  * - `"none"`: flat smoke, nothing behind the glass is read.
+ * - `"page"`: the live page under the glass (one shared capture per document).
  * - an `<img>` or `<canvas>` connected to the document: sampled where it sits
  *   on the page, so the glass shows the part of it that is really behind.
  * - a detached image/canvas, an `ImageBitmap` or an `OffscreenCanvas`:
@@ -101,7 +106,7 @@ export interface GlassBackdropProvider {
  * Any other element, or a source that cannot be read (cross-origin without
  * CORS), falls back to flat smoke without throwing.
  */
-export type GlassBackdrop = "none" | Element | GlassImageSource | GlassBackdropProvider;
+export type GlassBackdrop = "none" | "page" | Element | GlassImageSource | GlassBackdropProvider;
 
 export interface GlassViewOptions {
 	backdrop?: GlassBackdrop;
@@ -117,6 +122,11 @@ export interface GlassViewOptions {
 	 * that already overlap past their corners (a joined button group).
 	 */
 	union?: number;
+	/**
+	 * With `backdrop: "page"`: repaint once the page settles (default), follow it
+	 * live (at most 8 times a second), or only on `refresh()`.
+	 */
+	refresh?: GlassRefresh;
 }
 
 export interface GlassAttachOptions extends GlassViewOptions {
@@ -301,6 +311,8 @@ interface View {
 	intersect: IntersectionObserver | null;
 	mutate: MutationObserver | null;
 	unsubscribe: (() => void) | null;
+	/** The page provider while `backdrop` is `"page"`. */
+	page: GlassPageProvider | null;
 	pendingImage: { img: HTMLImageElement; fn: () => void } | null;
 }
 
@@ -775,7 +787,7 @@ function halve(
 
 /** Paint, blur and upload the view's backdrop. Event-driven, never per frame. */
 function paintBackdrop(s: Shared, v: View): void {
-	const b = v.options.backdrop;
+	const b = v.options.backdrop === "page" ? v.page : v.options.backdrop;
 	v.hasBack = false;
 	v.dirty = true;
 	if (v.pendingImage) {
@@ -979,6 +991,7 @@ function normalise(o: GlassViewOptions, prev?: View["options"]): View["options"]
 		frost: Math.min(Math.max(finite(o.frost, prev?.frost ?? GLASS_DEFAULT_FROST), 0), 1),
 		reducedMotion: o.reducedMotion ?? prev?.reducedMotion ?? false,
 		union: Math.max(finite(o.union, prev?.union ?? GLASS_UNION_RADIUS), 0),
+		refresh: o.refresh ?? prev?.refresh ?? "settle",
 	};
 }
 
@@ -1042,6 +1055,7 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 		intersect: null,
 		mutate: null,
 		unsubscribe: null,
+		page: null,
 		pendingImage: null,
 	};
 
@@ -1058,8 +1072,15 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 	const subscribe = () => {
 		v.unsubscribe?.();
 		v.unsubscribe = null;
-		const b = v.options.backdrop;
-		if (isProvider(b) && b.subscribe) {
+		if (v.options.backdrop === "page") {
+			v.page ??= pageBackdrop(s.doc, v.options.refresh);
+			v.page.setVisible(v.visible);
+		} else {
+			v.page?.release();
+			v.page = null;
+		}
+		const b = v.options.backdrop === "page" ? v.page : v.options.backdrop;
+		if (b && isProvider(b) && b.subscribe) {
 			v.unsubscribe = b.subscribe(() => {
 				// A provider may flush invalidations queued before it was unsubscribed.
 				if (detached) return;
@@ -1089,6 +1110,8 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			const last = entries[entries.length - 1];
 			if (!last) return;
 			v.visible = last.isIntersecting;
+			// A page backdrop off screen neither rebuilds nor repaints.
+			v.page?.setVisible(v.visible);
 			if (v.visible) {
 				v.dirty = true;
 				kick(s);
@@ -1258,9 +1281,11 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			const merged = normalise(next, prev);
 			const backdropChanged = merged.backdrop !== prev.backdrop;
 			const frostChanged = merged.frost !== prev.frost;
+			const refreshChanged = merged.refresh !== prev.refresh;
 			if (
 				!backdropChanged &&
 				!frostChanged &&
+				!refreshChanged &&
 				merged.smoke === prev.smoke &&
 				merged.reducedMotion === prev.reducedMotion &&
 				merged.union === prev.union
@@ -1269,6 +1294,7 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			}
 			v.options = merged;
 			if (backdropChanged) subscribe();
+			if (refreshChanged) v.page?.setRefresh(merged.refresh);
 			if (backdropChanged || frostChanged) paintBackdrop(s, v);
 			if (merged.reducedMotion) for (const sh of v.shapes) settle(sh);
 			v.dirty = true;
@@ -1276,7 +1302,10 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 		},
 
 		refresh() {
-			if (!detached) relayout(s, v, true);
+			if (detached) return;
+			// A page backdrop rebuilds its display list first if the page changed.
+			v.page?.refresh();
+			relayout(s, v, true);
 		},
 
 		detach() {
@@ -1286,6 +1315,8 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			v.intersect?.disconnect();
 			v.mutate?.disconnect();
 			v.unsubscribe?.();
+			v.page?.release();
+			v.page = null;
 			if (v.pendingImage) v.pendingImage.img.removeEventListener("load", v.pendingImage.fn);
 			for (const sh of v.shapes) {
 				for (const [type, fn] of sh.listeners) sh.target.removeEventListener(type, fn);
