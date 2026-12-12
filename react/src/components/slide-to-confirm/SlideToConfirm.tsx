@@ -64,7 +64,10 @@ export interface SlideToConfirmProps extends Omit<
 	name?: string;
 	/** Value of the hidden input. */
 	value?: string;
-	/** Submit the enclosing form once confirmed (with `requestSubmit`, so validation runs). */
+	/**
+	 * Submit the enclosing form once confirmed (with `requestSubmit`). While the form is
+	 * invalid the control does not confirm: it returns to the start and the browser shows why.
+	 */
 	submitOnConfirm?: boolean;
 	disabled?: boolean;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
@@ -86,6 +89,20 @@ const CONFIRM_LIGHT_MS = 260;
 /** A touch more smoke than a card: the labels sit on it edge to edge. */
 const GLASS_SMOKE = 0.66;
 const GLASS_FROST = 0.5;
+
+/** Calls `onChange` when a `dir` attribute changes on `el` or an ancestor. */
+function observeDir(el: Element, onChange: () => void): MutationObserver | null {
+	if (typeof MutationObserver === "undefined") return null;
+	const mo = new MutationObserver((records) => {
+		if (records.some((r) => r.target.contains(el))) onChange();
+	});
+	mo.observe(el.ownerDocument.documentElement, {
+		attributes: true,
+		attributeFilter: ["dir"],
+		subtree: true,
+	});
+	return mo;
+}
 
 /**
  * SlideToConfirm - a glass track with a thumb you drag to confirm, or press
@@ -159,6 +176,19 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 			if (!host || !thumb) return;
 			travelRef.current = slideTravel(host.offsetWidth, thumb.offsetWidth);
 			rtlRef.current = getComputedStyle(host).direction === "rtl";
+		}
+
+		/**
+		 * Re-read the track after its layout moved (a resize, a change of writing
+		 * direction) and put the thumb and the lens back on it at once.
+		 */
+		function relayout(): void {
+			measure();
+			if (phaseRef.current === "confirmed") pos.target = travelRef.current;
+			pos.value = Math.min(pos.value, travelRef.current);
+			snapSpring(pos);
+			paint();
+			lensRef.current?.update({ rect: thumbRect(pos.value) });
 		}
 
 		function thumbRect(offset: number) {
@@ -283,17 +313,44 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 		}
 		disarmRef.current = disarm;
 
+		/**
+		 * An armed thumb waits as long as it has focus, so a keyboard or screen
+		 * reader user is never timed out; the timer runs only once focus is elsewhere.
+		 */
+		function startArmTimer(): void {
+			clearTimeout(armTimer.current);
+			const thumb = thumbRef.current;
+			if (phaseRef.current !== "armed" || (thumb && document.activeElement === thumb)) return;
+			armTimer.current = setTimeout(() => {
+				if (send({ type: "timeout" }) === "idle") disarmRef.current();
+			}, SLIDE_ARM_TIMEOUT);
+		}
+
+		/**
+		 * With `submitOnConfirm`, an invalid form blocks the confirmation: nothing
+		 * would be submitted, so nothing may say it was. The browser shows why.
+		 */
+		function blockedByForm(): boolean {
+			if (!live.current.submitOnConfirm) return false;
+			const form = hostRef.current?.closest("form");
+			if (!form || form.checkValidity()) return false;
+			form.reportValidity();
+			return true;
+		}
+
 		function activate(): void {
 			if (disabled || phaseRef.current === "confirmed" || phaseRef.current === "dragging") return;
+			if (phaseRef.current === "armed" && blockedByForm()) {
+				send({ type: "escape" });
+				disarm();
+				return;
+			}
 			const next = send({ type: "activate" });
 			if (next === "armed") {
 				measure();
 				moveTo(travelRef.current * SLIDE_ARM_NUDGE, SLIDE_SEND_SPRING);
 				lightAt(travelRef.current * SLIDE_ARM_NUDGE, true);
-				clearTimeout(armTimer.current);
-				armTimer.current = setTimeout(() => {
-					if (send({ type: "timeout" }) === "idle") disarmRef.current();
-				}, SLIDE_ARM_TIMEOUT);
+				startArmTimer();
 			} else if (next === "confirmed") {
 				confirm();
 			}
@@ -316,6 +373,8 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 
 		const resetRef = useRef(reset);
 		resetRef.current = reset;
+		const relayoutRef = useRef(relayout);
+		relayoutRef.current = relayout;
 		useImperativeHandle(
 			forwardedRef,
 			() => ({
@@ -378,15 +437,19 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 			lensRef.current?.release();
 			const cancelled = event.type === "pointercancel";
 			const v = cancelled ? 0 : pos.velocity;
-			const decision = cancelled
+			let decision = cancelled
 				? "return"
 				: slideRelease(slideProgress(pos.value, travelRef.current), slideThreshold(threshold));
+			if (decision === "confirm" && blockedByForm()) decision = "return";
 			const next = send({ type: "drag-end", confirm: decision === "confirm" });
 			if (next === "confirmed") confirm(v);
 			else moveTo(0, SLIDE_RETURN_SPRING, v);
 		}
 
 		function handleClick(event: MouseEvent<HTMLButtonElement>): void {
+			// A double click is one gesture: its second click must not confirm what
+			// the first one armed.
+			if (event.detail > 1) return;
 			// The click a drag ends with is not an activation; one from the
 			// keyboard (detail 0) always is.
 			if (swallowClick.current && event.detail !== 0) {
@@ -398,6 +461,11 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 		}
 
 		function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>): void {
+			// A held Enter repeats its click: only a fresh press may confirm.
+			if (event.key === "Enter" && event.repeat) {
+				event.preventDefault();
+				return;
+			}
 			if (event.key !== "Escape") return;
 			if (phaseRef.current === "dragging") {
 				event.preventDefault();
@@ -450,18 +518,14 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 			const resize =
 				typeof ResizeObserver === "undefined"
 					? null
-					: new ResizeObserver(() => {
-							measure();
-							if (phaseRef.current === "confirmed") pos.target = travelRef.current;
-							pos.value = Math.min(pos.value, travelRef.current);
-							snapSpring(pos);
-							paint();
-							lensRef.current?.update({ rect: thumbRect(pos.value) });
-						});
+					: new ResizeObserver(() => relayoutRef.current());
 			resize?.observe(host);
+			// A change of writing direction flips the track without resizing it.
+			const dir = observeDir(host, () => relayoutRef.current());
 			setView(v);
 			return () => {
 				resize?.disconnect();
+				dir?.disconnect();
 				setView(null);
 				lensRef.current = null;
 				v.detach();
@@ -476,6 +540,16 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 		useEffect(() => {
 			lensRef.current?.update({ glow });
 		}, [view, glow]);
+
+		// A native form reset clears the confirmation and its hidden input with
+		// the rest of the form.
+		useEffect(() => {
+			const form = hostRef.current?.closest("form");
+			if (!form) return;
+			const onReset = () => resetRef.current();
+			form.addEventListener("reset", onReset);
+			return () => form.removeEventListener("reset", onReset);
+		}, []);
 
 		// Disabling mid-arm or mid-drag returns the thumb.
 		useEffect(() => {
@@ -547,6 +621,8 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 					data-state={phase}
 					onClick={handleClick}
 					onKeyDown={handleKeyDown}
+					onFocus={() => clearTimeout(armTimer.current)}
+					onBlur={startArmTimer}
 					onPointerDown={handlePointerDown}
 					onPointerMove={handlePointerMove}
 					onPointerUp={handlePointerUp}

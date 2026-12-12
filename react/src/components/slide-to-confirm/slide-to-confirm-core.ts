@@ -24,7 +24,7 @@ export const SLIDE_INSET = 4;
 export const SLIDE_DEFAULT_THRESHOLD = 0.9;
 /** Pointer travel (CSS px) before a press becomes a drag rather than a click. */
 export const SLIDE_DRAG_SLOP = 4;
-/** An armed thumb disarms by itself after this long (ms). */
+/** An armed thumb disarms by itself this long after focus leaves it (ms). */
 export const SLIDE_ARM_TIMEOUT = 4000;
 /** How far an armed thumb leans toward the end, as a fraction of the travel. */
 export const SLIDE_ARM_NUDGE = 0.12;

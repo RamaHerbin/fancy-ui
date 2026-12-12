@@ -2,7 +2,7 @@
 
 A smoked-glass track with a glass thumb. Drag the thumb to the end to confirm; let go early and it springs back with one soft overshoot. While you drag, the label is wiped away behind the thumb so it never shows through the glass; once confirmed, the confirmation is revealed behind it.
 
-Dragging is never the only way: pressing the thumb (click, Enter or Space) **arms** it. The thumb leans forward and lights up, its label changes to `armedLabel` and a status region announces it. A second press confirms. An armed thumb disarms by itself after about 4 seconds, or on Escape. This satisfies WCAG 2.2 success criterion 2.5.7 (dragging movements).
+Dragging is never the only way: pressing the thumb (click, Enter or Space) **arms** it. The thumb leans forward and lights up, its label changes to `armedLabel` and a status region announces it. A second, fresh press confirms: a double click or a held Enter counts as one press. An armed thumb stays armed while it has focus; it disarms on Escape, or about 4 seconds after focus leaves it. This satisfies WCAG 2.2 success criterion 2.5.7 (dragging movements).
 
 Part of the smoked-glass family; see [SmokedGlass](../smoked-glass/README.md).
 
@@ -34,7 +34,7 @@ In a form:
 </form>
 ```
 
-The hidden input exists only once confirmed, so a form submitted another way never carries it.
+The hidden input exists only once confirmed, so a form submitted another way never carries it. With `submitOnConfirm`, an invalid form blocks the confirmation: the thumb returns to the start and the browser shows the invalid field. A native form reset (`form.reset()` or a reset button) returns the control to the start and removes its hidden input.
 
 ## Props
 
@@ -47,7 +47,7 @@ The hidden input exists only once confirmed, so a form submitted another way nev
 | `threshold`       | `number`         | `0.9`                      | Fraction of the travel past which a released drag confirms; outside 0.5..1 → 0.9    |
 | `name`            | `string`         | —                          | Form field name of the hidden input rendered once confirmed                         |
 | `value`           | `string`         | `"on"`                     | Value of that hidden input                                                          |
-| `submitOnConfirm` | `boolean`        | `false`                    | `requestSubmit()` the enclosing form once confirmed (validation runs)               |
+| `submitOnConfirm` | `boolean`        | `false`                    | `requestSubmit()` the enclosing form once confirmed; an invalid form blocks it      |
 | `disabled`        | `boolean`        | `false`                    | Disables the thumb; an armed or dragged thumb returns                               |
 | `glow`            | `string`         | `"violet"`                 | Press-light colour: house hue name or `#hex`                                        |
 | `backdrop`        | `GlassBackdrop`  | `"none"`                   | What the glass shows through, as for SmokedGlass                                    |

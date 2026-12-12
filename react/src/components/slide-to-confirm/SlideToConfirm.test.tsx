@@ -236,6 +236,106 @@ describe("SlideToConfirm", () => {
 		form.remove();
 	});
 
+	it("a double click or a held Enter is one activation, never arm and confirm", () => {
+		const onConfirm = vi.fn();
+		const { container } = render(<SlideToConfirm onConfirm={onConfirm} />);
+		const { group, thumb } = parts(container);
+		fireEvent.click(thumb, { detail: 1 });
+		fireEvent.click(thumb, { detail: 2 });
+		expect(group.dataset.state).toBe("armed");
+		expect(onConfirm).not.toHaveBeenCalled();
+		// The auto-repeat of a held Enter is cancelled, so it synthesises no click.
+		expect(fireEvent.keyDown(thumb, { key: "Enter", repeat: true })).toBe(false);
+		expect(fireEvent.keyDown(thumb, { key: "Enter" })).toBe(true);
+	});
+
+	it("stays armed while the thumb has focus; the timer runs once focus leaves", () => {
+		vi.useFakeTimers();
+		const { container } = render(<SlideToConfirm />);
+		const { group, thumb } = parts(container);
+		act(() => thumb.focus());
+		fireEvent.click(thumb, kb);
+		act(() => {
+			vi.advanceTimersByTime(20000);
+		});
+		expect(group.dataset.state).toBe("armed");
+		act(() => thumb.blur());
+		act(() => {
+			vi.advanceTimersByTime(3900);
+		});
+		expect(group.dataset.state).toBe("armed");
+		act(() => {
+			vi.advanceTimersByTime(200);
+		});
+		expect(group.dataset.state).toBe("idle");
+	});
+
+	it("with submitOnConfirm, an invalid form blocks the confirmation", () => {
+		const form = document.createElement("form");
+		const field = document.createElement("input");
+		field.required = true;
+		form.appendChild(field);
+		const host = document.createElement("div");
+		form.appendChild(host);
+		document.body.appendChild(form);
+		form.requestSubmit = vi.fn();
+		const onConfirm = vi.fn();
+		const { container } = render(
+			<SlideToConfirm submitOnConfirm name="go" onConfirm={onConfirm} />,
+			{ container: host }
+		);
+		const { group, thumb, status } = parts(container);
+		fireEvent.click(thumb, kb);
+		fireEvent.click(thumb, kb);
+		expect(group.dataset.state).toBe("idle");
+		expect(status.textContent).toBe("");
+		expect(onConfirm).not.toHaveBeenCalled();
+		expect(group.querySelector("input[type=hidden]")).toBeNull();
+		// A drag to the end is blocked the same way.
+		fireEvent.pointerDown(thumb, { pointerId: 1, clientX: 0, button: 0 });
+		fireEvent.pointerMove(thumb, { pointerId: 1, clientX: 400 });
+		fireEvent.pointerUp(thumb, { pointerId: 1, clientX: 400 });
+		expect(group.dataset.state).toBe("idle");
+		// Once the form is valid, it confirms and submits.
+		field.value = "ok";
+		fireEvent.click(thumb, kb);
+		fireEvent.click(thumb, kb);
+		expect(group.dataset.state).toBe("confirmed");
+		expect(onConfirm).toHaveBeenCalledTimes(1);
+		expect(form.requestSubmit).toHaveBeenCalledTimes(1);
+		form.remove();
+	});
+
+	it("a native form reset clears the confirmation and its hidden input", () => {
+		const form = document.createElement("form");
+		document.body.appendChild(form);
+		const { container } = render(<SlideToConfirm name="delete" value="project-42" />, {
+			container: form,
+		});
+		const { group, thumb } = parts(container);
+		fireEvent.click(thumb, kb);
+		fireEvent.click(thumb, kb);
+		expect(new FormData(form).get("delete")).toBe("project-42");
+		act(() => form.reset());
+		expect(group.dataset.state).toBe("idle");
+		expect(new FormData(form).get("delete")).toBeNull();
+		form.remove();
+	});
+
+	it("puts the lens back on the thumb when the writing direction changes", async () => {
+		const { container } = render(<SlideToConfirm />);
+		const { group } = parts(container);
+		const lens = shapes[1]!;
+		lens.update.mockClear();
+		container.setAttribute("dir", "rtl");
+		group.style.direction = "rtl";
+		await vi.waitFor(() =>
+			expect(lens.update).toHaveBeenCalledWith({
+				rect: { x: 320 - 4 - 48, y: 4, width: 48, height: 48 },
+			})
+		);
+	});
+
 	it("does nothing while disabled", () => {
 		const { container } = render(<SlideToConfirm disabled />);
 		const { group, thumb } = parts(container);

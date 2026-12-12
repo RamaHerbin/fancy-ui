@@ -4138,7 +4138,7 @@ export const registry: Record<string, ComponentMeta> = {
 				type: "string",
 				default: '"Press again to confirm"',
 				description:
-					"Shown and announced after a first press of the thumb; the thumb disarms by itself after about 4 s",
+					"Shown and announced after a first press of the thumb; the thumb stays armed while it has focus and disarms about 4 s after focus leaves it, or on Escape",
 			},
 			{
 				name: "confirmLabel",
@@ -4174,7 +4174,8 @@ export const registry: Record<string, ComponentMeta> = {
 				name: "submitOnConfirm",
 				type: "boolean",
 				default: "false",
-				description: "Submit the enclosing form once confirmed (requestSubmit, so validation runs)",
+				description:
+					"Submit the enclosing form once confirmed (requestSubmit); while the form is invalid the control does not confirm and the browser shows why",
 			},
 			{
 				name: "disabled",

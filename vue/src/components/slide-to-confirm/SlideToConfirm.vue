@@ -20,7 +20,10 @@ export interface SlideToConfirmProps {
 	name?: string;
 	/** Value of the hidden input. */
 	value?: string;
-	/** Submit the enclosing form once confirmed (with `requestSubmit`, so validation runs). */
+	/**
+	 * Submit the enclosing form once confirmed (with `requestSubmit`). While the form is
+	 * invalid the control does not confirm: it returns to the start and the browser shows why.
+	 */
 	submitOnConfirm?: boolean;
 	disabled?: boolean;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
@@ -121,6 +124,8 @@ let last = 0;
 let armTimer: ReturnType<typeof setTimeout> | undefined;
 let lightTimer: ReturnType<typeof setTimeout> | undefined;
 let resizeObserver: ResizeObserver | null = null;
+let dirObserver: MutationObserver | null = null;
+let resetForm: HTMLFormElement | null = null;
 
 // Pointer bookkeeping. A press becomes a drag after SLIDE_DRAG_SLOP px.
 let pointerId: number | null = null;
@@ -139,12 +144,39 @@ const status = computed(() =>
 
 const reducedMotion = useReducedMotion();
 
+/** Calls `onChange` when a `dir` attribute changes on `el` or an ancestor. */
+function observeDir(el: Element, onChange: () => void): MutationObserver | null {
+	if (typeof MutationObserver === "undefined") return null;
+	const mo = new MutationObserver((records) => {
+		if (records.some((r) => r.target.contains(el))) onChange();
+	});
+	mo.observe(el.ownerDocument.documentElement, {
+		attributes: true,
+		attributeFilter: ["dir"],
+		subtree: true,
+	});
+	return mo;
+}
+
 function measure(): void {
 	const root = rootRef.value;
 	const thumb = thumbRef.value;
 	if (!root || !thumb) return;
 	travel = slideTravel(root.offsetWidth, thumb.offsetWidth);
 	rtl = getComputedStyle(root).direction === "rtl";
+}
+
+/**
+ * Re-read the track after its layout moved (a resize, a change of writing
+ * direction) and put the thumb and the lens back on it at once.
+ */
+function relayout(): void {
+	measure();
+	if (phase.value === "confirmed") pos.target = travel;
+	pos.value = Math.min(pos.value, travel);
+	snapSpring(pos);
+	paint();
+	lens?.update({ rect: thumbRect(pos.value) });
 }
 
 function thumbRect(offset: number) {
@@ -258,17 +290,44 @@ function disarm(): void {
 	moveTo(0, SLIDE_RETURN_SPRING);
 }
 
+/**
+ * An armed thumb waits as long as it has focus, so a keyboard or screen
+ * reader user is never timed out; the timer runs only once focus is elsewhere.
+ */
+function startArmTimer(): void {
+	clearTimeout(armTimer);
+	const thumb = thumbRef.value;
+	if (phase.value !== "armed" || (thumb && document.activeElement === thumb)) return;
+	armTimer = setTimeout(() => {
+		if (send({ type: "timeout" }) === "idle") disarm();
+	}, SLIDE_ARM_TIMEOUT);
+}
+
+/**
+ * With `submitOnConfirm`, an invalid form blocks the confirmation: nothing
+ * would be submitted, so nothing may say it was. The browser shows why.
+ */
+function blockedByForm(): boolean {
+	if (!submitOnConfirm) return false;
+	const form = rootRef.value?.closest("form");
+	if (!form || form.checkValidity()) return false;
+	form.reportValidity();
+	return true;
+}
+
 function activate(): void {
 	if (disabled || phase.value === "confirmed" || phase.value === "dragging") return;
+	if (phase.value === "armed" && blockedByForm()) {
+		send({ type: "escape" });
+		disarm();
+		return;
+	}
 	const next = send({ type: "activate" });
 	if (next === "armed") {
 		measure();
 		moveTo(travel * SLIDE_ARM_NUDGE, SLIDE_SEND_SPRING);
 		lightAt(travel * SLIDE_ARM_NUDGE, true);
-		clearTimeout(armTimer);
-		armTimer = setTimeout(() => {
-			if (send({ type: "timeout" }) === "idle") disarm();
-		}, SLIDE_ARM_TIMEOUT);
+		startArmTimer();
 	} else if (next === "confirmed") {
 		void confirm();
 	}
@@ -342,10 +401,11 @@ function handlePointerUp(event: PointerEvent): void {
 	swallowClick = true;
 	lens?.release();
 	const v = event.type === "pointercancel" ? 0 : pos.velocity;
-	const decision =
+	let decision =
 		event.type === "pointercancel"
 			? "return"
 			: slideRelease(slideProgress(pos.value, travel), slideThreshold(threshold));
+	if (decision === "confirm" && blockedByForm()) decision = "return";
 	const next = send({ type: "drag-end", confirm: decision === "confirm" });
 	if (next === "confirmed") void confirm(v);
 	else moveTo(0, SLIDE_RETURN_SPRING, v);
@@ -363,7 +423,14 @@ function handleLostCapture(): void {
 	lens?.hover(false);
 }
 
+function handleFocus(): void {
+	clearTimeout(armTimer);
+}
+
 function handleClick(event: MouseEvent): void {
+	// A double click is one gesture: its second click must not confirm what
+	// the first one armed.
+	if (event.detail > 1) return;
 	// The click a drag ends with is not an activation; one from the
 	// keyboard (detail 0) always is.
 	if (swallowClick && event.detail !== 0) {
@@ -375,6 +442,11 @@ function handleClick(event: MouseEvent): void {
 }
 
 function handleKeydown(event: KeyboardEvent): void {
+	// A held Enter repeats its click: only a fresh press may confirm.
+	if (event.key === "Enter" && event.repeat) {
+		event.preventDefault();
+		return;
+	}
 	if (event.key !== "Escape") return;
 	if (phase.value === "dragging") {
 		event.preventDefault();
@@ -399,6 +471,10 @@ onMounted(() => {
 	const canvas = canvasRef.value;
 	const thumb = thumbRef.value;
 	if (!host || !canvas || !thumb) return;
+	// A native form reset clears the confirmation and its hidden input with
+	// the rest of the form.
+	resetForm = host.closest("form");
+	resetForm?.addEventListener("reset", reset);
 	const v = attachGlass({
 		host,
 		canvas,
@@ -423,18 +499,10 @@ onMounted(() => {
 		layoutDamping: SLIDE_RETURN_SPRING[1],
 	});
 	// A resize moves the end of the track: keep a confirmed thumb there.
-	resizeObserver =
-		typeof ResizeObserver === "undefined"
-			? null
-			: new ResizeObserver(() => {
-					measure();
-					if (phase.value === "confirmed") pos.target = travel;
-					pos.value = Math.min(pos.value, travel);
-					snapSpring(pos);
-					paint();
-					lens?.update({ rect: thumbRect(pos.value) });
-				});
+	resizeObserver = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(relayout);
 	resizeObserver?.observe(host);
+	// A change of writing direction flips the track without resizing it.
+	dirObserver = observeDir(host, relayout);
 	view.value = v;
 });
 
@@ -442,6 +510,10 @@ onBeforeUnmount(() => {
 	const v = view.value;
 	resizeObserver?.disconnect();
 	resizeObserver = null;
+	dirObserver?.disconnect();
+	dirObserver = null;
+	resetForm?.removeEventListener("reset", reset);
+	resetForm = null;
 	view.value = null;
 	lens = null;
 	v?.detach();
@@ -526,6 +598,8 @@ watch(
 			:data-state="phase"
 			@click="handleClick"
 			@keydown="handleKeydown"
+			@focus="handleFocus"
+			@blur="startArmTimer"
 			@pointerdown="handlePointerDown"
 			@pointermove="handlePointerMove"
 			@pointerup="handlePointerUp"

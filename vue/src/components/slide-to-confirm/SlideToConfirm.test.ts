@@ -236,6 +236,109 @@ describe("SlideToConfirm", () => {
 		form.remove();
 	});
 
+	it("a double click or a held Enter is one activation, never arm and confirm", async () => {
+		const onConfirm = vi.fn();
+		const { container } = render(SlideToConfirm, { props: { onConfirm } });
+		const { group, thumb } = parts(container);
+		await fireEvent.click(thumb, { detail: 1 });
+		await fireEvent.click(thumb, { detail: 2 });
+		expect(group.dataset.state).toBe("armed");
+		expect(onConfirm).not.toHaveBeenCalled();
+		// The auto-repeat of a held Enter is cancelled, so it synthesises no click.
+		const repeat = new KeyboardEvent("keydown", { key: "Enter", repeat: true, cancelable: true });
+		thumb.dispatchEvent(repeat);
+		expect(repeat.defaultPrevented).toBe(true);
+		const fresh = new KeyboardEvent("keydown", { key: "Enter", cancelable: true });
+		thumb.dispatchEvent(fresh);
+		expect(fresh.defaultPrevented).toBe(false);
+	});
+
+	it("stays armed while the thumb has focus; the timer runs once focus leaves", async () => {
+		vi.useFakeTimers();
+		const { container } = render(SlideToConfirm);
+		const { group, thumb } = parts(container);
+		thumb.focus();
+		await fireEvent.click(thumb, { detail: 0 });
+		vi.advanceTimersByTime(20000);
+		await nextTick();
+		expect(group.dataset.state).toBe("armed");
+		thumb.blur();
+		vi.advanceTimersByTime(3900);
+		await nextTick();
+		expect(group.dataset.state).toBe("armed");
+		vi.advanceTimersByTime(200);
+		await nextTick();
+		expect(group.dataset.state).toBe("idle");
+	});
+
+	it("with submitOnConfirm, an invalid form blocks the confirmation", async () => {
+		const form = document.createElement("form");
+		const field = document.createElement("input");
+		field.required = true;
+		form.appendChild(field);
+		const host = document.createElement("div");
+		form.appendChild(host);
+		document.body.appendChild(form);
+		form.requestSubmit = vi.fn();
+		const onConfirm = vi.fn();
+		const { container } = render(SlideToConfirm, {
+			container: host,
+			props: { submitOnConfirm: true, name: "go", onConfirm },
+		});
+		const { group, thumb, status } = parts(container);
+		await fireEvent.click(thumb, { detail: 0 });
+		await fireEvent.click(thumb, { detail: 0 });
+		expect(group.dataset.state).toBe("idle");
+		expect(status.textContent).toBe("");
+		expect(onConfirm).not.toHaveBeenCalled();
+		expect(group.querySelector("input[type=hidden]")).toBeNull();
+		// A drag to the end is blocked the same way.
+		await fireEvent.pointerDown(thumb, { pointerId: 1, clientX: 0, button: 0 });
+		await fireEvent.pointerMove(thumb, { pointerId: 1, clientX: 400 });
+		await fireEvent.pointerUp(thumb, { pointerId: 1, clientX: 400 });
+		expect(group.dataset.state).toBe("idle");
+		// Once the form is valid, it confirms and submits.
+		field.value = "ok";
+		await fireEvent.click(thumb, { detail: 0 });
+		await fireEvent.click(thumb, { detail: 0 });
+		expect(group.dataset.state).toBe("confirmed");
+		expect(onConfirm).toHaveBeenCalledTimes(1);
+		await vi.waitFor(() => expect(form.requestSubmit).toHaveBeenCalled());
+		form.remove();
+	});
+
+	it("a native form reset clears the confirmation and its hidden input", async () => {
+		const form = document.createElement("form");
+		document.body.appendChild(form);
+		const { container } = render(SlideToConfirm, {
+			container: form,
+			props: { name: "delete", value: "project-42" },
+		});
+		const { group, thumb } = parts(container);
+		await fireEvent.click(thumb, { detail: 0 });
+		await fireEvent.click(thumb, { detail: 0 });
+		expect(new FormData(form).get("delete")).toBe("project-42");
+		form.reset();
+		await nextTick();
+		expect(group.dataset.state).toBe("idle");
+		expect(new FormData(form).get("delete")).toBeNull();
+		form.remove();
+	});
+
+	it("puts the lens back on the thumb when the writing direction changes", async () => {
+		const { container } = render(SlideToConfirm);
+		const { group } = parts(container);
+		const lens = shapes[1]!;
+		lens.update.mockClear();
+		container.setAttribute("dir", "rtl");
+		group.style.direction = "rtl";
+		await vi.waitFor(() =>
+			expect(lens.update).toHaveBeenCalledWith({
+				rect: { x: 320 - 4 - 48, y: 4, width: 48, height: 48 },
+			})
+		);
+	});
+
 	it("does nothing while disabled", async () => {
 		const { container } = render(SlideToConfirm, { props: { disabled: true } });
 		const { group, thumb } = parts(container);

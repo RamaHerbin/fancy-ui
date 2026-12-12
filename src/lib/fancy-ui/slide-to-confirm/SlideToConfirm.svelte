@@ -23,7 +23,10 @@
 		name?: string;
 		/** Value of the hidden input. */
 		value?: string;
-		/** Submit the enclosing form once confirmed (with `requestSubmit`, so validation runs). */
+		/**
+		 * Submit the enclosing form once confirmed (with `requestSubmit`). While the form is
+		 * invalid the control does not confirm: it returns to the start and the browser shows why.
+		 */
 		submitOnConfirm?: boolean;
 		disabled?: boolean;
 		/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
@@ -132,10 +135,37 @@
 	const reduced = createReducedMotion();
 	$effect(() => reduced.start());
 
+	/** Calls `onChange` when a `dir` attribute changes on `el` or an ancestor. */
+	function observeDir(el: Element, onChange: () => void): MutationObserver | null {
+		if (typeof MutationObserver === "undefined") return null;
+		const mo = new MutationObserver((records) => {
+			if (records.some((r) => r.target.contains(el))) onChange();
+		});
+		mo.observe(el.ownerDocument.documentElement, {
+			attributes: true,
+			attributeFilter: ["dir"],
+			subtree: true,
+		});
+		return mo;
+	}
+
 	function measure(): void {
 		if (!ref || !thumb) return;
 		travel = slideTravel(ref.offsetWidth, thumb.offsetWidth);
 		rtl = getComputedStyle(ref).direction === "rtl";
+	}
+
+	/**
+	 * Re-read the track after its layout moved (a resize, a change of writing
+	 * direction) and put the thumb and the lens back on it at once.
+	 */
+	function relayout(): void {
+		measure();
+		if (phase === "confirmed") pos.target = travel;
+		pos.value = Math.min(pos.value, travel);
+		snapSpring(pos);
+		paint();
+		lens?.update({ rect: thumbRect(pos.value) });
 	}
 
 	function thumbRect(offset: number) {
@@ -246,17 +276,43 @@
 		moveTo(0, SLIDE_RETURN_SPRING);
 	}
 
+	/**
+	 * An armed thumb waits as long as it has focus, so a keyboard or screen
+	 * reader user is never timed out; the timer runs only once focus is elsewhere.
+	 */
+	function startArmTimer(): void {
+		clearTimeout(armTimer);
+		if (phase !== "armed" || (thumb && document.activeElement === thumb)) return;
+		armTimer = setTimeout(() => {
+			if (send({ type: "timeout" }) === "idle") disarm();
+		}, SLIDE_ARM_TIMEOUT);
+	}
+
+	/**
+	 * With `submitOnConfirm`, an invalid form blocks the confirmation: nothing
+	 * would be submitted, so nothing may say it was. The browser shows why.
+	 */
+	function blockedByForm(): boolean {
+		if (!submitOnConfirm) return false;
+		const form = ref?.closest("form");
+		if (!form || form.checkValidity()) return false;
+		form.reportValidity();
+		return true;
+	}
+
 	function activate(): void {
 		if (disabled || phase === "confirmed" || phase === "dragging") return;
+		if (phase === "armed" && blockedByForm()) {
+			send({ type: "escape" });
+			disarm();
+			return;
+		}
 		const next = send({ type: "activate" });
 		if (next === "armed") {
 			measure();
 			moveTo(travel * SLIDE_ARM_NUDGE, SLIDE_SEND_SPRING);
 			lightAt(travel * SLIDE_ARM_NUDGE, true);
-			clearTimeout(armTimer);
-			armTimer = setTimeout(() => {
-				if (send({ type: "timeout" }) === "idle") disarm();
-			}, SLIDE_ARM_TIMEOUT);
+			startArmTimer();
 		} else if (next === "confirmed") {
 			void confirm();
 		}
@@ -327,16 +383,20 @@
 		swallowClick = true;
 		lens?.release();
 		const v = event.type === "pointercancel" ? 0 : pos.velocity;
-		const decision =
+		let decision =
 			event.type === "pointercancel"
 				? "return"
 				: slideRelease(slideProgress(pos.value, travel), slideThreshold(threshold));
+		if (decision === "confirm" && blockedByForm()) decision = "return";
 		const next = send({ type: "drag-end", confirm: decision === "confirm" });
 		if (next === "confirmed") void confirm(v);
 		else moveTo(0, SLIDE_RETURN_SPRING, v);
 	}
 
 	function handleClick(event: MouseEvent): void {
+		// A double click is one gesture: its second click must not confirm what
+		// the first one armed.
+		if (event.detail > 1) return;
 		// The click a drag ends with is not an activation; one from the
 		// keyboard (detail 0) always is.
 		if (swallowClick && event.detail !== 0) {
@@ -348,6 +408,11 @@
 	}
 
 	function handleKeydown(event: KeyboardEvent): void {
+		// A held Enter repeats its click: only a fresh press may confirm.
+		if (event.key === "Enter" && event.repeat) {
+			event.preventDefault();
+			return;
+		}
 		if (event.key !== "Escape") return;
 		if (phase === "dragging") {
 			event.preventDefault();
@@ -398,21 +463,14 @@
 			});
 		});
 		// A resize moves the end of the track: keep a confirmed thumb there.
-		const resize =
-			typeof ResizeObserver === "undefined"
-				? null
-				: new ResizeObserver(() => {
-						measure();
-						if (phase === "confirmed") pos.target = travel;
-						pos.value = Math.min(pos.value, travel);
-						snapSpring(pos);
-						paint();
-						lens?.update({ rect: thumbRect(pos.value) });
-					});
+		const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(relayout);
 		resize?.observe(host);
+		// A change of writing direction flips the track without resizing it.
+		const dir = observeDir(host, relayout);
 		view = v;
 		return () => {
 			resize?.disconnect();
+			dir?.disconnect();
 			view = null;
 			lens = null;
 			v.detach();
@@ -421,6 +479,16 @@
 
 	$effect(() => {
 		view?.update({ backdrop, reducedMotion: reduced.current });
+	});
+
+	// A native form reset clears the confirmation and its hidden input with
+	// the rest of the form.
+	$effect(() => {
+		const form = ref?.closest("form");
+		if (!form) return;
+		const onReset = () => untrack(reset);
+		form.addEventListener("reset", onReset);
+		return () => form.removeEventListener("reset", onReset);
 	});
 
 	$effect(() => {
@@ -486,6 +554,8 @@
 		data-state={phase}
 		onclick={handleClick}
 		onkeydown={handleKeydown}
+		onfocus={() => clearTimeout(armTimer)}
+		onblur={startArmTimer}
 		onpointerdown={handlePointerDown}
 		onpointermove={handlePointerMove}
 		onpointerup={handlePointerUp}
