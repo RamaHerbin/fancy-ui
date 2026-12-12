@@ -80,6 +80,8 @@
 		"smoked-search",
 		"smoked-badge",
 		"smoked-action-button",
+		"smoked-date-reel",
+		"smoked-sweep",
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",

@@ -5020,6 +5020,157 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	"smoked-date-reel": {
+		name: "SmokedDateReel",
+		slug: "smoked-date-reel",
+		description:
+			"Date and time wheels behind a smoked-glass lens: flick a wheel and it glides on, slows under friction and seats on a value; drag past an end and it stretches and springs back. Each wheel is a spinbutton with arrow, page, Home/End and typed-digit keys, and a hidden field submits the value as a native date, time or datetime-local input does",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "date", "time", "picker", "wheel", "spinbutton", "form"],
+		props: [
+			{
+				name: "value",
+				type: "Date | string | null",
+				default: "null",
+				description:
+					"Current value; bindable. A Date or a YYYY-MM-DD / HH:mm / YYYY-MM-DDTHH:mm string, read in local time, written back as a Date. null shows today and submits nothing",
+			},
+			{
+				name: "onValueChange",
+				type: "(value: Date) => void",
+				description: "Called with the new value when a wheel lands on a new one or a key moves it",
+			},
+			{
+				name: "mode",
+				type: '"date" | "time" | "datetime"',
+				default: '"date"',
+				description: "Day, month and year wheels; hour and minute wheels; or both",
+			},
+			{
+				name: "min",
+				type: "Date | string | null",
+				description:
+					"Earliest value, same shapes as value; in time mode only its time of day counts",
+			},
+			{
+				name: "max",
+				type: "Date | string | null",
+				description: "Latest value, same shapes as value",
+			},
+			{
+				name: "minuteStep",
+				type: "number",
+				default: "1",
+				description: "Minutes between rows of the minute wheel, 1 to 30",
+			},
+			{
+				name: "locale",
+				type: "string",
+				description:
+					"BCP 47 locale for the order of the wheels, the month names and the wheel labels; the runtime's own by default",
+			},
+			{
+				name: "hour12",
+				type: "boolean",
+				default: "false",
+				description: "A 12-hour wheel plus an AM/PM wheel instead of a 24-hour wheel",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Blocks every wheel; a disabled reel submits nothing",
+			},
+			{
+				name: "name",
+				type: "string",
+				description:
+					"Form field name: a hidden field submits YYYY-MM-DD, HH:mm or YYYY-MM-DDTHH:mm",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description: "Blocks a form submit until a value is picked",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Light of the lens: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes on the outer group element",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable outer element (the role=group that holds the wheels)",
+			},
+		],
+	},
+
+	"smoked-sweep": {
+		name: "SmokedSweep",
+		slug: "smoked-sweep",
+		description:
+			"A page-turn transition as a function: smokedSweep() sweeps a band of smoked glass with a lit ivory edge across the viewport, runs your page swap while the screen is covered, then carries the band off to reveal the new page. Promise-based for any router; the optional SmokedSweep component holds the options and exposes sweep()",
+		category: "effects",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: [
+			"glass",
+			"smoked",
+			"webgl",
+			"page transition",
+			"route",
+			"navigation",
+			"overlay",
+			"sweep",
+		],
+		props: [
+			{
+				name: "direction",
+				type: '"left" | "right" | "up" | "down"',
+				default: '"right"',
+				description: "Which way the band travels",
+			},
+			{
+				name: "colors",
+				type: "string[]",
+				default: '["violet", "blue"]',
+				description:
+					"Up to four house hue names (cyan, blue, violet, magenta, green, amber) or CSS colours for the sheets of light that run ahead of the glass; the first also lights its leading edge",
+			},
+			{
+				name: "duration",
+				type: "number",
+				default: "1200",
+				description: "Cover plus reveal, in ms (240 to 8000); the swap's own time comes on top",
+			},
+			{
+				name: "zIndex",
+				type: "number",
+				default: "2147483000",
+				description: "Stacking order of the band",
+			},
+			{
+				name: "phase",
+				type: '"idle" | "covering" | "covered" | "revealing"',
+				default: '"idle"',
+				description: "Current phase (read-only, bindable)",
+			},
+		],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",

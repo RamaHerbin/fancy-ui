@@ -83,6 +83,8 @@ export * from "./smoked-input/index.js";
 export * from "./smoked-search/index.js";
 export * from "./smoked-badge/index.js";
 export * from "./smoked-action-button/index.js";
+export * from "./smoked-date-reel/index.js";
+export * from "./smoked-sweep/index.js";
 export * from "./ornament/index.js";
 export * from "./gift-reveal/index.js";
 export * from "./line-reveal/index.js";

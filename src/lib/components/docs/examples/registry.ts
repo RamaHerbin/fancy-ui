@@ -884,6 +884,53 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-date-reel": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Flick a wheel: it glides, slows and seats on a value under the glass lens. Drag past an end and it stretches back.",
+		},
+		{
+			name: "DateAndTime",
+			title: "Date and Time",
+			description:
+				"Both sets of wheels, a 12-hour clock with an AM/PM wheel, and minutes in steps of five.",
+		},
+		{
+			name: "BookingWindow",
+			title: "Booking Window",
+			description:
+				"min and max keep the wheels inside a range; rows outside it fade, and a wheel let go there springs back.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description:
+				"A named, required reel submits YYYY-MM-DD like a native date input; reset brings back the first value.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-sweep": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Turn the page: the band covers the screen, the page changes underneath, the band leaves.",
+		},
+		{
+			name: "Directions",
+			title: "Directions and Colours",
+			description: "Left, right, up or down, with up to four sheets of light ahead of the glass.",
+		},
+		{
+			name: "SlowSwap",
+			title: "Waiting for the Page",
+			description:
+				"onCovered returns a promise (a slow fetch here); the glass holds until it settles.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-group": [
 		{
 			name: "BasicUsage",
