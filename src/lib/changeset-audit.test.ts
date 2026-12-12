@@ -39,6 +39,7 @@ const RELEASE_MINOR: Record<string, string[]> = {
 	"smoked-toggles.md": PUBLISHED_PACKAGES.slice(),
 	"smoked-fields.md": PUBLISHED_PACKAGES.slice(),
 	"smoked-badge-action-button.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-select-dialog.md": PUBLISHED_PACKAGES.slice(),
 };
 
 describe("pending changesets in the repository", () => {
