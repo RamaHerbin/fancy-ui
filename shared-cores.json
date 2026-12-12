@@ -1281,5 +1281,25 @@
 			"react": "react/src/components/slide-to-confirm/slide-to-confirm-core.ts",
 			"vue": "vue/src/components/slide-to-confirm/slide-to-confirm-core.ts"
 		}
+	},
+	{
+		"id": "smoked-switch/smoked-switch-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-switch/smoked-switch-core.ts",
+			"react": "react/src/components/smoked-switch/smoked-switch-core.ts",
+			"vue": "vue/src/components/smoked-switch/smoked-switch-core.ts"
+		}
+	},
+	{
+		"id": "smoked-slider/smoked-slider-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-slider/smoked-slider-core.ts",
+			"react": "react/src/components/smoked-slider/smoked-slider-core.ts",
+			"vue": "vue/src/components/smoked-slider/smoked-slider-core.ts"
+		}
 	}
 ]

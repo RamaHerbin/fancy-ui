@@ -6483,5 +6483,139 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-switch",
+		"sveltePath": "src/lib/fancy-ui/smoked-switch",
+		"reactPath": "react/src/components/smoked-switch",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "glass-engine", "use-composed-refs", "field"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedSwitch"],
+		"loc": 466,
+		"testFiles": ["SmokedSwitch.test.tsx", "smoked-switch-core.test.ts"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"`bind:checked` becomes `checked`, `defaultChecked` and `onCheckedChange`, controlled or uncontrolled.",
+			"The bindable `ref` becomes a forwarded ref to the native input.",
+			"A consumer `onKeyDown`, `onKeyUp`, `onBlur` and `onPointerDown` run alongside the internal handlers; the Svelte component's own handlers override them.",
+			"The springs, the frame loop and the shape handles live in one mount effect that exposes an API ref to the prop effects; the styles live in a sibling `smoked-switch.css` imported by the component."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-checkbox",
+		"sveltePath": "src/lib/fancy-ui/smoked-checkbox",
+		"reactPath": "react/src/components/smoked-checkbox",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "glass-engine", "use-composed-refs", "field"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedCheckbox"],
+		"loc": 309,
+		"testFiles": ["SmokedCheckbox.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"`bind:checked` becomes `checked`, `defaultChecked` and `onCheckedChange`; `indeterminate` seeds local state, a prop change resyncs it and any interaction clears it.",
+			"The bindable `ref` becomes a forwarded ref to the native input.",
+			"A consumer `onKeyDown`, `onKeyUp`, `onBlur` and `onPointerDown` run alongside the internal handlers; the Svelte component's own handlers override them.",
+			"The styles live in a sibling `smoked-checkbox.css` imported by the component."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-slider",
+		"sveltePath": "src/lib/fancy-ui/smoked-slider",
+		"reactPath": "react/src/components/smoked-slider",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "glass-engine", "use-composed-refs", "field"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedSlider"],
+		"loc": 553,
+		"testFiles": ["SmokedSlider.test.tsx", "smoked-slider-core.test.ts"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"`value` seeds local state and a new prop value resyncs it, as in the React Slider; there is no `defaultValue`.",
+			"The bindable `ref` becomes a forwarded ref to the native range input.",
+			"The thumb position is written to `--fancy-smoked-slider-at` straight from the frame loop instead of through state; the server markup carries the initial value.",
+			"The styles live in a sibling `smoked-slider.css` imported by the component."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]
