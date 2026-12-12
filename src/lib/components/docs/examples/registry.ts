@@ -720,6 +720,70 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-switch": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A native switch under smoked glass: the knob swells into a lens as it crosses, then settles, and the track lights from inside while on.",
+		},
+		{ name: "Sizes", title: "Sizes", description: "Small, medium and large." },
+		{
+			name: "Settings",
+			title: "Settings List",
+			description:
+				"One hue per setting on a dark panel; the locked row is disabled and still submits nothing.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the knob starts on the right.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-checkbox": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A native checkbox under a glass cap: the cap swells while pressed, lights once checked, and the tick draws under it.",
+		},
+		{
+			name: "Indeterminate",
+			title: "Indeterminate",
+			description: "A parent box shows a dash while only some of its children are checked.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "A native form field; invalid draws a destructive ring outside the cap.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-slider": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A native range under smoked glass: hold the thumb and it opens into a lens that bends the lit fill under it.",
+		},
+		{
+			name: "WithValue",
+			title: "With Value",
+			description: "The value follows the thumb; fractional steps work as on the native control.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "The range input is the form field, labelled by a visible label.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the range runs from the right.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-button": [
 		{
 			name: "BasicUsage",
