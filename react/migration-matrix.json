@@ -6234,5 +6234,50 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-glass",
+		"sveltePath": "src/lib/fancy-ui/smoked-glass",
+		"reactPath": "react/src/components/smoked-glass",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "use-composed-refs", "glass-engine"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedGlass"],
+		"loc": 133,
+		"testFiles": ["SmokedGlass.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `ref` becomes a forwarded ref to the root element, composed with the internal host ref.",
+			"`children` is a `ReactNode` instead of a `Snippet`; the styles live in a sibling `smoked-glass.css` imported by the component, with the Svelte scoped rules anchored under the root class.",
+			"The engine view and shape are held in state rather than in raw runes, so the update effects run again once the glass is attached; the engine and its shader are byte-identical to the Svelte copies."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

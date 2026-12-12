@@ -109,6 +109,7 @@ export * from "./components/noise-reveal/index.js";
 export * from "./components/snowfall/index.js";
 export * from "./components/string-lights/index.js";
 export * from "./components/frost-glass/index.js";
+export * from "./components/smoked-glass/index.js";
 export * from "./components/ornament/index.js";
 export * from "./components/gift-reveal/index.js";
 export * from "./components/number-input/index.js";
