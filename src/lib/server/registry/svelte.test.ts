@@ -249,9 +249,9 @@ describe("buildRegistry with the svelte stack on the real src/lib/fancy-ui tree"
 		).toEqual(["internals", "internals-glass", "internals-motion", "sound"]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass: 524 shipped files. The gate pins the exact number.
-	it("ships 524 files, every one registry:ui under fancy/<rel>", () => {
-		expect(all).toHaveLength(524);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass: 525 shipped files. The gate pins the exact number.
+	it("ships 525 files, every one registry:ui under fancy/<rel>", () => {
+		expect(all).toHaveLength(525);
 		for (const f of all) {
 			expect(f.type).toBe("registry:ui");
 			expect(f.path.startsWith("src/lib/fancy-ui/"), f.path).toBe(true);
