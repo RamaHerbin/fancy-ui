@@ -73,6 +73,8 @@
 		"smoked-group",
 		"smoked-tabs",
 		"slide-to-confirm",
+		"smoked-input",
+		"smoked-search",
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",

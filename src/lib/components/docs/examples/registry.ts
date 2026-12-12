@@ -720,6 +720,46 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-input": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A frosted glass field over the page. Focus brightens its rim; once it holds text, a clear droplet buds from its end.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description:
+				"A refused value shakes the field once and draws a rose line inside the rim; aria-invalid carries the state.",
+		},
+		{
+			name: "States",
+			title: "States",
+			description: "Empty, filled, invalid, read only and disabled.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-search": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Type and the results pour out of the field as one piece of glass; the active row is a lens.",
+		},
+		{
+			name: "RemoteResults",
+			title: "Remote Results",
+			description:
+				"Results fetched as you type: debounced, a quiet pulse while loading, and filter={() => true}.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "Enter on a row picks it; Enter otherwise submits the query with the form.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-button": [
 		{
 			name: "BasicUsage",

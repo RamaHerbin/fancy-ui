@@ -76,6 +76,8 @@ export * from "./smoked-button/index.js";
 export * from "./smoked-group/index.js";
 export * from "./smoked-tabs/index.js";
 export * from "./slide-to-confirm/index.js";
+export * from "./smoked-input/index.js";
+export * from "./smoked-search/index.js";
 export * from "./ornament/index.js";
 export * from "./gift-reveal/index.js";
 export * from "./line-reveal/index.js";
