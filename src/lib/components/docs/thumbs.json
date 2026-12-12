@@ -124,6 +124,8 @@
 	"skeleton": true,
 	"slide-to-confirm": false,
 	"slider": true,
+	"smoked-action-button": false,
+	"smoked-badge": false,
 	"smoked-button": false,
 	"smoked-glass": false,
 	"smoked-group": false,

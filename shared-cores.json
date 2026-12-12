@@ -1281,5 +1281,25 @@
 			"react": "react/src/components/slide-to-confirm/slide-to-confirm-core.ts",
 			"vue": "vue/src/components/slide-to-confirm/slide-to-confirm-core.ts"
 		}
+	},
+	{
+		"id": "smoked-badge/smoked-badge-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-badge/smoked-badge-core.ts",
+			"react": "react/src/components/smoked-badge/smoked-badge-core.ts",
+			"vue": "vue/src/components/smoked-badge/smoked-badge-core.ts"
+		}
+	},
+	{
+		"id": "smoked-action-button/smoked-action-button-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-action-button/smoked-action-button-core.ts",
+			"react": "react/src/components/smoked-action-button/smoked-action-button-core.ts",
+			"vue": "vue/src/components/smoked-action-button/smoked-action-button-core.ts"
+		}
 	}
 ]

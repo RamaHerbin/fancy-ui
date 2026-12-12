@@ -7594,5 +7594,123 @@
 		],
 		"minors": [],
 		"lastFailure": null
+	},
+	{
+		"slug": "smoked-badge",
+		"sveltePath": "src/lib/fancy-ui/smoked-badge",
+		"reactPath": "react/src/components/smoked-badge",
+		"vuePath": "vue/src/components/smoked-badge",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [],
+			"motion": ["media-query"],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"IntersectionObserver",
+			"ResizeObserver",
+			"matchMedia",
+			"requestAnimationFrame",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedBadge"],
+		"loc": 249,
+		"testFiles": ["SmokedBadge.test.ts"],
+		"svelteFiles": 1,
+		"bindables": [],
+		"exposesRef": true,
+		"slotsWithParams": [],
+		"restSpread": true,
+		"multiRoot": false,
+		"usesUntrack": true,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": [
+			"glass-engine.ts",
+			"glass-shader.ts",
+			"glass-spring.ts",
+			"smoked-badge-core.ts"
+		],
+		"attempts": 1,
+		"divergences": [
+			"There is no bindable `ref` prop: the root `span` is exposed through `defineExpose({ ref })`.",
+			"Extra attributes reach the root through `inheritAttrs: false` and `v-bind=\"$attrs\"` instead of a rest spread; the fallback band's hue and period are set through `:style` on the band span."
+		],
+		"minors": [],
+		"lastFailure": null
+	},
+	{
+		"slug": "smoked-action-button",
+		"sveltePath": "src/lib/fancy-ui/smoked-action-button",
+		"reactPath": "react/src/components/smoked-action-button",
+		"vuePath": "vue/src/components/smoked-action-button",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [],
+			"motion": ["media-query"],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"setTimeout",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedActionButton"],
+		"loc": 623,
+		"testFiles": ["SmokedActionButton.test.ts"],
+		"svelteFiles": 1,
+		"bindables": [],
+		"exposesRef": true,
+		"slotsWithParams": [],
+		"restSpread": true,
+		"multiRoot": false,
+		"usesUntrack": true,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": [
+			"glass-engine.ts",
+			"glass-shader.ts",
+			"glass-spring.ts",
+			"smoked-action-button-core.ts"
+		],
+		"attempts": 1,
+		"divergences": [
+			"There is no bindable `ref` prop: the `button` is exposed through `defineExpose({ ref })`; `icon` is a named slot with the arrow as its fallback.",
+			"`onclick` becomes the declared prop `onClick`, called through `callListener`; a click while busy also calls `stopImmediatePropagation`, so a consumer's `@click` does not run.",
+			"Native attributes go on the inner `button` through a filtered `buttonAttrs()` (`aria-busy` and `data-state` are bound after it), and `class` is a prop that lands on the outer span; `:global(svg)` becomes `:deep(svg)`."
+		],
+		"minors": [],
+		"lastFailure": null
 	}
 ]

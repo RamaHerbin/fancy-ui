@@ -6483,5 +6483,93 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-badge",
+		"sveltePath": "src/lib/fancy-ui/smoked-badge",
+		"reactPath": "react/src/components/smoked-badge",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "use-composed-refs", "glass-engine"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"IntersectionObserver",
+			"ResizeObserver",
+			"matchMedia",
+			"requestAnimationFrame",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedBadge"],
+		"loc": 138,
+		"testFiles": ["SmokedBadge.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The forwarded `ref` is the root `span`, through `forwardRef`, where Svelte binds `ref`.",
+			"The styles live in a sibling `smoked-badge.css` imported by the component, with the Svelte scoped rules anchored under the root class; the fallback band's hue and period go through `style` on the band span, never on the host."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-action-button",
+		"sveltePath": "src/lib/fancy-ui/smoked-action-button",
+		"reactPath": "react/src/components/smoked-action-button",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "use-composed-refs", "glass-engine"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"setTimeout",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedActionButton"],
+		"loc": 500,
+		"testFiles": ["SmokedActionButton.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` and `onclick` → `onClick` (PORTING.md); `icon` is a `ReactNode` instead of a snippet.",
+			"The forwarded `ref` is the `button`, through `forwardRef`, where Svelte binds `ref`.",
+			"The styles live in a sibling `smoked-action-button.css` imported by the component, with the Svelte scoped rules anchored under the root class.",
+			"The state snapshot lives in `useState` and is mirrored in a ref so click handlers, timers and promise callbacks read the latest state; the droplet runtime is one mutable ref object, and `alive` is set again on every effect setup so Strict Mode's simulated unmount does not leave the button dead."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

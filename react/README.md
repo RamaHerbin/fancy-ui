@@ -10,7 +10,7 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 ![React](https://img.shields.io/badge/React-18_%7C_19-149ECA?logo=react&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-165-8B5CF6)
+![Components](https://img.shields.io/badge/Components-167-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,11 +40,11 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 
 ## Features
 
-- **165 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **167 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic React** &mdash; function components and hooks, `forwardRef` wherever the Svelte source exposes a `ref`, `className` instead of `class`, snippets as `ReactNode` or render props; every other prop keeps its Svelte name
 - **Server Components ready** &mdash; components ship as client modules, so a Server Component imports the barrel and crosses the boundary without a wrapper; `cn` and the constant tables stay callable on the server
-- **Same components, three frameworks** &mdash; All 165 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 167 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` hooks; silent until the user turns it on
@@ -842,6 +842,13 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **slide-to-confirm**: The bindable `ref` becomes a `SlideToConfirmHandle` (`reset()` and a read-only `element`) exposed through `useImperativeHandle`; the type is exported.
 - **slide-to-confirm**: The styles live in a sibling `slide-to-confirm.css` imported by the component, with the Svelte scoped rules anchored under the root class.
 - **slide-to-confirm**: `requestSubmit` runs from an effect once the hidden input has committed, where Svelte awaits `tick()`; the drag phase is kept in a ref for the synchronous state machine and mirrored in state for rendering.
+- **smoked-badge**: `class` → `className` (PORTING.md).
+- **smoked-badge**: The forwarded `ref` is the root `span`, through `forwardRef`, where Svelte binds `ref`.
+- **smoked-badge**: The styles live in a sibling `smoked-badge.css` imported by the component, with the Svelte scoped rules anchored under the root class; the fallback band's hue and period go through `style` on the band span, never on the host.
+- **smoked-action-button**: `class` → `className` and `onclick` → `onClick` (PORTING.md); `icon` is a `ReactNode` instead of a snippet.
+- **smoked-action-button**: The forwarded `ref` is the `button`, through `forwardRef`, where Svelte binds `ref`.
+- **smoked-action-button**: The styles live in a sibling `smoked-action-button.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-action-button**: The state snapshot lives in `useState` and is mirrored in a ref so click handlers, timers and promise callbacks read the latest state; the droplet runtime is one mutable ref object, and `alive` is set again on every effect setup so Strict Mode's simulated unmount does not leave the button dead.
 
 ## Tech Stack
 
