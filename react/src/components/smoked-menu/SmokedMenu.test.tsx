@@ -15,6 +15,7 @@ import {
 	SmokedMenuSubTrigger,
 	SmokedMenuTrigger,
 } from "./index.js";
+import { SMOKED_MENU_CLOSE_INTENT_MS, SMOKED_MENU_OPEN_INTENT_MS } from "./smoked-menu-core.js";
 
 interface Shape {
 	spec: Record<string, unknown>;
@@ -107,6 +108,11 @@ function Harness(props: {
 
 const active = () => document.activeElement as HTMLElement;
 const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, " ").trim();
+
+const wait = (ms: number) =>
+	act(async () => {
+		await new Promise((r) => setTimeout(r, ms));
+	});
 
 async function settle() {
 	await act(async () => {
@@ -304,6 +310,42 @@ describe("SmokedMenu", () => {
 		expect(active()).toBe(item("Deeper"));
 		await key(active(), "ArrowLeft");
 		expect(menus()).toHaveLength(1);
+		expect(active()).toBe(item("More"));
+	});
+
+	it("hands focus back to the row when the pointer leaves a submenu that holds it", async () => {
+		const { container } = render(<Harness />);
+		const { trigger, menus, item } = q(container);
+		await openWith(trigger);
+		await focusEl(item("More"));
+		await key(item("More"), "ArrowRight");
+		expect(active()).toBe(item("Deep"));
+		await act(async () => {
+			fireEvent.mouseLeave(menus()[1]!);
+		});
+		await wait(SMOKED_MENU_CLOSE_INTENT_MS + 50);
+		await settle();
+		expect(menus()).toHaveLength(1);
+		expect(active()).toBe(item("More"));
+		await key(active(), "Home");
+		expect(active()).toBe(item("New"));
+	});
+
+	it("does not pull focus into a submenu opened by hover after a keyboard opening", async () => {
+		const { container } = render(<Harness />);
+		const { trigger, menus, item } = q(container);
+		await openWith(trigger);
+		await focusEl(item("More"));
+		await key(item("More"), "ArrowRight");
+		await key(active(), "Escape");
+		expect(active()).toBe(item("More"));
+		await key(active(), "Home");
+		await act(async () => {
+			fireEvent.mouseEnter(item("More"));
+		});
+		await wait(SMOKED_MENU_OPEN_INTENT_MS + 50);
+		await settle();
+		expect(menus()).toHaveLength(2);
 		expect(active()).toBe(item("More"));
 	});
 

@@ -144,12 +144,12 @@
 		});
 	});
 
-	// Focus moves in when the submenu was opened by a key or a click.
+	// Focus moves in when the submenu was opened by a key or a click, once per request.
 	$effect(() => {
 		const request = sub.focusRequest;
 		if (request > 0 && sub.open && ref) {
 			void tick().then(() => {
-				if (sub.open) focus.moveToEdge("first");
+				if (sub.open && sub.takeFocusRequest()) focus.moveToEdge("first");
 			});
 		}
 	});

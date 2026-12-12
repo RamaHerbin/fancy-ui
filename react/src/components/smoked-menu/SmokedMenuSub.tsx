@@ -35,13 +35,24 @@ export function SmokedMenuSub({ children }: SmokedMenuSubProps) {
 	const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const retractTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 	const unregister = useRef<(() => void) | null>(null);
+	// A focus request the panel has not taken yet; a hover opening never sets it.
+	const focusPending = useRef(false);
 	const live = useRef({ parent, triggerEl, reducedMotion });
 	live.current = { parent, triggerEl, reducedMotion };
+
+	// Whether focus sits in this submenu's panel (or one nested in it), so a close that
+	// the keyboard did not ask for still hands focus back to the row instead of <body>.
+	const focusInside = useCallback((): boolean => {
+		const doc = live.current.triggerEl?.ownerDocument;
+		const panel = doc?.getElementById(`${uid}-content`);
+		return !!panel && panel.contains(doc!.activeElement);
+	}, [uid]);
 
 	const closeSub = useCallback((returnFocus: boolean) => {
 		clearTimeout(closeTimer.current);
 		if (!openRef.current) return;
 		openRef.current = false;
+		focusPending.current = false;
 		setOpen(false);
 		unregister.current?.();
 		unregister.current = null;
@@ -55,18 +66,21 @@ export function SmokedMenuSub({ children }: SmokedMenuSubProps) {
 		(focus: boolean) => {
 			clearTimeout(closeTimer.current);
 			clearTimeout(retractTimer.current);
-			if (focus) setFocusRequest((n) => n + 1);
+			if (focus) {
+				focusPending.current = true;
+				setFocusRequest((n) => n + 1);
+			} else if (!openRef.current) focusPending.current = false;
 			if (openRef.current) return;
 			const { parent: p, triggerEl: row } = live.current;
 			if (row) {
 				p.closeSiblingSubs(row);
-				unregister.current = p.registerOpenSub(row, () => closeSub(false));
+				unregister.current = p.registerOpenSub(row, () => closeSub(focusInside()));
 			}
 			openRef.current = true;
 			setOpen(true);
 			setMounted(true);
 		},
-		[closeSub]
+		[closeSub, focusInside]
 	);
 
 	// A parent level that closes takes its open submenu with it.
@@ -86,8 +100,13 @@ export function SmokedMenuSub({ children }: SmokedMenuSubProps) {
 	const keepOpen = useCallback(() => clearTimeout(closeTimer.current), []);
 	const scheduleClose = useCallback(() => {
 		clearTimeout(closeTimer.current);
-		closeTimer.current = setTimeout(() => closeSub(false), SMOKED_MENU_CLOSE_INTENT_MS);
-	}, [closeSub]);
+		closeTimer.current = setTimeout(() => closeSub(focusInside()), SMOKED_MENU_CLOSE_INTENT_MS);
+	}, [closeSub, focusInside]);
+	const takeFocusRequest = useCallback(() => {
+		const pending = focusPending.current;
+		focusPending.current = false;
+		return pending;
+	}, []);
 
 	const context = useMemo<SmokedMenuSubContext>(
 		() => ({
@@ -99,6 +118,7 @@ export function SmokedMenuSub({ children }: SmokedMenuSubProps) {
 			side,
 			focusRequest,
 			live: open && parent.live,
+			takeFocusRequest,
 			setTrigger: setTriggerEl,
 			setSide,
 			openSub,
@@ -118,6 +138,7 @@ export function SmokedMenuSub({ children }: SmokedMenuSubProps) {
 			closeSub,
 			keepOpen,
 			scheduleClose,
+			takeFocusRequest,
 		]
 	);
 

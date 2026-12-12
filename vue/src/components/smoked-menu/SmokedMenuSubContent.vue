@@ -137,14 +137,14 @@ watch(
 	{ flush: "post", immediate: true }
 );
 
-// Focus moves in when the submenu was opened by a key or a click.
+// Focus moves in when the submenu was opened by a key or a click, once per request.
 watch(
 	[() => sub.focusRequest, panelRef],
 	async ([request, el]) => {
 		if (request > 0 && sub.open && el) {
 			await nextTick();
 			await nextTick();
-			if (sub.open) focus.moveToEdge("first");
+			if (sub.open && sub.takeFocusRequest()) focus.moveToEdge("first");
 		}
 	},
 	{ flush: "post", immediate: true }

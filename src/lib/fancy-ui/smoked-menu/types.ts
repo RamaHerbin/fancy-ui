@@ -67,6 +67,11 @@ export interface SmokedMenuSubContext {
 	readonly focusRequest: number;
 	/** Whether this submenu is a live layer: open, and its parent level too. */
 	readonly live: boolean;
+	/**
+	 * Whether a focus request is still waiting for the panel; reading it clears it, so a
+	 * later opening by hover never pulls focus in on an old request.
+	 */
+	takeFocusRequest(): boolean;
 	setTrigger(el: HTMLElement | null): void;
 	setSide(side: SmokedMenuSubSide): void;
 	openSub(focus: boolean): void;

@@ -39,15 +39,28 @@
 	let closeTimer: ReturnType<typeof setTimeout> | undefined;
 	let retractTimer: ReturnType<typeof setTimeout> | undefined;
 	let unregister: (() => void) | null = null;
+	// A focus request the panel has not taken yet; a hover opening never sets it.
+	let focusPending = false;
+
+	// Whether focus sits in this submenu's panel (or one nested in it), so a close that
+	// the keyboard did not ask for still hands focus back to the row instead of <body>.
+	function focusInside(): boolean {
+		const doc = triggerEl?.ownerDocument;
+		const panel = doc?.getElementById(`${uid}-content`);
+		return !!panel && panel.contains(doc!.activeElement);
+	}
 
 	function openSub(focus: boolean): void {
 		clearTimeout(closeTimer);
 		clearTimeout(retractTimer);
-		if (focus) focusRequest++;
+		if (focus) {
+			focusPending = true;
+			focusRequest++;
+		} else if (!open) focusPending = false;
 		if (open) return;
 		if (triggerEl) {
 			parent.closeSiblingSubs(triggerEl);
-			unregister = parent.registerOpenSub(triggerEl, () => closeSub(false));
+			unregister = parent.registerOpenSub(triggerEl, () => closeSub(focusInside()));
 		}
 		open = true;
 		mounted = true;
@@ -57,6 +70,7 @@
 		clearTimeout(closeTimer);
 		if (!open) return;
 		open = false;
+		focusPending = false;
 		unregister?.();
 		unregister = null;
 		if (returnFocus) triggerEl?.focus();
@@ -97,6 +111,11 @@
 		get live() {
 			return open && parent.live;
 		},
+		takeFocusRequest() {
+			const pending = focusPending;
+			focusPending = false;
+			return pending;
+		},
 		setTrigger(el) {
 			triggerEl = el;
 		},
@@ -110,7 +129,7 @@
 		},
 		scheduleClose() {
 			clearTimeout(closeTimer);
-			closeTimer = setTimeout(() => closeSub(false), SMOKED_MENU_CLOSE_INTENT_MS);
+			closeTimer = setTimeout(() => closeSub(focusInside()), SMOKED_MENU_CLOSE_INTENT_MS);
 		},
 	};
 	setContext(SMOKED_MENU_SUB_KEY, context);

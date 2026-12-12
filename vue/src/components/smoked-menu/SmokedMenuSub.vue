@@ -30,15 +30,28 @@ const triggerEl = shallowRef<HTMLElement | null>(null);
 let closeTimer: ReturnType<typeof setTimeout> | undefined;
 let retractTimer: ReturnType<typeof setTimeout> | undefined;
 let unregister: (() => void) | null = null;
+// A focus request the panel has not taken yet; a hover opening never sets it.
+let focusPending = false;
+
+// Whether focus sits in this submenu's panel (or one nested in it), so a close that
+// the keyboard did not ask for still hands focus back to the row instead of <body>.
+function focusInside(): boolean {
+	const doc = triggerEl.value?.ownerDocument;
+	const panel = doc?.getElementById(`${uid}-content`);
+	return !!panel && panel.contains(doc!.activeElement);
+}
 
 function openSub(focus: boolean): void {
 	clearTimeout(closeTimer);
 	clearTimeout(retractTimer);
-	if (focus) focusRequest.value++;
+	if (focus) {
+		focusPending = true;
+		focusRequest.value++;
+	} else if (!open.value) focusPending = false;
 	if (open.value) return;
 	if (triggerEl.value) {
 		parent.closeSiblingSubs(triggerEl.value);
-		unregister = parent.registerOpenSub(triggerEl.value, () => closeSub(false));
+		unregister = parent.registerOpenSub(triggerEl.value, () => closeSub(focusInside()));
 	}
 	open.value = true;
 	mounted.value = true;
@@ -48,6 +61,7 @@ function closeSub(returnFocus: boolean): void {
 	clearTimeout(closeTimer);
 	if (!open.value) return;
 	open.value = false;
+	focusPending = false;
 	unregister?.();
 	unregister = null;
 	if (returnFocus) triggerEl.value?.focus();
@@ -92,6 +106,11 @@ const context: SmokedMenuSubContext = {
 	get live() {
 		return open.value && parent.live;
 	},
+	takeFocusRequest() {
+		const pending = focusPending;
+		focusPending = false;
+		return pending;
+	},
 	setTrigger(el) {
 		triggerEl.value = el;
 	},
@@ -105,7 +124,7 @@ const context: SmokedMenuSubContext = {
 	},
 	scheduleClose() {
 		clearTimeout(closeTimer);
-		closeTimer = setTimeout(() => closeSub(false), SMOKED_MENU_CLOSE_INTENT_MS);
+		closeTimer = setTimeout(() => closeSub(focusInside()), SMOKED_MENU_CLOSE_INTENT_MS);
 	},
 };
 SMOKED_MENU_SUB_KEY.provide(context);

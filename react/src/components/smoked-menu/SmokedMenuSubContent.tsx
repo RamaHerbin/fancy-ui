@@ -168,18 +168,18 @@ function Layer({
 		setSide(next.side);
 	}, [size, row, parentPanel, setSide]);
 
-	// Focus moves in when the submenu was opened by a key or a click.
-	const { focusRequest, open: subOpen } = sub;
+	// Focus moves in when the submenu was opened by a key or a click, once per request.
+	const { focusRequest, open: subOpen, takeFocusRequest } = sub;
 	useEffect(() => {
 		if (!(focusRequest > 0 && subOpen && panel)) return;
 		let cancelled = false;
 		void Promise.resolve().then(() => {
-			if (!cancelled) focus.moveToEdge("first");
+			if (!cancelled && takeFocusRequest()) focus.moveToEdge("first");
 		});
 		return () => {
 			cancelled = true;
 		};
-	}, [focusRequest, subOpen, panel, focus]);
+	}, [focusRequest, subOpen, panel, focus, takeFocusRequest]);
 
 	const frameStyle = placement
 		? ({
