@@ -1281,5 +1281,25 @@
 			"react": "react/src/components/slide-to-confirm/slide-to-confirm-core.ts",
 			"vue": "vue/src/components/slide-to-confirm/slide-to-confirm-core.ts"
 		}
+	},
+	{
+		"id": "smoked-input/smoked-input-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-input/smoked-input-core.ts",
+			"react": "react/src/components/smoked-input/smoked-input-core.ts",
+			"vue": "vue/src/components/smoked-input/smoked-input-core.ts"
+		}
+	},
+	{
+		"id": "smoked-search/smoked-search-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-search/smoked-search-core.ts",
+			"react": "react/src/components/smoked-search/smoked-search-core.ts",
+			"vue": "vue/src/components/smoked-search/smoked-search-core.ts"
+		}
 	}
 ]

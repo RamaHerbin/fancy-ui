@@ -1,1 +1,10 @@
-{}
+{
+	"smoked-input/SmokedInput": {
+		"react": {
+			"oninvalid": "Reaches the native input as `onInvalid` through the DOM attribute spread and is called after the component's own shake handler; the gate's native-handler list has no `invalid`."
+		},
+		"vue": {
+			"oninvalid": "Reaches the native input as a listener through `inheritAttrs: false` and `v-bind`, merged after the component's own shake handler; the gate's native-handler list has no `invalid`."
+		}
+	}
+}

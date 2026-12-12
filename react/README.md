@@ -10,7 +10,7 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 ![React](https://img.shields.io/badge/React-18_%7C_19-149ECA?logo=react&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-165-8B5CF6)
+![Components](https://img.shields.io/badge/Components-167-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,11 +40,11 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 
 ## Features
 
-- **165 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **167 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic React** &mdash; function components and hooks, `forwardRef` wherever the Svelte source exposes a `ref`, `className` instead of `class`, snippets as `ReactNode` or render props; every other prop keeps its Svelte name
 - **Server Components ready** &mdash; components ship as client modules, so a Server Component imports the barrel and crosses the boundary without a wrapper; `cn` and the constant tables stay callable on the server
-- **Same components, three frameworks** &mdash; All 165 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 167 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` hooks; silent until the user turns it on
@@ -842,6 +842,15 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **slide-to-confirm**: The bindable `ref` becomes a `SlideToConfirmHandle` (`reset()` and a read-only `element`) exposed through `useImperativeHandle`; the type is exported.
 - **slide-to-confirm**: The styles live in a sibling `slide-to-confirm.css` imported by the component, with the Svelte scoped rules anchored under the root class.
 - **slide-to-confirm**: `requestSubmit` runs from an effect once the hidden input has committed, where Svelte awaits `tick()`; the drag phase is kept in a ref for the synchronous state machine and mirrored in state for rendering.
+- **smoked-input**: `class` → `className` (PORTING.md); `autocomplete` and `readonly` also accept their React spellings `autoComplete` and `readOnly`.
+- **smoked-input**: The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`; the bindable `ref` is a forwarded ref to the native input.
+- **smoked-input**: The styles live in a sibling `smoked-input.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-input**: The pointer listeners that keep the rim lit while the field is focused are registered after the shape is added, as the engine drops the hover on `pointerleave`; the invalid shake is armed by a ref so a mount never shakes, Strict Mode included.
+- **smoked-search**: `class` → `className` (PORTING.md).
+- **smoked-search**: The bindable `query` and `value` become controlled props, uncontrolled `defaultQuery` and `defaultValue`, and `onQueryChange` and `onValueChange`; the bindable `ref` is a forwarded ref to the input.
+- **smoked-search**: The styles live in a sibling `smoked-search.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-search**: The debounced query is derived instead of synced by an effect, and the active row resets when the list of result values changes rather than when the `items` array identity changes.
+- **smoked-search**: The glass layout is measured inside the effects (field, panel and active row) and re-run on width, panel height, side and scroll changes, where Svelte derives it from live DOM measurements; `inert` is written on the listbox through `useInertAttribute`.
 
 ## Tech Stack
 

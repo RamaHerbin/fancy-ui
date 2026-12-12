@@ -127,6 +127,8 @@
 	"smoked-button": false,
 	"smoked-glass": false,
 	"smoked-group": false,
+	"smoked-input": false,
+	"smoked-search": false,
 	"smoked-tabs": false,
 	"smooth-cursor": true,
 	"snowfall": true,

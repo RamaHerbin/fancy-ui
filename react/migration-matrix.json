@@ -6483,5 +6483,111 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-input",
+		"sveltePath": "src/lib/fancy-ui/smoked-input",
+		"reactPath": "react/src/components/smoked-input",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "forms",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"field",
+				"merge-ids",
+				"use-live-ref",
+				"use-composed-refs",
+				"media-query",
+				"glass-engine"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"ResizeObserver",
+			"requestAnimationFrame",
+			"matchMedia",
+			"pointer-events",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedInput"],
+		"loc": 423,
+		"testFiles": ["SmokedInput.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md); `autocomplete` and `readonly` also accept their React spellings `autoComplete` and `readOnly`.",
+			"The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`; the bindable `ref` is a forwarded ref to the native input.",
+			"The styles live in a sibling `smoked-input.css` imported by the component, with the Svelte scoped rules anchored under the root class.",
+			"The pointer listeners that keep the rim lit while the field is focused are registered after the shape is added, as the engine drops the hover on `pointerleave`; the invalid shake is armed by a ref so a mount never shakes, Strict Mode included."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-search",
+		"sveltePath": "src/lib/fancy-ui/smoked-search",
+		"reactPath": "react/src/components/smoked-search",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "forms",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"field",
+				"merge-ids",
+				"listbox",
+				"use-live-ref",
+				"use-composed-refs",
+				"use-inert-attribute",
+				"media-query",
+				"glass-engine"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"ResizeObserver",
+			"requestAnimationFrame",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedSearch"],
+		"loc": 721,
+		"testFiles": ["SmokedSearch.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `query` and `value` become controlled props, uncontrolled `defaultQuery` and `defaultValue`, and `onQueryChange` and `onValueChange`; the bindable `ref` is a forwarded ref to the input.",
+			"The styles live in a sibling `smoked-search.css` imported by the component, with the Svelte scoped rules anchored under the root class.",
+			"The debounced query is derived instead of synced by an effect, and the active row resets when the list of result values changes rather than when the `items` array identity changes.",
+			"The glass layout is measured inside the effects (field, panel and active row) and re-run on width, panel height, side and scroll changes, where Svelte derives it from live DOM measurements; `inert` is written on the listbox through `useInertAttribute`."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]
