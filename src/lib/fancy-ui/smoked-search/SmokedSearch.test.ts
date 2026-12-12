@@ -245,4 +245,84 @@ describe("SmokedSearch", () => {
 		b.unmount();
 		expect(view.detach).toHaveBeenCalledTimes(1);
 	});
+
+	it("scrolls the row ArrowUp makes active into view once the list mounts", async () => {
+		// jsdom has no layout: rows 40px tall, a 100px tall list that keeps its scroll.
+		const proto = HTMLElement.prototype;
+		const top = vi.spyOn(proto, "offsetTop", "get").mockImplementation(function (
+			this: HTMLElement
+		) {
+			const m = /-option-(\d+)$/.exec(this.id);
+			return m ? Number(m[1]) * 40 : 0;
+		});
+		const height = vi.spyOn(proto, "offsetHeight", "get").mockImplementation(() => 40);
+		const client = vi.spyOn(Element.prototype, "clientHeight", "get").mockImplementation(function (
+			this: Element
+		) {
+			return this.getAttribute("role") === "listbox" ? 100 : 0;
+		});
+		try {
+			const { container } = render(SmokedSearch, { props: { items } });
+			const { input, list, options } = q(container);
+			await fireEvent.focus(input);
+			await fireEvent.keyDown(input, { key: "ArrowUp" });
+			flushSync();
+			expect(input.getAttribute("aria-activedescendant")).toBe(options()[3]!.id);
+			// Last row: 120 to 160, plus the 6px pad, in a 100px list.
+			expect(list()!.scrollTop).toBe(66);
+		} finally {
+			top.mockRestore();
+			height.mockRestore();
+			client.mockRestore();
+		}
+	});
+
+	it("leaves keys and uncommitted text to an input method while it composes", async () => {
+		const onSelect = vi.fn();
+		const { container } = render(SmokedSearch, { props: { items, onSelect } });
+		const { input, list } = q(container);
+		await type(input, "lon");
+		await fireEvent.keyDown(input, { key: "ArrowDown" });
+		const enter = new KeyboardEvent("keydown", {
+			key: "Enter",
+			keyCode: 229,
+			isComposing: true,
+			cancelable: true,
+			bubbles: true,
+		});
+		input.dispatchEvent(enter);
+		flushSync();
+		expect(enter.defaultPrevented).toBe(false);
+		expect(onSelect).not.toHaveBeenCalled();
+		await fireEvent.keyDown(input, { key: "Escape" });
+		expect(list()).toBeNull();
+
+		// Text being composed does not filter until the composition ends.
+		await fireEvent.compositionStart(input);
+		await fireEvent.input(input, { target: { value: "os" } });
+		flushSync();
+		expect(list()).toBeNull();
+		await fireEvent.compositionEnd(input, { target: { value: "osl" } });
+		flushSync();
+		expect(
+			q(container)
+				.options()
+				.map((o) => o.textContent!.trim())
+		).toEqual(["Oslo"]);
+	});
+
+	it("names the list after the field's label when no label prop is given", async () => {
+		const label = document.createElement("label");
+		label.htmlFor = "topic";
+		label.textContent = "Topic";
+		document.body.append(label);
+		try {
+			const { container } = render(SmokedSearch, { props: { items, id: "topic" } });
+			const { input, list } = q(container);
+			await type(input, "l");
+			expect(list()!.getAttribute("aria-label")).toBe("Topic");
+		} finally {
+			label.remove();
+		}
+	});
 });

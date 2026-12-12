@@ -122,7 +122,13 @@ const describedBy = computed(() =>
 const ariaLabel = computed(() =>
 	field?.labelId ? undefined : (label ?? (attrs["aria-label"] as string | undefined))
 );
-const listLabel = computed(() => label ?? (attrs["aria-label"] as string | undefined));
+// The list is named like the field: by `label`, the consumer's own name, a
+// FormField label, or else the field's `<label>`, read when the list mounts.
+const listNamed = computed(() => Boolean(label || attrs["aria-label"]));
+const listLabelledBy = computed(() =>
+	listNamed.value ? undefined : ((attrs["aria-labelledby"] as string | undefined) ?? field?.labelId)
+);
+const fieldLabelText = ref<string | undefined>(undefined);
 
 const hostRef = useTemplateRef<HTMLDivElement>("host");
 const canvasRef = useTemplateRef<HTMLCanvasElement>("canvas");
@@ -146,9 +152,13 @@ const reduced = useReducedMotion();
 // typing has paused for `debounceMs`.
 const applied = ref(query.value ?? "");
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+// While an input method is composing, the text in the field is not final:
+// it does not filter until the composition ends.
+const composing = ref(false);
 watch(
-	[query, () => debounceMs],
-	([q, ms], _old, onCleanup) => {
+	[query, () => debounceMs, composing],
+	([q, ms, isComposing], _old, onCleanup) => {
+		if (isComposing) return;
 		const text = q ?? "";
 		clearTimeout(debounceTimer);
 		if (!(ms > 0)) {
@@ -249,6 +259,13 @@ const showEmpty = computed(
 	() => focused.value && !loading && applied.value.trim() !== "" && results.value.length === 0
 );
 const rows = computed(() => (open.value ? results.value : shown.value));
+const listLabel = computed(() =>
+	listNamed.value
+		? (label ?? (attrs["aria-label"] as string | undefined))
+		: listLabelledBy.value
+			? undefined
+			: fieldLabelText.value
+);
 const listHeight = computed(() =>
 	open.value ? panelHeight.value : smokedSearchPanelHeight(shown.value)
 );
@@ -275,6 +292,18 @@ function scrollIntoView(i: number): void {
 	else if (bottom + pad > list.scrollTop + list.clientHeight)
 		list.scrollTop = bottom + pad - list.clientHeight;
 }
+
+// An arrow key that opens the list makes a row active before the list is
+// mounted: bring that row into view once it is.
+watch(
+	listRef,
+	(list) => {
+		if (!list) return;
+		fieldLabelText.value = inputRef.value?.labels?.[0]?.textContent?.trim() || undefined;
+		scrollIntoView(listbox.activeIndex);
+	},
+	{ flush: "post" }
+);
 
 // ---- glass ---------------------------------------------------------------
 
@@ -461,6 +490,16 @@ function select(item: SmokedSearchItem | undefined): void {
 function handleInput(event: Event): void {
 	if (effectiveDisabled.value) return;
 	query.value = (event.currentTarget as HTMLInputElement).value;
+	if (!composing.value) {
+		dismissed.value = false;
+		browsing.value = false;
+	}
+}
+
+function handleCompositionEnd(event: CompositionEvent): void {
+	composing.value = false;
+	if (effectiveDisabled.value) return;
+	query.value = (event.currentTarget as HTMLInputElement).value;
 	dismissed.value = false;
 	browsing.value = false;
 }
@@ -486,6 +525,8 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 function handleOwnKey(event: KeyboardEvent): void {
+	// Keys that drive an input method's candidates belong to it, Enter included.
+	if (event.isComposing || event.keyCode === 229) return;
 	switch (event.key) {
 		case "ArrowDown":
 			event.preventDefault();
@@ -575,6 +616,8 @@ function handleOwnKey(event: KeyboardEvent): void {
 					@focus="handleFocus"
 					@blur="handleBlur"
 					@keydown="handleKeydown"
+					@compositionstart="composing = true"
+					@compositionend="handleCompositionEnd"
 					v-bind="attrs"
 					type="text"
 					role="combobox"
@@ -607,6 +650,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 				:id="listId"
 				role="listbox"
 				:aria-label="listLabel"
+				:aria-labelledby="listLabelledBy"
 				:aria-busy="loading ? 'true' : undefined"
 				tabindex="-1"
 				class="fancy-smoked-search-list"

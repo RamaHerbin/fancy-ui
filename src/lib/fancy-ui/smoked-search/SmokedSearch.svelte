@@ -106,6 +106,7 @@
 		onkeydown,
 		"aria-describedby": consumerDescribedBy,
 		"aria-label": consumerAriaLabel,
+		"aria-labelledby": consumerLabelledBy,
 		...rest
 	}: SmokedSearchProps = $props();
 
@@ -132,9 +133,13 @@
 	// typing has paused for `debounceMs`.
 	let applied = $state(untrack(() => query ?? ""));
 	let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+	// While an input method is composing, the text in the field is not final:
+	// it does not filter until the composition ends.
+	let composing = $state(false);
 	$effect(() => {
 		const q = query ?? "";
 		const ms = debounceMs;
+		if (composing) return;
 		clearTimeout(debounceTimer);
 		if (!(ms > 0)) {
 			applied = q;
@@ -225,6 +230,17 @@
 	);
 	const showEmpty = $derived(focused && !loading && applied.trim() !== "" && results.length === 0);
 
+	// The list is named like the field: by `label`, the consumer's own name, a
+	// FormField label, or else the field's `<label>`, read when the list mounts.
+	const listLabelledBy = $derived(
+		label || consumerAriaLabel ? undefined : (consumerLabelledBy ?? field?.labelId)
+	);
+	const listLabel = $derived.by(() => {
+		if (label || consumerAriaLabel) return label ?? consumerAriaLabel;
+		if (listLabelledBy || !mounted) return undefined;
+		return untrack(() => ref?.labels?.[0]?.textContent?.trim() || undefined);
+	});
+
 	function optionId(i: number): string {
 		return `${uid}-option-${i}`;
 	}
@@ -244,6 +260,13 @@
 		else if (bottom + pad > list.scrollTop + list.clientHeight)
 			list.scrollTop = bottom + pad - list.clientHeight;
 	}
+
+	// An arrow key that opens the list makes a row active before the list is
+	// mounted: bring that row into view once it is.
+	$effect(() => {
+		if (!list) return;
+		untrack(() => scrollIntoView(listbox.activeIndex));
+	});
 
 	// ---- glass ---------------------------------------------------------------
 
@@ -410,9 +433,21 @@
 	function handleInput(event: Event & { currentTarget: HTMLInputElement }): void {
 		if (effectiveDisabled) return;
 		query = event.currentTarget.value;
+		if (!composing) {
+			dismissed = false;
+			browsing = false;
+		}
+		oninput?.(event);
+	}
+
+	function handleCompositionEnd(
+		event: CompositionEvent & { currentTarget: HTMLInputElement }
+	): void {
+		composing = false;
+		if (effectiveDisabled) return;
+		query = event.currentTarget.value;
 		dismissed = false;
 		browsing = false;
-		oninput?.(event);
 	}
 
 	function handleFocus(event: FocusEvent & { currentTarget: HTMLInputElement }): void {
@@ -439,6 +474,8 @@
 	}
 
 	function handleOwnKey(event: KeyboardEvent): void {
+		// Keys that drive an input method's candidates belong to it, Enter included.
+		if (event.isComposing || event.keyCode === 229) return;
 		switch (event.key) {
 			case "ArrowDown":
 				event.preventDefault();
@@ -540,6 +577,7 @@
 				disabled={effectiveDisabled}
 				autocomplete="off"
 				aria-label={field?.labelId ? undefined : (label ?? consumerAriaLabel)}
+				aria-labelledby={consumerLabelledBy}
 				aria-describedby={describedBy}
 				aria-expanded={open}
 				aria-haspopup="listbox"
@@ -552,6 +590,14 @@
 				onfocus={handleFocus}
 				onblur={handleBlur}
 				onkeydown={handleKeydown}
+				oncompositionstart={(e) => {
+					composing = true;
+					rest.oncompositionstart?.(e);
+				}}
+				oncompositionend={(e) => {
+					handleCompositionEnd(e);
+					rest.oncompositionend?.(e);
+				}}
 			/>
 			{#if loading}
 				<span class="fancy-smoked-search-pulse" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -564,7 +610,8 @@
 				bind:this={list}
 				id={listId}
 				role="listbox"
-				aria-label={label ?? consumerAriaLabel}
+				aria-label={listLabel}
+				aria-labelledby={listLabelledBy}
 				aria-busy={loading ? "true" : undefined}
 				tabindex="-1"
 				class="fancy-smoked-search-list"

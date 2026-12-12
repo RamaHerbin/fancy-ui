@@ -73,7 +73,7 @@ Other attributes and listeners go to the input.
 ```
 
 - `data-side` is `bottom` or `top` (chosen once per opening). The list stays mounted with `data-state="closing"` while the glass retracts, then leaves.
-- `aria-selected` marks the active row (the one Enter picks); `data-selected` marks the row whose value is `value`.
+- `aria-selected` marks the active row (the one Enter picks), as the combobox pattern expects; `data-selected` marks the row whose value is `value`. Its ivory dot is decoration only and is not announced: a pick puts the item's label in the field, which is where assistive technology reads it. If the picked item must stay announced while browsing, say so in the item's `label` or `description`.
 
 ## Keyboard
 
