@@ -208,6 +208,17 @@ describe("SmokedDialog", () => {
 		expect(dialog()).not.toBeNull();
 	});
 
+	it("keeps reporting dismissals after a controlled parent refuses one", () => {
+		const calls: boolean[] = [];
+		render(<Harness open onOpenChange={(o) => calls.push(o)} />);
+		pressEscape();
+		expect(dialog()).not.toBeNull();
+		pressEscape();
+		expect(calls).toEqual([false, false]);
+		openIt();
+		expect(calls).toEqual([false, false]);
+	});
+
 	it("takes the dialog element as its ref and puts the class on the glass pane", () => {
 		const ref = createRef<HTMLDivElement>();
 		render(

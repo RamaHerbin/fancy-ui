@@ -55,8 +55,12 @@ export function SmokedDialog({
 
 	const setOpen = useCallback((next: boolean) => {
 		if (openRef.current === next) return;
-		openRef.current = next;
-		if (!latest.current.controlled) setOpenState(next);
+		// Controlled: the parent may refuse the change, so the mirror follows
+		// the `open` it passes back rather than the request.
+		if (!latest.current.controlled) {
+			openRef.current = next;
+			setOpenState(next);
+		}
 		latest.current.onOpenChange?.(next);
 	}, []);
 
