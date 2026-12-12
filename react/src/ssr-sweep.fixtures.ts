@@ -163,6 +163,11 @@ export const NEEDS_PROPS = [
 	"DropdownMenuSubContent",
 	"DropdownMenuSubTrigger",
 	"DropdownMenuTrigger",
+	"SmokedDialogClose",
+	"SmokedDialogContent",
+	"SmokedDialogDescription",
+	"SmokedDialogTitle",
+	"SmokedDialogTrigger",
 	"NavigationMenuContent",
 	"NavigationMenuList",
 	"NavigationMenuTrigger",
@@ -173,4 +178,6 @@ export const NEEDS_PROPS = [
 	"Slider",
 	"SmokedInput",
 	"SmokedSearch",
+	// Needs its `options` array, which the sweep's single `children` prop does not give it.
+	"SmokedSelect",
 ] as const;
