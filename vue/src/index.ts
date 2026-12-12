@@ -173,3 +173,5 @@ export * from "./components/tracing-beam/index.js";
 export * from "./components/typing-indicator/index.js";
 export * from "./components/voice-input/index.js";
 export * from "./components/web-search/index.js";
+export * from "./components/smoked-tabs/index.js";
+export * from "./components/slide-to-confirm/index.js";
