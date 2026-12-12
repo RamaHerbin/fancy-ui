@@ -111,6 +111,12 @@ export interface GlassViewOptions {
 	frost?: number;
 	/** Springs snap and every change draws exactly one frame. */
 	reducedMotion?: boolean;
+	/**
+	 * Smooth-union radius between body shapes, CSS px (default GLASS_UNION_RADIUS).
+	 * A smooth union swells where two edges line up; 0 is a hard union, for bodies
+	 * that already overlap past their corners (a joined button group).
+	 */
+	union?: number;
 }
 
 export interface GlassAttachOptions extends GlassViewOptions {
@@ -651,7 +657,8 @@ function drawView(s: Shared, v: View, vy: number, now: number): void {
 	gl.uniform2fv(L.uPress, P.press);
 	gl.uniform3fv(L.uHue, P.hue);
 	gl.uniform1fv(L.uKind, P.kind);
-	gl.uniform1f(L.uUnionK, GLASS_UNION_RADIUS);
+	// The shader divides by the radius: a hard union is a vanishing one.
+	gl.uniform1f(L.uUnionK, Math.max(v.options.union, 1e-3));
 	gl.uniform1f(L.uSmoke, v.options.smoke);
 	gl.uniform1f(L.uTime, (now % 1000) * 0.013);
 	gl.uniform4f(L.uTextRect, ...v.textRect);
@@ -971,6 +978,7 @@ function normalise(o: GlassViewOptions, prev?: View["options"]): View["options"]
 		smoke: Math.min(Math.max(finite(o.smoke, prev?.smoke ?? GLASS_DEFAULT_SMOKE), 0), 1),
 		frost: Math.min(Math.max(finite(o.frost, prev?.frost ?? GLASS_DEFAULT_FROST), 0), 1),
 		reducedMotion: o.reducedMotion ?? prev?.reducedMotion ?? false,
+		union: Math.max(finite(o.union, prev?.union ?? GLASS_UNION_RADIUS), 0),
 	};
 }
 
@@ -1254,7 +1262,8 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 				!backdropChanged &&
 				!frostChanged &&
 				merged.smoke === prev.smoke &&
-				merged.reducedMotion === prev.reducedMotion
+				merged.reducedMotion === prev.reducedMotion &&
+				merged.union === prev.union
 			) {
 				return;
 			}

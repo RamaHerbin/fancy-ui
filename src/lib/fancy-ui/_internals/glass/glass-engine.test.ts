@@ -528,6 +528,29 @@ describe("glass engine", () => {
 		expect(lensRight).toBeCloseTo(bodyRight - GLASS_LENS_INSET, 3);
 	});
 
+	it("draws the view's union radius, a hard union never as zero", async () => {
+		const { attachGlass, GLASS_UNION_RADIUS } = await load();
+		const view = attachGlass({ ...host(), reducedMotion: true })!;
+		view.addShape(null, { rect: { x: 0, y: 0, width: 100, height: 40 } });
+		const unionOf = () =>
+			argsOf("uniform1f")
+				.filter((a) => (a[0] as { name: string }).name === "uUnionK")
+				.map((a) => a[1] as number)
+				.at(-1);
+		ledger.calls = [];
+		flush();
+		expect(unionOf()).toBe(GLASS_UNION_RADIUS);
+		ledger.calls = [];
+		view.update({ union: 0 });
+		flush();
+		expect(unionOf()).toBeGreaterThan(0);
+		expect(unionOf()).toBeLessThan(0.01);
+		ledger.calls = [];
+		view.update({ union: 0 });
+		flush();
+		expect(unionOf()).toBeUndefined();
+	});
+
 	it("falls back to flat smoke for a cross-origin image without CORS", async () => {
 		const { attachGlass } = await load();
 		const img = document.createElement("img");
