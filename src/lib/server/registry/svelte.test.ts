@@ -239,9 +239,9 @@ describe("buildRegistry with the svelte stack on the real src/lib/fancy-ui tree"
 	const base = "https://fancy-ui.rama.app/r/svelte";
 	const all = Object.values(out.items).flatMap((i) => i.files);
 
-	it("emits 178 items (174 components + 4 shared)", () => {
-		expect(Object.keys(out.items)).toHaveLength(178);
-		expect(out.index.items).toHaveLength(178);
+	it("emits 182 items (178 components + 4 shared)", () => {
+		expect(Object.keys(out.items)).toHaveLength(182);
+		expect(out.index.items).toHaveLength(182);
 		expect(
 			Object.values(out.items)
 				.filter((i) => i.type === "registry:lib")
@@ -249,9 +249,9 @@ describe("buildRegistry with the svelte stack on the real src/lib/fancy-ui tree"
 		).toEqual(["internals", "internals-glass", "internals-motion", "sound"]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button: 569 shipped files. The gate pins the exact number.
-	it("ships 569 files, every one registry:ui under fancy/<rel>", () => {
-		expect(all).toHaveLength(569);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu, smoked-select, smoked-dialog, smoked-accordion, smoked-toast: 605 shipped files. The gate pins the exact number.
+	it("ships 605 files, every one registry:ui under fancy/<rel>", () => {
+		expect(all).toHaveLength(605);
 		for (const f of all) {
 			expect(f.type).toBe("registry:ui");
 			expect(f.path.startsWith("src/lib/fancy-ui/"), f.path).toBe(true);

@@ -844,6 +844,48 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-select": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The list swells out of the button on a neck that stretches, snaps, and leaves the list as its own piece of glass.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description:
+				"A hidden native select carries the value: name, required validation and form reset work as with a native control.",
+		},
+		{
+			name: "Placement",
+			title: "Side and Alignment",
+			description:
+				'A list wider than its button follows align; side="top" opens upward, and either side flips when there is no room.',
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-dialog": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A frosted pane rises over the dimmed page with a slight overshoot; its rim catches a soft light as it lands.",
+		},
+		{
+			name: "AlertMode",
+			title: "Alert",
+			description:
+				'alert gives role="alertdialog": an outside press never closes it, Escape does, and focus starts on the action that does no harm.',
+		},
+		{
+			name: "WithForm",
+			title: "With a Form",
+			description:
+				"initialFocus puts the caret in the field; dismissible={false} keeps a half-typed form open on Escape and outside presses.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-search": [
 		{
 			name: "BasicUsage",
@@ -861,6 +903,46 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 			name: "InForm",
 			title: "In a Form",
 			description: "Enter on a row picks it; Enter otherwise submits the query with the form.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-popover": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The panel grows out of its trigger through a glass neck that thickens, and draws back into it on close.",
+		},
+		{
+			name: "Sides",
+			title: "Sides",
+			description: "Top, right, bottom or left: the neck always joins the panel to the trigger.",
+		},
+		{
+			name: "WithForm",
+			title: "With a Form",
+			description:
+				"An interactive panel: focus moves into it on open, Escape or Save closes it and focus returns to the trigger.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-menu": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The menu grows out of its trigger; a submenu pours from its row; the active item is a lens holding a soft light.",
+		},
+		{
+			name: "Options",
+			title: "Checkbox and Radio Items",
+			description:
+				"Toggles and a single choice in labelled groups; the menu stays open while you set them.",
+		},
+		{
+			name: "Sides",
+			title: "Sides",
+			description: "A menu grows from its trigger on any side.",
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
