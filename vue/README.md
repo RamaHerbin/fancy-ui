@@ -10,7 +10,7 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 ![Vue](https://img.shields.io/badge/Vue-3.5+-42B883?logo=vuedotjs&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-160-8B5CF6)
+![Components](https://img.shields.io/badge/Components-176-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,10 +40,10 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 
 ## Features
 
-- **160 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **176 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic Vue 3.5** &mdash; `<script setup>` single-file components, reactive props destructuring, `defineModel` for every bindable (`v-model:<name>`), snippets as named and scoped slots, `defineExpose` wherever the Svelte source exposes a `ref`; every other prop keeps its Svelte name
-- **Same components, three frameworks** &mdash; All 160 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-react`](https://github.com/RamaHerbin/fancy-ui/tree/main/react#readme) the React edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 176 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-react`](https://github.com/RamaHerbin/fancy-ui/tree/main/react#readme) the React edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, clean hydration under Nuxt, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` composables; silent until the user turns it on
@@ -402,6 +402,58 @@ Components are named by their exported Vue name.
 - **toast**: The entrance and exit move from `<Toast>` to `<Toaster>`: a `<Toast>` rendered directly by a consumer paints at rest and no longer animates itself in or out. Through `<Toaster>` the motion is unchanged — same preset, 300ms/8px arrival, 200ms/4px departure, same reduced-motion collapse (parity with the React port).
 - **tool-call**: The auto-open for a failure is keyed on the `call.status` VALUE, not on the `call` object identity: handing the card a fresh `call` object whose status is still `"error"` does not re-fire the auto-open. Observable only when a consumer drives `open` from outside AND re-creates the `call` object (same as the React port).
 - **tooltip**: the tooltip appends its id to the trigger's existing `aria-describedby` list and removes only that id on close, instead of overwriting the attribute and then deleting it; it also rewires its listeners and `aria-describedby` onto a replacement trigger when the slot swaps its first element (upstream fixes, Svelte parity pending).
+- **smoked-glass**: Extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"` instead of a rest spread; the snippet `children` is the default slot.
+- **smoked-button**: There is no bindable `ref` prop; the root element is exposed through `defineExpose({ ref })`.
+- **smoked-button**: `onClick` is a declared prop called through `callListener`, and `onClick*` keys are filtered out of the forwarded attributes, so a listener bound with a modifier cannot bypass the loading or disabled guard.
+- **smoked-button**: `type` and `target` are declared props; extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"`; the snippet `children` is the default slot.
+- **smoked-button**: A state-driven `href` swap between button and anchor detaches and re-attaches the glass view from a watch on the element.
+- **smoked-group**: There is no bindable `ref` prop; the group and the item expose their element through `defineExpose({ ref })`.
+- **smoked-group**: `onKeydown` on the group and `onFocus` on the item are declared props called through `callListener`; `type` is a declared prop on the item.
+- **smoked-group**: The group provides its context through an internal Vue context instead of a Symbol and `setContext`; the item registers in `onMounted` and leaves in `onBeforeUnmount`.
+- **smoked-group**: An extra post-flush watcher lays the member rectangles out again when `orientation` changes, which the Svelte layout effect picked up implicitly.
+- **smoked-group**: The joint hairlines use `:deep()` in place of `:global()`.
+- **smoked-tabs**: `value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.
+- **smoked-tabs**: There is no bindable `ref` prop: the root element is exposed through `defineExpose({ ref })`.
+- **smoked-tabs**: Extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"` instead of a rest spread.
+- **smoked-switch**: `checked` is a `defineModel`, so it works as `v-model:checked`; `onCheckedChange` stays a prop.
+- **smoked-switch**: The bindable `ref` becomes `defineExpose({ ref })`, and `children` is the default slot.
+- **smoked-switch**: After a parent declines the `update:checked` write the native box is put back in step on the next tick, as in the Vue Switch.
+- **smoked-checkbox**: `checked` and `indeterminate` are `defineModel`s, so they work as `v-model:checked` and `v-model:indeterminate`; `onCheckedChange` stays a prop.
+- **smoked-checkbox**: The bindable `ref` becomes `defineExpose({ ref })`, and `children` is the default slot.
+- **smoked-slider**: `value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.
+- **smoked-slider**: The bindable `ref` becomes `defineExpose({ ref })`.
+- **smoked-slider**: The window `pointerup` and `pointercancel` listeners that release the held state are added by a watcher with `onCleanup`.
+- **slide-to-confirm**: There is no bindable `ref` prop: the root element and `reset()` are exposed through `defineExpose`.
+- **slide-to-confirm**: Extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"` instead of a rest spread; `requestSubmit` waits on `nextTick()` where Svelte awaits `tick()`.
+- **smoked-input**: `value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.
+- **smoked-input**: There is no bindable `ref` prop: the input element is exposed through `defineExpose({ ref })`.
+- **smoked-input**: Extra attributes reach the inner `<input>` through `inheritAttrs: false` and `v-bind`, as in the Svelte source; `autocomplete` is typed `string` rather than the full autofill union.
+- **smoked-search**: `query` and `value` are `defineModel`s, so they work as `v-model:query` and `v-model:value`; `onSelect` stays a prop.
+- **smoked-search**: There is no bindable `ref` prop: the input element is exposed through `defineExpose({ ref })`.
+- **smoked-search**: Extra attributes reach the inner `<input>` through `inheritAttrs: false` and `v-bind`; element ids come from `useFancyId()`, so their format differs from the Svelte ones.
+- **smoked-badge**: There is no bindable `ref` prop: the root `span` is exposed through `defineExpose({ ref })`.
+- **smoked-badge**: Extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"` instead of a rest spread; the fallback band's hue and period are set through `:style` on the band span.
+- **smoked-popover**: `open` is a `defineModel`, so it works as `v-model:open`; `onOpenChange` stays a prop.
+- **smoked-popover**: The bindable `ref` props become `defineExpose({ ref })` on the root, the trigger and the content.
+- **smoked-popover**: The panel uses the existing focus trap with `returnFocus: false` and re-arms it on reopen, as the Svelte copy does.
+- **smoked-popover**: `inert` is bound as `true` or left out, because the Vue types reject an empty string.
+- **smoked-menu**: `open`, `checked` and `value` are `defineModel`s, so they work as `v-model:open`, `v-model:checked` and `v-model:value`; the `onOpenChange`, `onCheckedChange` and `onValueChange` props stay.
+- **smoked-menu**: The bindable `ref` props become `defineExpose({ ref })` on every component that had one; `icon` and `trailing` are named slots and the item label is the default slot.
+- **smoked-menu**: Rows register through the existing menu item composable and the panels through the menu focus composable, in place of the Svelte effect and `onDestroy` bookkeeping.
+- **smoked-menu**: The panel waits two ticks before moving focus to an edge, because rows register one tick after mount.
+- **smoked-menu**: `menu-keys.ts` is a copy that imports the Vue menu helpers, so it is not a shared core.
+- **smoked-menu**: The panel, its keyframes and the CSS fallback sit in one unscoped style block, shared by the root panel and every submenu panel; elsewhere the styles are scoped with `:global()` and `:deep()`.
+- **smoked-action-button**: There is no bindable `ref` prop: the `button` is exposed through `defineExpose({ ref })`; `icon` is a named slot with the arrow as its fallback.
+- **smoked-action-button**: `onclick` becomes the declared prop `onClick`, called through `callListener`.
+- **smoked-action-button**: Native attributes go on the inner `button` through a filtered `buttonAttrs()` (`aria-busy` and `data-state` are bound after it), and `class` is a prop that lands on the outer span; `:global(svg)` becomes `:deep(svg)`.
+- **smoked-select**: `value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.
+- **smoked-select**: There is no bindable `ref` prop: the button is exposed through `defineExpose({ ref })`.
+- **smoked-select**: Extra attributes reach the button through `inheritAttrs: false` and `v-bind`; `class` stays on the root, and the props type holds only the component's own props.
+- **smoked-dialog**: `open` is a `defineModel`, so it works as `v-model:open`; `onOpenChange` stays a prop.
+- **smoked-dialog**: There is no bindable `ref` prop: the dialog element is exposed through `defineExpose({ ref })`.
+- **smoked-dialog**: Trigger and Close take the button's props as attributes, drop `href`, and call the consumer's `onClick` first; the dialog stays open when it calls `preventDefault()`.
+- **smoked-dialog**: Context goes through `provide` and `inject` with a named error outside a SmokedDialog; Title and Description register in `onMounted` and `onBeforeUnmount`.
+- **smoked-dialog**: The scrim and the panel are portalled through the package's `Portal`; the focus trap, dismiss layer and scroll lock are composables on the portalled panel.
 
 ## Tech Stack
 
