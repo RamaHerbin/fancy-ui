@@ -151,7 +151,9 @@ export const SmokedSearch = forwardRef<HTMLInputElement, SmokedSearchProps>(
 		const queryControlled = queryProp !== undefined;
 		const [queryState, setQueryState] = useState(defaultQuery);
 		const query = queryControlled ? queryProp : queryState;
-		const valueControlled = valueProp !== undefined;
+		// Passing `value` at all controls it, so a parent can reset it to `undefined`
+		// ("nothing picked") without the last pick coming back from internal state.
+		const valueControlled = "value" in props;
 		const [valueState, setValueState] = useState<string | undefined>(defaultValue);
 		const value = valueControlled ? valueProp : valueState;
 

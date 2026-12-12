@@ -377,4 +377,28 @@ describe("SmokedSearch", () => {
 		type(input, "l");
 		expect(list()!.getAttribute("aria-label")).toBe("Topic");
 	});
+
+	it("lets a controlled value go back to nothing picked", () => {
+		function Harness() {
+			const [value, setValue] = useState<string | undefined>();
+			return (
+				<>
+					<button type="button" onClick={() => setValue(undefined)}>
+						reset
+					</button>
+					<SmokedSearch items={items} value={value} onValueChange={setValue} />
+				</>
+			);
+		}
+		const { container, getByText } = render(<Harness />);
+		const { input, options } = q(container);
+		type(input, "l");
+		fireEvent.click(options().find((o) => o.textContent!.includes("Lisbon"))!);
+		type(input, "l");
+		expect(options().filter((o) => o.hasAttribute("data-selected"))).toHaveLength(1);
+		fireEvent.blur(input);
+		fireEvent.click(getByText("reset"));
+		type(input, "li");
+		expect(options().filter((o) => o.hasAttribute("data-selected"))).toEqual([]);
+	});
 });
