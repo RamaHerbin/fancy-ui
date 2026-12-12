@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	SMOKED_ACCORDION_GAP,
 	SMOKED_ACCORDION_OVERSHOOT_MAX,
+	smokedAccordionIdPart,
 	smokedAccordionJoined,
 	smokedAccordionMove,
 	smokedAccordionOpen,
@@ -96,5 +97,14 @@ describe("smoked-accordion-core: geometry", () => {
 	it("gives each item the offset back to where it was", () => {
 		expect(smokedAccordionShift([0, 56, 112], [0, 186, 242])).toEqual([0, -130, -130]);
 		expect(smokedAccordionShift([undefined, 56], [0, 56])).toEqual([0, 0]);
+	});
+});
+
+describe("smoked-accordion-core: ids", () => {
+	it("keeps whitespace out of an id and keeps distinct values distinct", () => {
+		expect(smokedAccordionIdPart("billing")).toBe("billing");
+		expect(smokedAccordionIdPart("billing info")).not.toMatch(/\s/);
+		expect(smokedAccordionIdPart("a\tb\nc")).not.toMatch(/\s/);
+		expect(smokedAccordionIdPart("a b")).not.toBe(smokedAccordionIdPart("a%20b"));
 	});
 });

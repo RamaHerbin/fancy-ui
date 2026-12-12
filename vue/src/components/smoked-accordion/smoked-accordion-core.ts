@@ -26,6 +26,15 @@ export interface SmokedAccordionBox {
 	height: number;
 }
 
+/**
+ * An item value as it goes into an element id. `aria-controls` and
+ * `aria-labelledby` split on whitespace, so a value such as `"billing info"`
+ * is encoded; distinct values stay distinct.
+ */
+export function smokedAccordionIdPart(value: string): string {
+	return encodeURIComponent(value);
+}
+
 /** Most items drawn on one glass view (the engine's shape cap). */
 export const SMOKED_ACCORDION_MAX_TILES = 8;
 /** Space around an open tile, CSS px. The wrapper's CSS margin must match it. */

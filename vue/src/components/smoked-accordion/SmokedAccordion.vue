@@ -46,6 +46,7 @@ import {
 	SMOKED_ACCORDION_MAX_TILES,
 	SMOKED_ACCORDION_OVERSHOOT_HOLD,
 	smokedAccordionCanClose,
+	smokedAccordionIdPart,
 	smokedAccordionMove,
 	smokedAccordionOpen,
 	smokedAccordionOvershoot,
@@ -165,8 +166,8 @@ const context: SmokedAccordionContext = {
 	reveal(item) {
 		if (!open.value.includes(item)) context.toggle(item);
 	},
-	triggerId: (item) => `${uid}-trigger-${item}`,
-	contentId: (item) => `${uid}-content-${item}`,
+	triggerId: (item) => `${uid}-trigger-${smokedAccordionIdPart(item)}`,
+	contentId: (item) => `${uid}-content-${smokedAccordionIdPart(item)}`,
 	navigate(origin, key) {
 		const all = enabledTriggers();
 		const to = smokedAccordionMove(all.length, all.indexOf(origin as HTMLButtonElement), key);
