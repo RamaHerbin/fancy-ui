@@ -204,12 +204,26 @@ export const SmokedInput = forwardRef<HTMLInputElement, SmokedInputProps>(functi
 				? null
 				: new ResizeObserver(() => setLayoutTick((t) => t + 1));
 		ro?.observe(host);
+		// The droplet sits at the trailing edge: a writing direction set or changed
+		// on an ancestor flips it without resizing the field, so watch for that too.
+		const mo =
+			typeof MutationObserver === "undefined"
+				? null
+				: new MutationObserver((records) => {
+						if (records.some((r) => r.target.contains(host))) setLayoutTick((t) => t + 1);
+					});
+		mo?.observe(host.ownerDocument.documentElement, {
+			subtree: true,
+			attributes: true,
+			attributeFilter: ["dir"],
+		});
 		setView(v);
 		syncRim();
 		return () => {
 			host.removeEventListener("pointerenter", enter);
 			host.removeEventListener("pointerleave", leave);
 			ro?.disconnect();
+			mo?.disconnect();
 			clearTimeout(meltTimerRef.current);
 			setView(null);
 			bodyRef.current = null;

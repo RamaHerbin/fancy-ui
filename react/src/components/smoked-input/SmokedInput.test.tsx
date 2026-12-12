@@ -139,6 +139,17 @@ describe("SmokedInput", () => {
 		expect(grown.rect.height).toBeGreaterThanOrEqual(0);
 	});
 
+	it("moves the droplet again when an ancestor changes the writing direction", async () => {
+		const { container } = render(<SmokedInput defaultValue="abc" />);
+		const drop = shapes[1]!;
+		const before = drop.update.mock.calls.length;
+		await act(async () => {
+			container.setAttribute("dir", "rtl");
+			await new Promise((r) => setTimeout(r));
+		});
+		expect(drop.update.mock.calls.length).toBeGreaterThan(before);
+	});
+
 	it("clears, refocuses the input and melts the droplet", () => {
 		vi.useFakeTimers();
 		const onValueChange = vi.fn();

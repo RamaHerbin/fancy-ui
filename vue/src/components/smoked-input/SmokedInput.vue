@@ -180,12 +180,26 @@ onMounted(() => {
 	const ro =
 		typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layoutTick.value++);
 	ro?.observe(h);
+	// The droplet sits at the trailing edge: a writing direction set or changed
+	// on an ancestor flips it without resizing the field, so watch for that too.
+	const mo =
+		typeof MutationObserver === "undefined"
+			? null
+			: new MutationObserver((records) => {
+					if (records.some((r) => r.target.contains(h))) layoutTick.value++;
+				});
+	mo?.observe(h.ownerDocument.documentElement, {
+		subtree: true,
+		attributes: true,
+		attributeFilter: ["dir"],
+	});
 	view.value = v;
 	syncRim();
 	teardown = () => {
 		h.removeEventListener("pointerenter", enter);
 		h.removeEventListener("pointerleave", leave);
 		ro?.disconnect();
+		mo?.disconnect();
 		clearTimeout(meltTimer);
 		view.value = null;
 		body = null;
