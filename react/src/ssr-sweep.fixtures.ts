@@ -172,6 +172,16 @@ export const NEEDS_PROPS = [
 	"NavigationMenuList",
 	"NavigationMenuTrigger",
 	"PopoverContent",
+	"SmokedMenuCheckboxItem",
+	"SmokedMenuContent",
+	"SmokedMenuItem",
+	"SmokedMenuRadioItem",
+	"SmokedMenuSub",
+	"SmokedMenuSubContent",
+	"SmokedMenuSubTrigger",
+	"SmokedMenuTrigger",
+	"SmokedPopoverContent",
+	"SmokedPopoverTrigger",
 	// Renders a void element, which React forbids from carrying children — the
 	// sweep's single `children` prop is what it rejects, not the component.
 	"Input",

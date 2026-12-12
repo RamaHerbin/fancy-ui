@@ -866,6 +866,46 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-popover": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The panel grows out of its trigger through a glass neck that thickens, and draws back into it on close.",
+		},
+		{
+			name: "Sides",
+			title: "Sides",
+			description: "Top, right, bottom or left: the neck always joins the panel to the trigger.",
+		},
+		{
+			name: "WithForm",
+			title: "With a Form",
+			description:
+				"An interactive panel: focus moves into it on open, Escape or Save closes it and focus returns to the trigger.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-menu": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"The menu grows out of its trigger; a submenu pours from its row; the active item is a lens holding a soft light.",
+		},
+		{
+			name: "Options",
+			title: "Checkbox and Radio Items",
+			description:
+				"Toggles and a single choice in labelled groups; the menu stays open while you set them.",
+		},
+		{
+			name: "Sides",
+			title: "Sides",
+			description: "A menu grows from its trigger on any side.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-button": [
 		{
 			name: "BasicUsage",

@@ -119,6 +119,8 @@ export * from "./components/smoked-glass/index.js";
 export * from "./components/smoked-button/index.js";
 export * from "./components/smoked-group/index.js";
 export * from "./components/smoked-tabs/index.js";
+export * from "./components/smoked-popover/index.js";
+export * from "./components/smoked-menu/index.js";
 export * from "./components/smoked-switch/index.js";
 export * from "./components/smoked-checkbox/index.js";
 export * from "./components/smoked-slider/index.js";

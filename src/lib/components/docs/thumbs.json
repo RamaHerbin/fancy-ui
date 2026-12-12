@@ -133,6 +133,8 @@
 	"smoked-slider": false,
 	"smoked-switch": false,
 	"smoked-input": false,
+	"smoked-menu": false,
+	"smoked-popover": false,
 	"smoked-search": false,
 	"smoked-tabs": false,
 	"smoked-select": false,

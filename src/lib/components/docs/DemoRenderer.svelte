@@ -82,6 +82,8 @@
 		"smoked-dialog",
 		"smoked-badge",
 		"smoked-action-button",
+		"smoked-popover",
+		"smoked-menu",
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",

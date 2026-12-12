@@ -4882,6 +4882,187 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	"smoked-popover": {
+		name: "SmokedPopover",
+		slug: "smoked-popover",
+		description:
+			"A smoked-glass popover that unfolds from its trigger in place: trigger and panel are one piece of glass, the panel pours out through a neck that thickens and draws back into the trigger on close",
+		category: "overlays",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "popover", "overlay", "dialog", "compound", "dark"],
+		props: [
+			{
+				name: "open",
+				type: "boolean",
+				default: "false",
+				description: "Whether the panel is open. Bindable",
+			},
+			{
+				name: "onOpenChange",
+				type: "(open: boolean) => void",
+				description: "Called whenever the panel opens or closes, however it happened",
+			},
+			{
+				name: "side",
+				type: '"top" | "bottom" | "left" | "right"',
+				default: '"bottom"',
+				description:
+					"Side of the trigger the panel opens on. Flips when only the opposite side has room",
+			},
+			{
+				name: "align",
+				type: '"start" | "center" | "end"',
+				default: '"center"',
+				description:
+					"Alignment along the trigger's cross axis. Changes when the panel would leave the viewport",
+			},
+			{
+				name: "offset",
+				type: "number",
+				default: "8",
+				description: "Gap between the trigger and the panel in pixels; the glass neck crosses it",
+			},
+			{
+				name: "dismissible",
+				type: "boolean",
+				default: "true",
+				description: "Whether Escape and a press outside close the panel",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root, which holds the trigger's place. The panel is not portalled: raise the root's z-index if a later sibling paints over it",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element. Other native div attributes go to it too",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"A SmokedPopoverTrigger (the button; class, ref and native button attributes) and a SmokedPopoverContent (the role=dialog panel; label, class, ref)",
+			},
+		],
+	},
+
+	"smoked-menu": {
+		name: "SmokedMenu",
+		slug: "smoked-menu",
+		description:
+			"A smoked-glass menu that grows from its trigger on any side, with submenus that pour from their rows, checkbox and radio items, groups and shortcut text; the active item is a lens holding a soft light",
+		category: "navigation",
+		group: "fancy",
+		status: "done",
+		dependencies: ["smoked-popover"],
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: [
+			"glass",
+			"smoked",
+			"webgl",
+			"menu",
+			"dropdown",
+			"submenu",
+			"compound",
+			"accessibility",
+			"dark",
+		],
+		props: [
+			{
+				name: "open",
+				type: "boolean",
+				default: "false",
+				description: "Whether the menu is open. Bindable",
+			},
+			{
+				name: "onOpenChange",
+				type: "(open: boolean) => void",
+				description: "Called whenever the menu opens or closes, however it happened",
+			},
+			{
+				name: "side",
+				type: '"top" | "bottom" | "left" | "right"',
+				default: '"bottom"',
+				description:
+					"Side of the trigger the menu grows on. Flips when only the opposite side has room",
+			},
+			{
+				name: "align",
+				type: '"start" | "center" | "end"',
+				default: '"start"',
+				description:
+					"Alignment along the trigger's cross axis. Changes when the menu would leave the viewport",
+			},
+			{
+				name: "offset",
+				type: "number",
+				default: "8",
+				description: "Gap between the trigger and the menu in pixels; the glass neck crosses it",
+			},
+			{
+				name: "loop",
+				type: "boolean",
+				default: "true",
+				description: "Whether arrow-key navigation wraps at the ends",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour of the light under the active item and of a press: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb. Destructive items light rose",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root, which holds the trigger's place. The menu is not portalled: raise the root's z-index if a later sibling paints over it",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element. Other native div attributes go to it too",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"A SmokedMenuTrigger and a SmokedMenuContent holding SmokedMenuItem (onSelect, disabled, variant, shortcut, closeOnSelect, icon), SmokedMenuCheckboxItem (checked bindable), SmokedMenuRadioGroup (value bindable) with SmokedMenuRadioItem, SmokedMenuGroup, SmokedMenuLabel, SmokedMenuSeparator and SmokedMenuSub (SmokedMenuSubTrigger + SmokedMenuSubContent)",
+			},
+		],
+	},
+
 	"smoked-select": {
 		name: "SmokedSelect",
 		slug: "smoked-select",
