@@ -1,3 +1,8 @@
+<script lang="ts">
+/** SmokedMenuSub takes no props: its default slot holds the trigger row and the panel. */
+export interface SmokedMenuSubProps {}
+</script>
+
 <script setup lang="ts">
 import { onBeforeUnmount, shallowRef, watch } from "vue";
 import { useFancyId } from "../../internals/use-id.js";
