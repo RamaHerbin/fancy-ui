@@ -175,6 +175,13 @@ export interface GlassShapeSpec {
 	 * motion, and keeps the loop awake only while its view is on screen.
 	 */
 	drift?: number;
+	/**
+	 * A held soft light in the glow hue at the shape's centre, 0..1 (default 0:
+	 * none). It follows the shape as it moves (a menu's active-row lens) and sits
+	 * under the same contrast cap as a press; a press outshines it, then hands
+	 * the light back to the centre as it fades.
+	 */
+	light?: number;
 }
 
 export interface GlassShape {
@@ -258,6 +265,12 @@ function bandOf(spec: GlassShapeSpec): [number, number] {
 		typeof b === "number" && Number.isFinite(b) ? Math.min(Math.max(b, 0), 1) : 0,
 		typeof d === "number" && Number.isFinite(d) ? Math.max(d, 0) : 0,
 	];
+}
+
+/** Held light level of a spec, clamped to 0..1, non-finite read as 0. */
+function lightOf(spec: GlassShapeSpec): number {
+	const l = spec.light;
+	return typeof l === "number" && Number.isFinite(l) ? Math.min(Math.max(l, 0), 1) : 0;
 }
 
 /** Handed out by a detached view: every call is a no-op. */
@@ -697,12 +710,19 @@ function drawView(s: Shared, v: View, vy: number, now: number): void {
 			cx = (l + r) / 2;
 			hw = Math.max((r - l) / 2, 2);
 		}
-		P.rect.set([cx, sh.cy.value + sh.py.value, hw, sh.hh.value], i * 4);
+		const cy = sh.cy.value + sh.py.value;
+		P.rect.set([cx, cy, hw, sh.hh.value], i * 4);
+		// A held light is a fully spread press at the centre; a stronger press
+		// takes over, and as it fades its point slides back to the centre.
+		const energy = Math.max(0, sh.energy.value);
+		const light = lightOf(sh.spec);
+		const t = light > 0 ? Math.min(energy / light, 1) : 1;
 		P.param.set(
-			[sh.spec.radius ?? 16, sh.swell.value, Math.max(0, sh.energy.value), sh.spread],
+			[sh.spec.radius ?? 16, sh.swell.value, Math.max(energy, light), 1 + (sh.spread - 1) * t],
 			i * 4
 		);
-		P.press.set([sh.pressX, sh.pressY], i * 2);
+		if (t === 1) P.press.set([sh.pressX, sh.pressY], i * 2);
+		else P.press.set([cx + (sh.pressX - cx) * t, cy + (sh.pressY - cy) * t], i * 2);
 		const [level, drift] = bandOf(sh.spec);
 		const phase = drift > 0 && !v.options.reducedMotion ? sh.band : GLASS_BAND_REST;
 		P.band.set([cx + hw * BAND_REACH * Math.sin(2 * Math.PI * phase), level], i * 2);

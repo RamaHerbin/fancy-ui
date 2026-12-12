@@ -639,6 +639,38 @@ describe("glass engine", () => {
 		expect(x).toBeLessThan(centre - 10); // off centre, to the left
 	});
 
+	it("holds a light at the centre of a shape, which a press outshines", async () => {
+		const { attachGlass } = await load();
+		const view = attachGlass({ ...host(), reducedMotion: true })!;
+		const shape = view.addShape(null, {
+			rect: { x: 0, y: 0, width: 100, height: 40 },
+			light: 0.5,
+		});
+		const read = (uniform: "uParam" | "uPress") =>
+			argsOf(uniform === "uPress" ? "uniform2fv" : "uniform4fv")
+				.filter((a) => (a[0] as { name: string }).name === uniform)
+				.at(-1)![1] as Float32Array;
+		ledger.calls = [];
+		flush();
+		expect(read("uParam")[2]).toBeCloseTo(0.5, 5); // the held level
+		expect(read("uParam")[3]).toBe(1); // fully spread
+		expect([...read("uPress")]).toEqual([50 + 24, 20 + 24]); // the centre, + GLASS_PAD
+		// It follows the shape.
+		shape.update({ rect: { x: 40, y: 0, width: 100, height: 40 } });
+		ledger.calls = [];
+		flush();
+		expect(read("uPress")[0]).toBeCloseTo(90 + 24, 5);
+		// Out of range is clamped; none is the plain press path.
+		shape.update({ light: 7 });
+		ledger.calls = [];
+		flush();
+		expect(read("uParam")[2]).toBe(1);
+		shape.update({ light: 0 });
+		ledger.calls = [];
+		flush();
+		expect(read("uParam")[2]).toBe(0);
+	});
+
 	it("draws the view's shadow strength, 1 by default, clamped", async () => {
 		const { attachGlass } = await load();
 		const view = attachGlass({ ...host(), reducedMotion: true })!;
