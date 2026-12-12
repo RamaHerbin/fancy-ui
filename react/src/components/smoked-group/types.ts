@@ -10,8 +10,12 @@ export interface SmokedGroupContext {
 	readonly toolbar: boolean;
 	/** Join the glass body. Returns the function that leaves it. */
 	register(el: HTMLElement, disabled: boolean): () => void;
-	/** In toolbar mode, whether this item holds the single tab stop. */
-	isTabStop(el: HTMLElement): boolean;
+	/**
+	 * In toolbar mode, whether this item holds the single tab stop. True for
+	 * every item (and for a not-yet-mounted `null`) while no item has
+	 * registered, so the server markup keeps the toolbar reachable.
+	 */
+	isTabStop(el: HTMLElement | null): boolean;
 	/** Past the shape cap: this item draws its own CSS glass. */
 	isOverflow(el: HTMLElement): boolean;
 	/** An item took focus (moves the roving tab stop in toolbar mode). */

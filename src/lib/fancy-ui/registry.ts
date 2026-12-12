@@ -4170,8 +4170,7 @@ export const registry: Record<string, ComponentMeta> = {
 				name: "class",
 				type: "string",
 				default: '""',
-				description:
-					"Additional CSS classes on the root; set the corner radius here (rounded-*), read once on mount",
+				description: "Additional CSS classes on the root; set the corner radius here (rounded-*)",
 			},
 			{
 				name: "ref",

@@ -38,9 +38,7 @@
 
 	const size = $derived(group?.size ?? "md");
 	const overflow = $derived(!group || (ref ? group.isOverflow(ref) : false));
-	const tabindex = $derived(
-		group?.toolbar ? (ref && group.isTabStop(ref) ? 0 : -1) : rest.tabindex
-	);
+	const tabindex = $derived(group?.toolbar ? (group.isTabStop(ref) ? 0 : -1) : rest.tabindex);
 
 	$effect(() => {
 		const el = ref;
@@ -107,8 +105,11 @@
 		pointer-events: none;
 	}
 
-	.fancy-smoked-group-item:hover:not(:disabled)::after {
-		opacity: 1;
+	/* Pointer hover only: a tap leaves :hover stuck on touch screens. */
+	@media (hover: hover) and (pointer: fine) {
+		.fancy-smoked-group-item:hover:not(:disabled)::after {
+			opacity: 1;
+		}
 	}
 
 	/* The ring sits inside the item, where it is always over dark glass. */

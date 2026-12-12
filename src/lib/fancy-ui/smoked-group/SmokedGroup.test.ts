@@ -160,6 +160,54 @@ describe("SmokedGroup", () => {
 		expect(view.detach).toHaveBeenCalledTimes(1);
 	});
 
+	it("lays the members out in visual order in a right-to-left row", async () => {
+		// "Item i" sits at x = 200 - 100 i: DOM item 0 is the rightmost box.
+		const at = (el: HTMLElement) => /^Item (\d)$/.exec(el.textContent?.trim() ?? "")?.[1];
+		const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (
+			this: HTMLElement
+		) {
+			const i = at(this);
+			return i === undefined ? 0 : 200 - 100 * Number(i);
+		});
+		const width = vi
+			.spyOn(HTMLElement.prototype, "offsetWidth", "get")
+			.mockImplementation(function (this: HTMLElement) {
+				return at(this) === undefined ? 300 : 100;
+			});
+		const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(44);
+		try {
+			const { container, rerender } = render(SmokedGroupHarness);
+			container.querySelector<HTMLElement>(".fancy-smoked-group")!.style.borderTopLeftRadius =
+				"22px";
+			// Any prop change lays the shapes out again.
+			await rerender({ glow: "cyan" });
+			await tick();
+			const rect = (s: (typeof shapes)[number]) =>
+				s.update.mock.calls
+					.map((c) => (c[0] as { rect?: unknown }).rect)
+					.filter(Boolean)
+					.at(-1);
+			expect(rect(shapes[0]!)).toEqual({ x: 178, y: 0, width: 122, height: 44 });
+			expect(rect(shapes[2]!)).toEqual({ x: 0, y: 0, width: 122, height: 44 });
+		} finally {
+			left.mockRestore();
+			width.mockRestore();
+			height.mockRestore();
+		}
+	});
+
+	it("reads the corner radius again when the orientation changes", async () => {
+		const { container, rerender } = render(SmokedGroupHarness);
+		await tick();
+		const root = container.querySelector<HTMLElement>(".fancy-smoked-group")!;
+		root.style.borderTopLeftRadius = "22px";
+		await rerender({ orientation: "vertical" });
+		await tick();
+		for (const s of shapes) {
+			expect(s.update).toHaveBeenLastCalledWith(expect.objectContaining({ radius: 22 }));
+		}
+	});
+
 	it("keeps working as a plain group when the engine cannot start", async () => {
 		attach.mockImplementation(() => null);
 		const { container } = render(SmokedGroupHarness);

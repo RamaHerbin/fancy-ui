@@ -14,6 +14,12 @@ describe("SmokedGroup (SSR)", () => {
 		expect(body).not.toContain('data-glass="on"');
 	});
 
+	it("keeps a toolbar reachable by Tab before hydration", () => {
+		const { body } = render(SmokedGroupHarness, { props: { toolbar: true } });
+		expect(body).toContain('role="toolbar"');
+		expect(body).toMatch(/<button[^>]*tabindex="0"/);
+	});
+
 	it("is byte-identical across renders", () => {
 		expect(render(SmokedGroupHarness).body).toBe(render(SmokedGroupHarness).body);
 	});

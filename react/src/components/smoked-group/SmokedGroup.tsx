@@ -18,6 +18,7 @@ import {
 	SMOKED_GROUP_MAX_MEMBERS,
 	SMOKED_GROUP_TRAVEL_HOLD,
 	travelPlan,
+	visualOrder,
 	type SmokedGroupOrientation,
 	type SmokedGroupRect,
 } from "./smoked-group-core.js";
@@ -59,7 +60,7 @@ export interface SmokedGroupProps extends Omit<
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
 	 */
 	backdrop?: GlassBackdrop;
-	/** Additional CSS classes. Set the corner radius here (`rounded-*`), read once on mount. */
+	/** Additional CSS classes. Set the corner radius here (`rounded-*`). */
 	className?: string;
 	/** The `SmokedGroupItem`s. */
 	children?: ReactNode;
@@ -148,7 +149,9 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 			size,
 			toolbar,
 			register,
-			isTabStop: (el) => tabStop === el,
+			// Before any item registers (server render, first client render) every
+			// item is a tab stop, so the toolbar is never unreachable.
+			isTabStop: (el) => tabStop === null || tabStop === el,
 			isOverflow: (el) => overflow.has(el),
 			focused,
 		}),
@@ -173,13 +176,32 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 		}));
 	};
 
+	/**
+	 * The glass members and their boxes in visual order along the axis. DOM
+	 * order is not visual order in a right-to-left row, under CSS `order`, or
+	 * after a keyed reorder.
+	 */
+	const placed = () => {
+		const { glassMembers: pool, orientation: axis } = live.current;
+		const all = boxes(pool);
+		const order = visualOrder(all, axis);
+		return { list: order.map((i) => pool[i]!), raw: order.map((i) => all[i]!) };
+	};
+
+	/** The corner radius comes from the host's CSS, which follows `orientation` and `className`. */
+	const readRadius = () => {
+		const root = live.current.host;
+		if (root) radiusRef.current = parseFloat(getComputedStyle(root).borderTopLeftRadius) || 0;
+		return radiusRef.current;
+	};
+
 	const layout = useEventCallback(() => {
-		const { glassMembers: list, orientation: axis } = live.current;
-		const raw = boxes(list);
+		const radius = readRadius();
+		const { list, raw } = placed();
 		// The overlap covers the corner radius the shader will actually draw.
-		const overlap = Math.min(radiusRef.current, ...raw.map((b) => Math.min(b.width, b.height) / 2));
-		const rects = memberRects(raw, axis, overlap);
-		list.forEach((m, i) => shapesRef.current.get(m.el)?.update({ rect: rects[i] }));
+		const overlap = Math.min(radius, ...raw.map((b) => Math.min(b.width, b.height) / 2));
+		const rects = memberRects(raw, live.current.orientation, overlap);
+		list.forEach((m, i) => shapesRef.current.get(m.el)?.update({ rect: rects[i], radius }));
 	});
 
 	const clearTimers = () => {
@@ -189,16 +211,11 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 
 	/** Relay the press light from member `from` across the others. */
 	const travel = useEventCallback((from: HTMLElement, clientX?: number, clientY?: number) => {
-		const {
-			glassMembers: list,
-			orientation: axis,
-			reducedMotion: reduced,
-			host: root,
-		} = live.current;
+		const { orientation: axis, reducedMotion: reduced, host: root } = live.current;
 		if (reduced || !root) return;
+		const { list, raw } = placed();
 		const index = list.findIndex((m) => m.el === from);
 		if (index < 0 || list[index]!.disabled) return;
-		const raw = boxes(list);
 		const hr = root.getBoundingClientRect();
 		const b = raw[index]!;
 		const x = clientX === undefined ? b.x + b.width / 2 : clientX - hr.left;
@@ -237,7 +254,6 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 			reducedMotion: init.reducedMotion,
 		});
 		if (!v) return;
-		radiusRef.current = parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0;
 		const shapes = shapesRef.current;
 
 		const hoverAll = (on: boolean) => {
@@ -286,6 +302,7 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 	useEffect(() => {
 		if (!view) return;
 		const shapes = shapesRef.current;
+		const radius = readRadius();
 		const keep = new Set(glassMembers.map((m) => m.el));
 		for (const [el, s] of shapes) {
 			if (!keep.has(el)) {
@@ -294,13 +311,15 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 			}
 		}
 		for (const m of glassMembers) {
-			const spec = { kind: "body" as const, radius: radiusRef.current, glow, press: !m.disabled };
+			const spec = { kind: "body" as const, radius, glow, press: !m.disabled };
 			const s = shapes.get(m.el);
 			if (s) s.update(spec);
 			else shapes.set(m.el, view.addShape(m.el, spec));
 		}
 		layout();
-	}, [view, glassMembers, glow, orientation, layout]);
+		// Orientation and className change the corner radius and the joints.
+		// eslint-disable-next-line react-hooks/exhaustive-deps -- readRadius reads live refs
+	}, [view, glassMembers, glow, orientation, className, layout]);
 
 	// Members resize on their own (a label that changes): follow them.
 	useEffect(() => {
@@ -309,6 +328,14 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 		for (const m of glassMembers) ro.observe(m.el);
 		return () => ro.disconnect();
 	}, [view, glassMembers, layout]);
+
+	// A keyed reorder moves the items without re-registering them: lay out again.
+	useEffect(() => {
+		if (!view || !inner || typeof MutationObserver === "undefined") return;
+		const mo = new MutationObserver(() => layout());
+		mo.observe(inner, { childList: true });
+		return () => mo.disconnect();
+	}, [view, inner, layout]);
 
 	useEffect(() => {
 		view?.update({ backdrop, reducedMotion });

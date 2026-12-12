@@ -30,6 +30,20 @@ export const SMOKED_GROUP_TRAVEL_HOLD = 90;
 export const SMOKED_GROUP_TRAVEL_INSET = 6;
 
 /**
+ * Indices of `boxes` in visual order along the axis: left to right, or top to
+ * bottom. DOM order is not visual order in a right-to-left row, under CSS
+ * `order`, or after a keyed reorder, so callers sort with this before
+ * `memberRects` and `travelPlan`. Ties keep their given order.
+ */
+export function visualOrder(
+	boxes: readonly SmokedGroupRect[],
+	orientation: SmokedGroupOrientation
+): number[] {
+	const at = (b: SmokedGroupRect) => (orientation === "vertical" ? b.y : b.x);
+	return boxes.map((_, i) => i).sort((a, b) => at(boxes[a]!) - at(boxes[b]!) || a - b);
+}
+
+/**
  * The shape box of each member. Inner edges are pushed into the neighbour by
  * `overlap` px, so the rounded corners at every joint fall inside the next
  * member's flat face: the union is one slab with straight joints and rounded

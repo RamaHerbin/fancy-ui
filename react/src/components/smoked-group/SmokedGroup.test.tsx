@@ -84,6 +84,13 @@ describe("SmokedGroup", () => {
 		expect(renderToString(<Harness />)).toBe(html);
 	});
 
+	it("keeps a toolbar reachable by Tab in SSR markup", async () => {
+		const { renderToString } = await import("react-dom/server");
+		const html = renderToString(<Harness toolbar />);
+		expect(html).toContain('role="toolbar"');
+		expect(html).toMatch(/<button[^>]*tabindex="0"/i);
+	});
+
 	it("is a labelled group with one decorative canvas and every item a tab stop", () => {
 		const { container } = render(<Harness />);
 		const root = container.querySelector(".fancy-smoked-group")!;
@@ -123,6 +130,46 @@ describe("SmokedGroup", () => {
 		const root = container.querySelector(".fancy-smoked-group")!;
 		expect(root.className).toContain("rounded-[22px]");
 		expect(root.getAttribute("data-orientation")).toBe("vertical");
+	});
+
+	it("reads the corner radius again when the orientation changes", () => {
+		const { rerender } = render(<Harness />);
+		// The style prop is not an effect dependency: only the orientation change re-reads it.
+		rerender(<Harness orientation="vertical" style={{ borderTopLeftRadius: "22px" }} />);
+		for (const s of shapes) {
+			expect(s.update).toHaveBeenLastCalledWith(expect.objectContaining({ radius: 22 }));
+		}
+	});
+
+	it("lays the members out in visual order in a right-to-left row", () => {
+		// "Item i" sits at x = 200 - 100 i: DOM item 0 is the rightmost box.
+		const at = (el: HTMLElement) => /^Item (\d)$/.exec(el.textContent?.trim() ?? "")?.[1];
+		const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (
+			this: HTMLElement
+		) {
+			const i = at(this);
+			return i === undefined ? 0 : 200 - 100 * Number(i);
+		});
+		const width = vi
+			.spyOn(HTMLElement.prototype, "offsetWidth", "get")
+			.mockImplementation(function (this: HTMLElement) {
+				return at(this) === undefined ? 300 : 100;
+			});
+		const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(44);
+		try {
+			render(<Harness style={{ borderTopLeftRadius: "22px" }} />);
+			const rect = (s: (typeof shapes)[number]) =>
+				s.update.mock.calls
+					.map((c) => (c[0] as { rect?: unknown }).rect)
+					.filter(Boolean)
+					.at(-1);
+			expect(rect(shapes[0]!)).toEqual({ x: 178, y: 0, width: 122, height: 44 });
+			expect(rect(shapes[2]!)).toEqual({ x: 0, y: 0, width: 122, height: 44 });
+		} finally {
+			left.mockRestore();
+			width.mockRestore();
+			height.mockRestore();
+		}
 	});
 
 	it("swells the whole body when the pointer enters any part of it", () => {

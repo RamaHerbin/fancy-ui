@@ -37,7 +37,7 @@ export const SmokedGroupItem = forwardRef<HTMLButtonElement, SmokedGroupItemProp
 
 		const size = group?.size ?? "md";
 		const overflow = !group || (el ? group.isOverflow(el) : false);
-		const tabIndex = group?.toolbar ? (el && group.isTabStop(el) ? 0 : -1) : rest.tabIndex;
+		const tabIndex = group?.toolbar ? (group.isTabStop(el) ? 0 : -1) : rest.tabIndex;
 
 		const register = group?.register;
 		useEffect(() => {

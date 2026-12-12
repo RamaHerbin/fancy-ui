@@ -4,6 +4,7 @@ import {
 	rovingIndex,
 	SMOKED_GROUP_TRAVEL_STEP,
 	travelPlan,
+	visualOrder,
 } from "./smoked-group-core.js";
 
 const row = [
@@ -11,6 +12,49 @@ const row = [
 	{ x: 90, y: 0, width: 70, height: 44 },
 	{ x: 160, y: 0, width: 70, height: 44 },
 ];
+
+describe("visualOrder", () => {
+	// A right-to-left row: DOM item 0 is the rightmost box.
+	const rtl = [
+		{ x: 200, y: 0, width: 100, height: 44 },
+		{ x: 100, y: 0, width: 100, height: 44 },
+		{ x: 0, y: 0, width: 100, height: 44 },
+	];
+
+	it("sorts a right-to-left row left to right", () => {
+		expect(visualOrder(rtl, "horizontal")).toEqual([2, 1, 0]);
+		expect(visualOrder(row, "horizontal")).toEqual([0, 1, 2]);
+	});
+
+	it("sorts a column top to bottom and keeps ties in the given order", () => {
+		const col = [
+			{ x: 0, y: 44, width: 160, height: 44 },
+			{ x: 0, y: 0, width: 160, height: 44 },
+			{ x: 0, y: 0, width: 160, height: 44 },
+		];
+		expect(visualOrder(col, "vertical")).toEqual([1, 2, 0]);
+	});
+
+	it("keeps the slab inside the group once a right-to-left row is sorted", () => {
+		const order = visualOrder(rtl, "horizontal");
+		const r = memberRects(
+			order.map((i) => rtl[i]!),
+			"horizontal",
+			22
+		);
+		expect(Math.min(...r.map((b) => b.x))).toBe(0);
+		expect(Math.max(...r.map((b) => b.x + b.width))).toBe(300);
+	});
+
+	it("enters a right-to-left neighbour at its edge nearest the press once sorted", () => {
+		const order = visualOrder(rtl, "horizontal");
+		const sorted = order.map((i) => rtl[i]!);
+		// Press the rightmost box (DOM 0, visual 2) near its left edge.
+		const plan = travelPlan(sorted, order.indexOf(0), 250, 22, "horizontal");
+		const middle = plan.find((p) => order[p.index] === 1)!;
+		expect(middle.x).toBe(194);
+	});
+});
 
 describe("memberRects", () => {
 	it("pushes inner edges into the neighbours and leaves the two ends alone", () => {

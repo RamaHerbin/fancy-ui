@@ -25,7 +25,7 @@ Part of the smoked-glass family ([SmokedGlass](../smoked-glass/README.md), [Smok
 </SmokedGroup>
 ```
 
-A horizontal group is a pill (`rounded-full`), a vertical one `rounded-[22px]`; pass a `rounded-*` class for another radius (read once, on mount). Do not put `overflow: hidden` on a tight parent: the shadow is drawn up to 24 px outside the group.
+A horizontal group is a pill (`rounded-full`), a vertical one `rounded-[22px]`; pass a `rounded-*` class for another radius (read again whenever `orientation` or `class` changes). Do not put `overflow: hidden` on a tight parent: the shadow is drawn up to 24 px outside the group.
 
 ## Props
 
@@ -96,5 +96,6 @@ Before the first frame, during SSR and without WebGL2, the group shows a CSS gla
 ## Implementation notes
 
 - The group owns one canvas and one view; each item registers through context and gets one body shape. Item boxes come from layout offsets (not `getBoundingClientRect`, so the swell transform never feeds back), and each inner edge is pushed into its neighbour by the corner radius (`memberRects` in `smoked-group-core.ts`). The view uses a hard union (`union: 0`): a smooth union swells wherever two edges line up, which shows as a bump at every joint.
+- Members are laid out in visual order along the axis (`visualOrder`), not DOM order, so a right-to-left row, CSS `order` and a keyed reorder all join the right neighbours. The joint hairline uses `inset-inline-start`.
 - The press light: the engine lights the pressed item; the group then lights each other item at its edge nearest the press, 70 ms per item crossed, held 90 ms each (`travelPlan`).
 - Hover: the group listens on its root and swells every shape together.

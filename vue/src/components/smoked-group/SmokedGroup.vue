@@ -24,7 +24,7 @@ export interface SmokedGroupProps {
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
 	 */
 	backdrop?: GlassBackdrop;
-	/** Additional CSS classes. Set the corner radius here (`rounded-*`), read once on mount. */
+	/** Additional CSS classes. Set the corner radius here (`rounded-*`). */
 	class?: HTMLAttributes["class"];
 	/** Called after the component's own handling. */
 	onKeydown?: ((event: KeyboardEvent) => void) | ((event: KeyboardEvent) => void)[];
@@ -56,6 +56,7 @@ import {
 	SMOKED_GROUP_MAX_MEMBERS,
 	SMOKED_GROUP_TRAVEL_HOLD,
 	travelPlan,
+	visualOrder,
 	type SmokedGroupRect,
 } from "./smoked-group-core.js";
 import { SMOKED_GROUP_KEY, type SmokedGroupContext } from "./types.js";
@@ -149,7 +150,9 @@ const context: SmokedGroupContext = {
 			members.value = members.value.filter((x) => x !== m);
 		};
 	},
-	isTabStop: (el) => tabStop.value === el,
+	// Before any item registers (server render, first client render) every
+	// item is a tab stop, so the toolbar is never unreachable.
+	isTabStop: (el) => tabStop.value === null || tabStop.value === el,
 	isOverflow: (el) => overflow.value.has(el),
 	focused(el) {
 		active.value = el;
@@ -176,14 +179,32 @@ function boxes(list: Member[]): SmokedGroupRect[] {
 	}));
 }
 
+/**
+ * The glass members and their boxes in visual order along the axis. DOM
+ * order is not visual order in a right-to-left row, under CSS `order`, or
+ * after a keyed reorder.
+ */
+function placed() {
+	const pool = glassMembers.value;
+	const all = boxes(pool);
+	const order = visualOrder(all, props.orientation);
+	return { list: order.map((i) => pool[i]!), raw: order.map((i) => all[i]!) };
+}
+
+/** The corner radius comes from the host's CSS, which follows `orientation` and `class`. */
+function readRadius() {
+	const host = rootRef.value;
+	if (host) radius = parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0;
+}
+
 function layout() {
 	if (!innerRef.value) return;
-	const list = glassMembers.value;
-	const raw = boxes(list);
+	readRadius();
+	const { list, raw } = placed();
 	// The overlap covers the corner radius the shader will actually draw.
 	const overlap = Math.min(radius, ...raw.map((b) => Math.min(b.width, b.height) / 2));
 	const rects = memberRects(raw, props.orientation, overlap);
-	list.forEach((m, i) => shapes.get(m.el)?.update({ rect: rects[i] }));
+	list.forEach((m, i) => shapes.get(m.el)?.update({ rect: rects[i], radius }));
 }
 
 function clearTimers() {
@@ -195,10 +216,9 @@ function clearTimers() {
 function travel(from: HTMLElement, clientX?: number, clientY?: number) {
 	const host = rootRef.value;
 	if (reducedMotion.value || !host) return;
-	const list = glassMembers.value;
+	const { list, raw } = placed();
 	const index = list.findIndex((m) => m.el === from);
 	if (index < 0 || list[index]!.disabled()) return;
-	const raw = boxes(list);
 	const hr = host.getBoundingClientRect();
 	const b = raw[index]!;
 	const x = clientX === undefined ? b.x + b.width / 2 : clientX - hr.left;
@@ -236,7 +256,7 @@ onMounted(() => {
 		reducedMotion: reducedMotion.value,
 	});
 	if (!v) return;
-	radius = parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0;
+	readRadius();
 
 	const hoverAll = (on: boolean) => {
 		for (const s of shapes.values()) s.hover(on);
@@ -288,6 +308,7 @@ watch(
 	[view, glassMembers, () => props.glow, () => glassMembers.value.map((m) => m.disabled())],
 	([v, list, tint, disabled]) => {
 		if (!v) return;
+		readRadius();
 		const keep = new Set(list.map((m) => m.el));
 		for (const [el, s] of shapes) {
 			if (!keep.has(el)) {
@@ -326,8 +347,20 @@ watch(
 	{ flush: "post" }
 );
 
-// Orientation changes the joints: lay the rects out again.
-watch(() => props.orientation, layout, { flush: "post" });
+// Orientation and class change the corner radius and the joints: lay out again.
+watch([() => props.orientation, () => props.class], layout, { flush: "post" });
+
+// A keyed reorder moves the items without re-registering them: lay out again.
+watch(
+	[view, innerRef],
+	([v, inner], _prev, onCleanup) => {
+		if (!v || !inner || typeof MutationObserver === "undefined") return;
+		const mo = new MutationObserver(() => layout());
+		mo.observe(inner, { childList: true });
+		onCleanup(() => mo.disconnect());
+	},
+	{ flush: "post" }
+);
 
 // ---- toolbar keys ------------------------------------------------------------
 
@@ -423,7 +456,7 @@ const rootAttrs = computed(() => ({
 .fancy-smoked-group[data-orientation="horizontal"]
 	.fancy-smoked-group-inner
 	> :deep([data-smoked-group-item] + [data-smoked-group-item])::before {
-	left: 0;
+	inset-inline-start: 0;
 	top: 30%;
 	bottom: 30%;
 	width: 1px;

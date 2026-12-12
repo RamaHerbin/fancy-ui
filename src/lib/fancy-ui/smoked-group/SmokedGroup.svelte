@@ -28,7 +28,7 @@
 		 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
 		 */
 		backdrop?: GlassBackdrop;
-		/** Additional CSS classes. Set the corner radius here (`rounded-*`), read once on mount. */
+		/** Additional CSS classes. Set the corner radius here (`rounded-*`). */
 		class?: string;
 		/** The root element. */
 		ref?: HTMLDivElement | null;
@@ -53,6 +53,7 @@
 		SMOKED_GROUP_MAX_MEMBERS,
 		SMOKED_GROUP_TRAVEL_HOLD,
 		travelPlan,
+		visualOrder,
 		type SmokedGroupRect,
 	} from "./smoked-group-core.js";
 	import { SMOKED_GROUP_KEY, type SmokedGroupContext } from "./types.js";
@@ -130,7 +131,9 @@
 			untrack(() => (members = [...members, m]));
 			return () => untrack(() => (members = members.filter((x) => x !== m)));
 		},
-		isTabStop: (el) => tabStop === el,
+		// Before any item registers (server render, first client render) every
+		// item is a tab stop, so the toolbar is never unreachable.
+		isTabStop: (el) => tabStop === null || tabStop === el,
 		isOverflow: (el) => overflow.has(el),
 		focused(el) {
 			active = el;
@@ -155,13 +158,30 @@
 		}));
 	}
 
+	/**
+	 * The glass members and their boxes in visual order along the axis. DOM
+	 * order is not visual order in a right-to-left row, under CSS `order`, or
+	 * after a keyed reorder.
+	 */
+	function placed() {
+		const pool = glassMembers;
+		const all = boxes(pool);
+		const order = visualOrder(all, orientation);
+		return { list: order.map((i) => pool[i]!), raw: order.map((i) => all[i]!) };
+	}
+
+	/** The corner radius comes from the host's CSS, which follows `orientation` and `class`. */
+	function readRadius() {
+		if (ref) radius = parseFloat(getComputedStyle(ref).borderTopLeftRadius) || 0;
+	}
+
 	function layout() {
-		const list = glassMembers;
-		const raw = boxes(list);
+		readRadius();
+		const { list, raw } = placed();
 		// The overlap covers the corner radius the shader will actually draw.
 		const overlap = Math.min(radius, ...raw.map((b) => Math.min(b.width, b.height) / 2));
 		const rects = memberRects(raw, orientation, overlap);
-		list.forEach((m, i) => shapes.get(m.el)?.update({ rect: rects[i] }));
+		list.forEach((m, i) => shapes.get(m.el)?.update({ rect: rects[i], radius }));
 	}
 
 	function clearTimers() {
@@ -172,10 +192,9 @@
 	/** Relay the press light from member `from` across the others. */
 	function travel(from: HTMLElement, clientX?: number, clientY?: number) {
 		if (reduced.current || !ref) return;
-		const list = glassMembers;
+		const { list, raw } = placed();
 		const index = list.findIndex((m) => m.el === from);
 		if (index < 0 || list[index]!.disabled()) return;
-		const raw = boxes(list);
 		const hr = ref.getBoundingClientRect();
 		const b = raw[index]!;
 		const x = clientX === undefined ? b.x + b.width / 2 : clientX - hr.left;
@@ -206,7 +225,7 @@
 			attachGlass({ host, canvas, inner, backdrop, union: 0, reducedMotion: reduced.current })
 		);
 		if (!v) return;
-		radius = parseFloat(getComputedStyle(host).borderTopLeftRadius) || 0;
+		readRadius();
 
 		const hoverAll = (on: boolean) => {
 			for (const s of shapes.values()) s.hover(on);
@@ -256,7 +275,11 @@
 		const list = glassMembers;
 		const tint = glow;
 		const disabled = list.map((m) => m.disabled());
+		// Orientation and class change the corner radius and the joints.
+		void orientation;
+		void className;
 		untrack(() => {
+			readRadius();
 			const keep = new Set(list.map((m) => m.el));
 			for (const [el, s] of shapes) {
 				if (!keep.has(el)) {
@@ -281,6 +304,14 @@
 		const ro = new ResizeObserver(() => layout());
 		for (const m of list) ro.observe(m.el);
 		return () => ro.disconnect();
+	});
+
+	// A keyed reorder moves the items without re-registering them: lay out again.
+	$effect(() => {
+		if (!view || !inner || typeof MutationObserver === "undefined") return;
+		const mo = new MutationObserver(() => layout());
+		mo.observe(inner, { childList: true });
+		return () => mo.disconnect();
 	});
 
 	$effect(() => {
@@ -372,7 +403,7 @@
 	.fancy-smoked-group[data-orientation="horizontal"]
 		.fancy-smoked-group-inner
 		> :global([data-smoked-group-item] + [data-smoked-group-item])::before {
-		left: 0;
+		inset-inline-start: 0;
 		top: 30%;
 		bottom: 30%;
 		width: 1px;

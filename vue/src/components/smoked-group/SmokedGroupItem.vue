@@ -41,11 +41,7 @@ const group = SMOKED_GROUP_KEY.useOptional();
 const size = computed(() => group?.size ?? "md");
 const overflow = computed(() => !group || (el.value ? group.isOverflow(el.value) : false));
 const tabindex = computed(() =>
-	group?.toolbar
-		? el.value && group.isTabStop(el.value)
-			? 0
-			: -1
-		: (attrs.tabindex ?? attrs.tabIndex)
+	group?.toolbar ? (group.isTabStop(el.value) ? 0 : -1) : (attrs.tabindex ?? attrs.tabIndex)
 );
 
 let leave: (() => void) | null = null;
@@ -125,8 +121,11 @@ function buttonAttrs(): Record<string, unknown> {
 	pointer-events: none;
 }
 
-.fancy-smoked-group-item:hover:not(:disabled)::after {
-	opacity: 1;
+/* Pointer hover only: a tap leaves :hover stuck on touch screens. */
+@media (hover: hover) and (pointer: fine) {
+	.fancy-smoked-group-item:hover:not(:disabled)::after {
+		opacity: 1;
+	}
 }
 
 /* The ring sits inside the item, where it is always over dark glass. */

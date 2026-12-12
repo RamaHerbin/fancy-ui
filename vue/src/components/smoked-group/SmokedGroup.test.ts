@@ -44,6 +44,7 @@ const Harness = defineComponent({
 		toolbar: { type: Boolean, default: false },
 		orientation: { type: String as PropType<SmokedGroupOrientation>, default: undefined },
 		glow: { type: String, default: undefined },
+		rootStyle: { type: String, default: undefined },
 	},
 	setup(props) {
 		return () =>
@@ -54,6 +55,7 @@ const Harness = defineComponent({
 					toolbar: props.toolbar,
 					orientation: props.orientation,
 					glow: props.glow,
+					style: props.rootStyle,
 				},
 				{
 					default: () =>
@@ -97,6 +99,54 @@ describe("SmokedGroup", () => {
 			expect(b.localName).toBe("button");
 			expect(b.getAttribute("type")).toBe("button");
 			expect(b.hasAttribute("tabindex")).toBe(false);
+		}
+	});
+
+	it("keeps a toolbar reachable by Tab in server markup", async () => {
+		const html = await renderToString(createSSRApp(Harness, { toolbar: true }));
+		expect(html).toContain('role="toolbar"');
+		expect(html).toMatch(/<button[^>]*tabindex="0"/);
+	});
+
+	it("reads the corner radius again when the orientation changes", async () => {
+		const { rerender } = render(Harness);
+		await nextTick();
+		await rerender({ orientation: "vertical", rootStyle: "border-top-left-radius: 22px" });
+		await nextTick();
+		for (const s of shapes) {
+			expect(s.update).toHaveBeenLastCalledWith(expect.objectContaining({ radius: 22 }));
+		}
+	});
+
+	it("lays the members out in visual order in a right-to-left row", async () => {
+		// "Item i" sits at x = 200 - 100 i: DOM item 0 is the rightmost box.
+		const at = (el: HTMLElement) => /^Item (\d)$/.exec(el.textContent?.trim() ?? "")?.[1];
+		const left = vi.spyOn(HTMLElement.prototype, "offsetLeft", "get").mockImplementation(function (
+			this: HTMLElement
+		) {
+			const i = at(this);
+			return i === undefined ? 0 : 200 - 100 * Number(i);
+		});
+		const width = vi
+			.spyOn(HTMLElement.prototype, "offsetWidth", "get")
+			.mockImplementation(function (this: HTMLElement) {
+				return at(this) === undefined ? 300 : 100;
+			});
+		const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(44);
+		try {
+			render(Harness, { props: { rootStyle: "border-top-left-radius: 22px" } });
+			await nextTick();
+			const rect = (s: (typeof shapes)[number]) =>
+				s.update.mock.calls
+					.map((c) => (c[0] as { rect?: unknown }).rect)
+					.filter(Boolean)
+					.at(-1);
+			expect(rect(shapes[0]!)).toEqual({ x: 178, y: 0, width: 122, height: 44 });
+			expect(rect(shapes[2]!)).toEqual({ x: 0, y: 0, width: 122, height: 44 });
+		} finally {
+			left.mockRestore();
+			width.mockRestore();
+			height.mockRestore();
 		}
 	});
 
