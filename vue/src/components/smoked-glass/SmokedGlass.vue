@@ -13,10 +13,14 @@ export interface SmokedGlassProps {
 	glow?: string;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` element
-	 * on the page (sampled where it sits), or a detached image/canvas/bitmap (covers the glass).
+	 * on the page (sampled where it sits), a detached image/canvas/bitmap (covers the glass), or a
+	 * provider object `{ paint, subscribe? }` that paints the backdrop itself.
 	 */
 	backdrop?: SmokedGlassBackdrop;
-	/** Swell on hover and light up on press. */
+	/**
+	 * Swell on hover and light up on press. Space / Enter light it only while the root itself
+	 * has focus: give it a `role` and `tabindex` when it acts as a control.
+	 */
 	interactive?: boolean;
 	/** Additional CSS classes. Set the corner radius here (`rounded-*`). */
 	class?: HTMLAttributes["class"];
@@ -51,6 +55,8 @@ defineSlots<{ default?: () => unknown }>();
 const rootRef = useTemplateRef<HTMLDivElement>("root");
 const canvasRef = useTemplateRef<HTMLCanvasElement>("canvas");
 const innerRef = useTemplateRef<HTMLDivElement>("inner");
+
+defineExpose({ ref: rootRef });
 
 // Shallow refs: the engine objects hold DOM nodes and GL state, never made reactive.
 const view = shallowRef<GlassView | null>(null);

@@ -1,4 +1,5 @@
 import { cleanup, render } from "@testing-library/vue";
+import { mount } from "@vue/test-utils";
 import { renderToString } from "vue/server-renderer";
 import { createSSRApp, nextTick } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -112,6 +113,14 @@ describe("SmokedGlass", () => {
 		const root = container.querySelector(".fancy-smoked-glass")!;
 		expect(root.hasAttribute("data-glass")).toBe(false);
 		expect(view.addShape).not.toHaveBeenCalled();
+	});
+
+	it("exposes the root element as `ref`", () => {
+		const wrapper = mount(SmokedGlass, { attachTo: document.body });
+		const vm = wrapper.vm as unknown as { ref: HTMLDivElement | null };
+		expect(vm.ref).toBe(wrapper.element);
+		expect(vm.ref?.classList.contains("fancy-smoked-glass")).toBe(true);
+		wrapper.unmount();
 	});
 
 	it("merges the class prop and passes other attributes to the root", () => {

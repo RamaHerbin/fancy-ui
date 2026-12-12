@@ -7323,7 +7323,7 @@
 		"effort": "high",
 		"complexity": "webgl",
 		"deps": {
-			"internals": [],
+			"internals": ["glass-engine"],
 			"motion": ["media-query"],
 			"sound": false,
 			"components": []
@@ -7347,7 +7347,7 @@
 		"testFiles": ["SmokedGlass.test.ts"],
 		"svelteFiles": 1,
 		"bindables": ["ref"],
-		"exposesRef": false,
+		"exposesRef": true,
 		"slotsWithParams": [],
 		"restSpread": true,
 		"multiRoot": false,
@@ -7358,7 +7358,6 @@
 		"sharedCores": ["glass-engine.ts", "glass-shader.ts", "glass-spring.ts"],
 		"attempts": 1,
 		"divergences": [
-			"There is no bindable `ref` prop and no exposed root element: Vue has no equivalent, and the surface is reached through a template ref on the component's root as usual.",
 			"Extra attributes reach the root through `inheritAttrs: false` and `v-bind=\"$attrs\"` instead of a rest spread; the snippet `children` is the default slot."
 		],
 		"minors": [],

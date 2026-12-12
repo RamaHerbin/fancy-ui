@@ -402,7 +402,6 @@ Components are named by their exported Vue name.
 - **toast**: The entrance and exit move from `<Toast>` to `<Toaster>`: a `<Toast>` rendered directly by a consumer paints at rest and no longer animates itself in or out. Through `<Toaster>` the motion is unchanged — same preset, 300ms/8px arrival, 200ms/4px departure, same reduced-motion collapse (parity with the React port).
 - **tool-call**: The auto-open for a failure is keyed on the `call.status` VALUE, not on the `call` object identity: handing the card a fresh `call` object whose status is still `"error"` does not re-fire the auto-open. Observable only when a consumer drives `open` from outside AND re-creates the `call` object (same as the React port).
 - **tooltip**: the tooltip appends its id to the trigger's existing `aria-describedby` list and removes only that id on close, instead of overwriting the attribute and then deleting it; it also rewires its listeners and `aria-describedby` onto a replacement trigger when the slot swaps its first element (upstream fixes, Svelte parity pending).
-- **smoked-glass**: There is no bindable `ref` prop and no exposed root element: Vue has no equivalent, and the surface is reached through a template ref on the component's root as usual.
 - **smoked-glass**: Extra attributes reach the root through `inheritAttrs: false` and `v-bind="$attrs"` instead of a rest spread; the snippet `children` is the default slot.
 
 ## Tech Stack

@@ -1,4 +1,4 @@
-import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../utils.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
@@ -25,10 +25,14 @@ export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 	glow?: string;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` element
-	 * on the page (sampled where it sits), or a detached image/canvas/bitmap (covers the glass).
+	 * on the page (sampled where it sits), a detached image/canvas/bitmap (covers the glass), or a
+	 * provider object `{ paint, subscribe? }` that paints the backdrop itself.
 	 */
 	backdrop?: SmokedGlassBackdrop;
-	/** Swell on hover and light up on press. */
+	/**
+	 * Swell on hover and light up on press. Space / Enter light it only while the root itself
+	 * has focus: give it a `role` and `tabindex` when it acts as a control.
+	 */
 	interactive?: boolean;
 	/** Additional CSS classes. Set the corner radius here (`rounded-*`). */
 	className?: string;
