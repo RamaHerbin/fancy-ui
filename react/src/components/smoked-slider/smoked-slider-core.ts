@@ -50,6 +50,33 @@ export function sliderClamp(value: number, min: number, max: number): number {
 	return Math.min(hi, Math.max(lo, num(value, lo)));
 }
 
+/** Digits after the decimal point in `n`, exponent notation included. */
+function decimals(n: number): number {
+	const [mantissa = "", exponent] = String(n).toLowerCase().split("e");
+	const frac = mantissa.split(".")[1]?.length ?? 0;
+	return Math.max(0, frac - Number(exponent ?? 0));
+}
+
+/**
+ * `value` on the step grid, as a native range input rounds it: clamped to
+ * `[min, max]`, rounded to the nearest `min + n·step` (a tie goes up), and
+ * never past the last step that fits under `max`. A `step` that is not a
+ * positive number counts as 1, as the browser's default. The result is
+ * rounded to the decimals of `min` and `step`, so `0.1 + 0.2` lands on `0.3`.
+ */
+export function sliderSnap(value: number, min: number, max: number, step: number): number {
+	const lo = num(min, 0);
+	const hi = Math.max(lo, num(max, lo));
+	const s = Number.isFinite(step) && step > 0 ? step : 1;
+	const v = sliderClamp(value, lo, hi);
+	let n = Math.round((v - lo) / s);
+	// A tiny tolerance so a float quotient such as 2.9999999999999996 counts as 3.
+	const last = Math.floor((hi - lo) / s + 1e-9);
+	if (n > last) n = last;
+	const places = Math.min(20, Math.max(decimals(lo), decimals(s)));
+	return Number((lo + n * s).toFixed(places));
+}
+
 /** Where `value` sits between `min` and `max`, 0..1 (0 for an empty range). */
 export function sliderFraction(value: number, min: number, max: number): number {
 	const lo = num(min, 0);

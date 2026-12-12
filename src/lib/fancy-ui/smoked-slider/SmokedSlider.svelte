@@ -57,10 +57,10 @@
 		SLIDER_MOVE_SPRING,
 		SLIDER_OPEN_SPRING,
 		SLIDER_THUMB,
-		sliderClamp,
 		sliderFillRect,
 		sliderFraction,
 		sliderPhysicalX,
+		sliderSnap,
 		sliderThumbOffset,
 		sliderThumbRect,
 		sliderTrackRect,
@@ -105,8 +105,10 @@
 	const effectiveDisabled = $derived(field?.disabled ?? disabled);
 	const effectiveInvalid = $derived(field?.invalid ?? false);
 
-	const clampedValue = $derived(sliderClamp(value, min, max));
-	const fraction = $derived(sliderFraction(clampedValue, min, max));
+	// On the step grid, as the native input rounds it: the thumb, aria-valuenow
+	// and the label then agree with the value a form submits.
+	const snappedValue = $derived(sliderSnap(value, min, max, step));
+	const fraction = $derived(sliderFraction(snappedValue, min, max));
 	const glowRgb = $derived(
 		resolveGlassHue(glow)
 			.map((c) => Math.round(c * 255))
@@ -114,14 +116,46 @@
 	);
 	const glowColor = $derived(`rgb(${glowRgb})`);
 
-	// Corrects a bound value left out of range (or by a shrinking max), as Slider does.
+	// Corrects a bound value left out of range (or by a shrinking max), as Slider
+	// does, or off the step grid (or by a changed step).
 	$effect(() => {
 		const current = untrack(() => value);
-		const clamped = sliderClamp(current, min, max);
-		if (clamped !== current) {
-			value = clamped;
-			onValueChange?.(clamped);
+		const snapped = sliderSnap(current, min, max, step);
+		if (snapped !== current) {
+			value = snapped;
+			onValueChange?.(snapped);
 		}
+	});
+
+	/** The value a form reset returns to: the one the slider was created with. */
+	const initialValue = untrack(() => sliderSnap(value, min, max, step));
+
+	// A form reset puts the native input back on its default value and fires no
+	// input event. The default is set to the authored value (the browser's own
+	// is the midpoint), and the reset value is read back once the reset has run.
+	$effect(() => {
+		const input = ref;
+		if (!input) return;
+		untrack(() => {
+			input.defaultValue = String(initialValue);
+		});
+		const form = input.form;
+		if (!form) return;
+		let timer = 0;
+		const onReset = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				const next = sliderSnap(Number(input.value), min, max, step);
+				if (next === untrack(() => value)) return;
+				value = next;
+				onValueChange?.(next);
+			}, 0);
+		};
+		form.addEventListener("reset", onReset);
+		return () => {
+			clearTimeout(timer);
+			form.removeEventListener("reset", onReset);
+		};
 	});
 
 	let host: HTMLDivElement;
@@ -437,7 +471,7 @@
 >
 	{#if showValue}
 		<!-- Decorative: the input's own aria-valuenow carries the number. -->
-		<span class="fancy-smoked-slider-value" aria-hidden="true">{clampedValue}</span>
+		<span class="fancy-smoked-slider-value" aria-hidden="true">{snappedValue}</span>
 	{/if}
 	<div
 		bind:this={host}
@@ -465,14 +499,14 @@
 			{min}
 			{max}
 			{step}
-			value={clampedValue}
+			value={snappedValue}
 			disabled={effectiveDisabled}
 			aria-describedby={[field?.describedBy, ariaDescribedby].filter(Boolean).join(" ") ||
 				undefined}
 			aria-invalid={effectiveInvalid ? "true" : ariaInvalid}
 			aria-valuemin={min}
 			aria-valuemax={max}
-			aria-valuenow={clampedValue}
+			aria-valuenow={snappedValue}
 			aria-label={label ?? ariaLabel}
 			oninput={handleInput}
 			onchange={handleChange}

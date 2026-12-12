@@ -191,6 +191,41 @@ describe("SmokedSlider", () => {
 		expect(onValueChange).toHaveBeenCalledWith(100);
 	});
 
+	it("snaps a value off the step grid, as the native input does", async () => {
+		const onValueChange = vi.fn();
+		const { container } = render(SmokedSlider, {
+			props: { label: "V", value: 51, step: 25, showValue: true, onValueChange },
+		});
+		await nextTick();
+		const el = input(container);
+		expect(el.value).toBe("50");
+		expect(el.getAttribute("aria-valuenow")).toBe("50");
+		expect(container.querySelector(".fancy-smoked-slider-value")!.textContent).toBe("50");
+		expect(onValueChange).toHaveBeenCalledWith(50);
+	});
+
+	it("follows a form reset back to the authored value", async () => {
+		const form = document.body.appendChild(document.createElement("form"));
+		const onValueChange = vi.fn();
+		const { container } = render(SmokedSlider, {
+			container: form,
+			props: { label: "V", name: "level", onValueChange },
+		});
+		const el = input(container);
+		el.value = "100";
+		await fireEvent.input(el);
+		await nextTick();
+		expect(el.getAttribute("aria-valuenow")).toBe("100");
+		form.reset();
+		await new Promise((r) => setTimeout(r, 0));
+		await nextTick();
+		expect(el.value).toBe("0");
+		expect(new FormData(form).get("level")).toBe("0");
+		expect(el.getAttribute("aria-valuenow")).toBe("0");
+		expect(onValueChange).toHaveBeenLastCalledWith(0);
+		form.remove();
+	});
+
 	it("shows the value, hidden from assistive tech", () => {
 		const { container } = render(SmokedSlider, {
 			props: { label: "V", value: 3, showValue: true },

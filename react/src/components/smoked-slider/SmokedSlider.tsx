@@ -24,10 +24,10 @@ import {
 	SLIDER_MOVE_SPRING,
 	SLIDER_OPEN_SPRING,
 	SLIDER_THUMB,
-	sliderClamp,
 	sliderFillRect,
 	sliderFraction,
 	sliderPhysicalX,
+	sliderSnap,
 	sliderThumbOffset,
 	sliderThumbRect,
 	sliderTrackRect,
@@ -147,31 +147,61 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 	const effectiveDisabled = field?.disabled ?? disabled;
 	const effectiveInvalid = field?.invalid ?? false;
 
-	const clampedValue = sliderClamp(value, min, max);
-	const fraction = sliderFraction(clampedValue, min, max);
+	// On the step grid, as the native input rounds it: the thumb, aria-valuenow
+	// and the label then agree with the value a form submits.
+	const snappedValue = sliderSnap(value, min, max, step);
+	const fraction = sliderFraction(snappedValue, min, max);
 	const glowRgb = resolveGlassHue(glow)
 		.map((c) => Math.round(c * 255))
 		.join(" ");
 	const glowColor = `rgb(${glowRgb})`;
 
-	// Corrects a value left out of range (or by a shrinking max), as Slider does.
-	// Read through a mirror so only `min` and `max` re-run it; the clamp is
-	// computed in the effect body, never inside a state updater.
+	// Corrects a value left out of range (or by a shrinking max), as Slider does,
+	// or off the step grid (or by a changed step). Read through a mirror so only
+	// `min`, `max` and `step` re-run it; the snap is computed in the effect body,
+	// never inside a state updater.
 	const valueRef = useRef(value);
 	valueRef.current = value;
 	useEffect(() => {
 		const current = valueRef.current;
-		const clamped = sliderClamp(current, min, max);
-		if (clamped !== current) {
-			valueRef.current = clamped;
-			setValue(clamped);
-			onValueChange?.(clamped);
+		const snapped = sliderSnap(current, min, max, step);
+		if (snapped !== current) {
+			valueRef.current = snapped;
+			setValue(snapped);
+			onValueChange?.(snapped);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [min, max]);
+	}, [min, max, step]);
 
 	const wrapRef = useRef<HTMLDivElement>(null);
 	const hostRef = useRef<HTMLDivElement>(null);
+
+	// A form reset puts the native input back on its default value and fires no
+	// input event; the value attribute follows the rendered value, so the reset
+	// alone would leave the slider where it is. Once the reset has run, the
+	// slider returns to the value it was created with, as a native input would.
+	const [initialValue] = useState(() => sliderSnap(valueProp, min, max, step));
+	const resetRef = useLiveRef({ initialValue, onValueChange });
+	useEffect(() => {
+		const form = hostRef.current?.querySelector("input")?.form;
+		if (!form) return;
+		let timer = 0;
+		const onReset = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				const { initialValue: next, onValueChange: notify } = resetRef.current;
+				if (next === valueRef.current) return;
+				valueRef.current = next;
+				setValue(next);
+				notify?.(next);
+			}, 0);
+		};
+		form.addEventListener("reset", onReset);
+		return () => {
+			clearTimeout(timer);
+			form.removeEventListener("reset", onReset);
+		};
+	}, [resetRef]);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const [view, setView] = useState<GlassView | null>(null);
 	const apiRef = useRef<SliderApi | null>(null);
@@ -496,7 +526,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 			{showValue && (
 				// Decorative: the input's own aria-valuenow carries the number.
 				<span className="fancy-smoked-slider-value" aria-hidden="true">
-					{clampedValue}
+					{snappedValue}
 				</span>
 			)}
 			<div
@@ -529,7 +559,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 					min={min}
 					max={max}
 					step={step}
-					value={clampedValue}
+					value={snappedValue}
 					disabled={effectiveDisabled}
 					aria-describedby={
 						[field?.describedBy, ariaDescribedby].filter(Boolean).join(" ") || undefined
@@ -537,7 +567,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 					aria-invalid={effectiveInvalid ? "true" : ariaInvalid}
 					aria-valuemin={min}
 					aria-valuemax={max}
-					aria-valuenow={clampedValue}
+					aria-valuenow={snappedValue}
 					aria-label={label ?? ariaLabel}
 					onChange={handleInput}
 					onPointerDown={handlePointerDown}

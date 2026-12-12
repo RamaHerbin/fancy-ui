@@ -66,10 +66,10 @@ import {
 	SLIDER_MOVE_SPRING,
 	SLIDER_OPEN_SPRING,
 	SLIDER_THUMB,
-	sliderClamp,
 	sliderFillRect,
 	sliderFraction,
 	sliderPhysicalX,
+	sliderSnap,
 	sliderThumbOffset,
 	sliderThumbRect,
 	sliderTrackRect,
@@ -117,8 +117,10 @@ const effectiveId = computed(() => field?.controlId ?? id);
 const effectiveDisabled = computed(() => field?.disabled ?? disabled);
 const effectiveInvalid = computed(() => field?.invalid ?? false);
 
-const clampedValue = computed(() => sliderClamp(value.value, min, max));
-const fraction = computed(() => sliderFraction(clampedValue.value, min, max));
+// On the step grid, as the native input rounds it: the thumb, aria-valuenow
+// and the label then agree with the value a form submits.
+const snappedValue = computed(() => sliderSnap(value.value, min, max, step));
+const fraction = computed(() => sliderFraction(snappedValue.value, min, max));
 const glowRgb = computed(() =>
 	resolveGlassHue(glow)
 		.map((c) => Math.round(c * 255))
@@ -127,18 +129,46 @@ const glowRgb = computed(() =>
 const glowColor = computed(() => `rgb(${glowRgb.value})`);
 
 // Corrects a bound value left out of range (or by a shrinking max), as Slider
-// does. `value` is read inside the callback, which is untracked by
-// construction, so writing the model here can never make this run again.
+// does, or off the step grid (or by a changed step). `value` is read inside
+// the callback, which is untracked by construction, so writing the model here
+// can never make this run again.
 function clampModel() {
 	const current = value.value;
-	const clamped = sliderClamp(current, min, max);
-	if (clamped !== current) {
-		value.value = clamped;
-		onValueChange?.(clamped);
+	const snapped = sliderSnap(current, min, max, step);
+	if (snapped !== current) {
+		value.value = snapped;
+		onValueChange?.(snapped);
 	}
 }
 onMounted(clampModel);
-watch(() => [min, max], clampModel, { flush: "post" });
+watch(() => [min, max, step], clampModel, { flush: "post" });
+
+/** The value a form reset returns to: the one the slider was created with. */
+const initialValue = sliderSnap(value.value, min, max, step);
+
+// A form reset puts the native input back on its default value and fires no
+// input event; the value attribute follows the rendered value, so the reset
+// alone would leave the slider where it is. Once the reset has run, the
+// slider returns to the value it was created with, as a native input would.
+let resetForm: HTMLFormElement | null = null;
+let resetTimer = 0;
+function onFormReset() {
+	clearTimeout(resetTimer);
+	resetTimer = window.setTimeout(() => {
+		if (initialValue === value.value) return;
+		value.value = initialValue;
+		onValueChange?.(initialValue);
+	}, 0);
+}
+onMounted(() => {
+	resetForm = inputRef.value?.form ?? null;
+	resetForm?.addEventListener("reset", onFormReset);
+});
+onBeforeUnmount(() => {
+	clearTimeout(resetTimer);
+	resetForm?.removeEventListener("reset", onFormReset);
+	resetForm = null;
+});
 
 // Shallow refs: the engine objects hold DOM nodes and GL state, never made reactive.
 const view = shallowRef<GlassView | null>(null);
@@ -465,7 +495,7 @@ function handleLeave() {
 	>
 		<!-- Decorative: the input's own aria-valuenow carries the number. -->
 		<span v-if="showValue" class="fancy-smoked-slider-value" aria-hidden="true">{{
-			clampedValue
+			snappedValue
 		}}</span>
 		<div
 			ref="host"
@@ -493,7 +523,7 @@ function handleLeave() {
 				:min="min"
 				:max="max"
 				:step="step"
-				:value="clampedValue"
+				:value="snappedValue"
 				:disabled="effectiveDisabled"
 				:aria-describedby="
 					[field?.describedBy, attrs['aria-describedby']].filter(Boolean).join(' ') || undefined
@@ -503,7 +533,7 @@ function handleLeave() {
 				"
 				:aria-valuemin="min"
 				:aria-valuemax="max"
-				:aria-valuenow="clampedValue"
+				:aria-valuenow="snappedValue"
 				:aria-label="label ?? attrs['aria-label']"
 				@input="handleInput"
 				@change="handleChange"

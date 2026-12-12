@@ -9,6 +9,7 @@ import {
 	sliderFillRect,
 	sliderFraction,
 	sliderPhysicalX,
+	sliderSnap,
 	sliderThumbOffset,
 	sliderThumbRect,
 	sliderTrackRect,
@@ -23,6 +24,22 @@ describe("value maths", () => {
 		expect(sliderClamp(42, 0, 100)).toBe(42);
 		expect(sliderClamp(Number.NaN, 10, 20)).toBe(10);
 		expect(sliderClamp(5, 10, 0)).toBe(10);
+	});
+
+	it("snaps to the step grid as a native range input does", () => {
+		expect(sliderSnap(51, 0, 100, 25)).toBe(50);
+		expect(sliderSnap(62.5, 0, 100, 25)).toBe(75);
+		expect(sliderSnap(99, 0, 100, 25)).toBe(100);
+		expect(sliderSnap(7, 2, 12, 3)).toBe(8);
+		expect(sliderSnap(12, 2, 12, 3)).toBe(11);
+		expect(sliderSnap(0.30000000000000004, 0, 1, 0.1)).toBe(0.3);
+		expect(sliderSnap(0.29, 0, 0.3, 0.1)).toBe(0.3);
+		expect(sliderSnap(1.26, 0.05, 2, 0.1)).toBe(1.25);
+		expect(sliderSnap(150, 0, 100, 1)).toBe(100);
+		expect(sliderSnap(-5, 0, 100, 1)).toBe(0);
+		expect(sliderSnap(42.4, 0, 100, 0)).toBe(42);
+		expect(sliderSnap(42.4, 0, 100, Number.NaN)).toBe(42);
+		expect(sliderSnap(Number.NaN, 10, 20, 1)).toBe(10);
 	});
 
 	it("maps a value to its fraction of the range", () => {
