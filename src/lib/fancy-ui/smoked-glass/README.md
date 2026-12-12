@@ -1,0 +1,73 @@
+# SmokedGlass
+
+A slab of smoked, night-tinted glass you put content on. A thin ivory rim catches a light from the upper left, the bevel bends what is behind it, and with `interactive` the glass swells a little under the pointer and lights up from the press point in a house hue that spreads through its thickness and fades.
+
+It is the surface primitive of the smoked-glass family. Not to be confused with [FrostedGlass](../frosted-glass/README.md) (a blurred, rippled CSS surface) or [FrostGlass](../frost-glass/README.md) (ice forming on a pane).
+
+## Usage
+
+```svelte
+<script lang="ts">
+	import { SmokedGlass } from "fancy-ui-svelte";
+</script>
+
+<SmokedGlass class="max-w-sm rounded-3xl p-6" interactive glow="cyan">
+	<h3 class="text-lg font-semibold">Night shift</h3>
+	<p class="text-sm opacity-80">Ivory text stays readable over any backdrop.</p>
+</SmokedGlass>
+```
+
+```svelte
+<!-- Read a photo that sits behind the glass -->
+<script lang="ts">
+	let photo: HTMLImageElement | undefined = $state();
+</script>
+
+<div class="relative">
+	<img bind:this={photo} src="/lake.webp" alt="" class="h-80 w-full object-cover" />
+	<SmokedGlass backdrop={photo} class="absolute inset-x-6 bottom-6 rounded-2xl p-5">…</SmokedGlass>
+</div>
+```
+
+The root is `relative isolate` with `rounded-[20px]`; set your own radius with a `rounded-*` class (it is read once, on mount). Your content sets the size. Do not put `overflow: hidden` on the root or on a tight parent: the shadow is drawn up to 24 px outside the box.
+
+## Props
+
+| Prop          | Type                  | Default    | Description                                                                                     |
+| ------------- | --------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| `smoke`       | `number`              | `0.62`     | Smoke over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins |
+| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                |
+| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
+| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, an `<img>`/`<canvas>` on the page, or a detached image, canvas, `ImageBitmap`         |
+| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter)           |
+| `class`       | `string`              | `""`       | Additional CSS classes on the root                                                              |
+| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                           |
+| `children`    | `Snippet`             | —          | The surface's content                                                                           |
+
+Other attributes go to the root. Every prop is live.
+
+### Backdrop
+
+- `"none"`: flat smoke. Nothing behind the glass is read; cheapest.
+- An `<img>` or `<canvas>` element connected to the page: the engine reads the part of it that is really behind the glass, honouring its `object-fit`. If the image moves relative to the glass later (a scroll container, a layout change the glass did not see), the backdrop stays where it was read until the next resize of the glass.
+- A detached image or canvas, an `ImageBitmap` or an `OffscreenCanvas`: stretched to cover the glass.
+- A cross-origin image served without CORS cannot be read; the glass falls back to flat smoke and logs nothing.
+
+Reading the page itself behind the glass is planned for a later release.
+
+## Contrast
+
+The glass is always dark and the text on it ivory. The engine measures where the text sits; under it, the smoke is raised until whatever is behind stays dark enough for ivory text to keep at least 4.5:1, even over white. Away from the text and on the bevel the smoke relaxes, so a light page still reads through the edges.
+
+## Fallback, reduced motion, forced colours
+
+- Before the first frame, during SSR and without WebGL2, the root shows a CSS glass (smoke, hairline rim, `backdrop-filter` blur). The engine sets `data-glass="on"` on the root after its first frame, which turns the CSS glass off.
+- With `prefers-reduced-motion: reduce` springs snap: each change (hover, press, prop) draws exactly one frame and the loop sleeps.
+- In forced-colours mode the canvas is hidden and the root gets a system border and background.
+
+## Implementation notes
+
+- One WebGL2 context per document draws every smoked-glass surface (`_internals/glass/`). Each surface renders into a slot of a shared off-screen canvas and is copied into its own canvas with `drawImage`. The loop only runs while something moves; at rest no animation frame is requested.
+- The backdrop is painted once per change at quarter resolution, blurred by successive halvings (`frost`), and uploaded as a texture. Nothing is read per frame.
+- The shape is a rounded box (signed distance field) with a quarter-circle bevel; the bevel's slope is the surface normal used for refraction, the rim, the upper-left light and a faint lower catch-light.
+- Springs are closed-form (frequency + damping ratio), so motion does not depend on the frame rate.

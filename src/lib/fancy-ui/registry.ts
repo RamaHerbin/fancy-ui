@@ -3982,6 +3982,61 @@ export const registry: Record<string, ComponentMeta> = {
 		slots: [{ name: "children", description: "The pane's content" }],
 	},
 
+	"smoked-glass": {
+		name: "SmokedGlass",
+		slug: "smoked-glass",
+		description:
+			"A slab of smoked night glass with a thin ivory rim that bends what is behind it and lights up from the press point",
+		category: "cards",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "shader", "card", "surface", "dark", "interactive"],
+		props: [
+			{
+				name: "smoke",
+				type: "number",
+				default: "0.62",
+				description:
+					"Smoke over what is behind the glass, 0..1. Never below 0.44; under text the 4.5:1 contrast floor wins",
+			},
+			{
+				name: "frost",
+				type: "number",
+				default: "0.5",
+				description: "How much the backdrop is frosted (blurred), 0..1",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas',
+				default: '"none"',
+				description:
+					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), or a detached image that covers the glass",
+			},
+			{
+				name: "interactive",
+				type: "boolean",
+				default: "false",
+				description:
+					"Swell on hover and light up from the press point (the centre for Space / Enter)",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element",
+			},
+		],
+		slots: [{ name: "children", description: "The surface's content" }],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",
