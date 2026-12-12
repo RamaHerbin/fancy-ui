@@ -56,7 +56,9 @@ describe("shipped files stay framework-free", () => {
 
 	it("no built dist file imports $app/ or $env/", (ctx) => {
 		if (!existsSync(join(root, "dist"))) {
-			console.info("[shipped-imports] dist/ not built — run `pnpm package` to check the output too.");
+			console.info(
+				"[shipped-imports] dist/ not built — run `pnpm package` to check the output too."
+			);
 			ctx.skip();
 			return;
 		}

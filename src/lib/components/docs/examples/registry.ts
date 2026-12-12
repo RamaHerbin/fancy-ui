@@ -656,6 +656,107 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-glass": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A smoked-glass card over a rich page: it reads the glows, rings and type behind it live. Hover it and press anywhere to light the glass.",
+		},
+		{
+			name: "OverPage",
+			title: "Over the Page",
+			description:
+				"A sticky glass bar over a scrolling feed, following the page live as it moves underneath.",
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The glass reads the photo that sits behind it and bends it at the rim.",
+		},
+		{
+			name: "Glow",
+			title: "Glow Hues",
+			description: "The six house hues as press light.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-tabs": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A glass lens slides to the option you pick and settles with a slight overshoot.",
+		},
+		{
+			name: "WithPanels",
+			title: "With Panels",
+			description:
+				"SmokedTabs only selects: pass id and controls in the options to tie each tab to its panel.",
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The track reads the photo behind it; the lens magnifies what it sits on.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"slide-to-confirm": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Drag the glass thumb to the end, or press it twice: once to arm, again to confirm.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "Submits its form once confirmed; the hidden input exists only after that.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the thumb starts on the right and slides left.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-button": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A smoked-glass button: it swells and leans toward the pointer, and a press lights it from where you pressed.",
+		},
+		{ name: "Sizes", title: "Sizes", description: "Small, medium and large." },
+		{
+			name: "States",
+			title: "Loading, Link and Disabled",
+			description: "A busy button that refuses clicks, an anchor with href, and a disabled button.",
+		},
+		{
+			name: "OverImage",
+			title: "Over a Photo",
+			description:
+				"The button reads the photo behind it and bends it at the rim; the smoke keeps the label readable.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-group": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Three buttons on one piece of glass; a press lights the pressed button and the light runs across the others.",
+		},
+		{
+			name: "Toolbar",
+			title: "Toolbar",
+			description:
+				"One tab stop, arrow keys between the enabled items; the disabled one is skipped.",
+		},
+		{ name: "Vertical", title: "Vertical", description: "The same glass body, stacked." },
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"frost-glass": [
 		{
 			name: "BasicUsage",
