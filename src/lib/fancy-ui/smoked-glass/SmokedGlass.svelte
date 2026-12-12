@@ -22,7 +22,7 @@
 		backdrop?: SmokedGlassBackdrop;
 		/**
 		 * With `backdrop="page"`: repaint once the page settles (`"settle"`), follow it live at most
-		 * 8 times a second (`"live"`), or only when you call `refresh()` (`"manual"`).
+		 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` (`"manual"`).
 		 */
 		refresh?: SmokedGlassRefresh;
 		/**
