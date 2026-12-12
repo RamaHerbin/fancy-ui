@@ -295,7 +295,7 @@
 
 	.fancy-smoked-tabs-tab {
 		color: rgb(242 241 236 / 0.62);
-		transition: color 180ms cubic-bezier(0.2, 0, 0, 1);
+		transition: color 180ms cubic-bezier(0.2, 0, 0, 1); /* off-token: a label colour fade tuned to the lens spring, between fast and exit */
 		-webkit-tap-highlight-color: transparent;
 	}
 

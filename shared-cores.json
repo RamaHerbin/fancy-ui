@@ -1241,5 +1241,25 @@
 			"react": "react/src/internals/glass/glass-spring.ts",
 			"vue": "vue/src/internals/glass/glass-spring.ts"
 		}
+	},
+	{
+		"id": "smoked-tabs/smoked-tabs-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-tabs/smoked-tabs-core.ts",
+			"react": "react/src/components/smoked-tabs/smoked-tabs-core.ts",
+			"vue": "vue/src/components/smoked-tabs/smoked-tabs-core.ts"
+		}
+	},
+	{
+		"id": "slide-to-confirm/slide-to-confirm-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/slide-to-confirm/slide-to-confirm-core.ts",
+			"react": "react/src/components/slide-to-confirm/slide-to-confirm-core.ts",
+			"vue": "vue/src/components/slide-to-confirm/slide-to-confirm-core.ts"
+		}
 	}
 ]

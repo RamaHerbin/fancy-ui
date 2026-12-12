@@ -6279,5 +6279,100 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-tabs",
+		"sveltePath": "src/lib/fancy-ui/smoked-tabs",
+		"reactPath": "react/src/components/smoked-tabs",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"media-query",
+				"use-live-ref",
+				"glass-engine",
+				"use-composed-refs",
+				"use-event-callback"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedTabs"],
+		"loc": 304,
+		"testFiles": ["SmokedTabs.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`.",
+			"The forwarded `ref` is the root `div`; a consumer `onKeyDown` runs before the internal handler, where the Svelte component's own handler overrides a consumer `onkeydown`.",
+			"The styles live in a sibling `smoked-tabs.css` imported by the component, with the Svelte scoped rules anchored under the root class."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "slide-to-confirm",
+		"sveltePath": "src/lib/fancy-ui/slide-to-confirm",
+		"reactPath": "react/src/components/slide-to-confirm",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "glass-engine"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"setTimeout",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SlideToConfirm"],
+		"loc": 601,
+		"testFiles": ["SlideToConfirm.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `ref` becomes a `SlideToConfirmHandle` (`reset()` and a read-only `element`) exposed through `useImperativeHandle`; the type is exported.",
+			"The styles live in a sibling `slide-to-confirm.css` imported by the component, with the Svelte scoped rules anchored under the root class.",
+			"`requestSubmit` runs from an effect once the hidden input has committed, where Svelte awaits `tick()`; the drag phase is kept in a ref for the synchronous state machine and mirrored in state for rendering."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

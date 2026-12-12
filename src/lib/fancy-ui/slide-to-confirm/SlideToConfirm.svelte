@@ -548,7 +548,7 @@
 
 	.fancy-slide-to-confirm-label {
 		color: rgb(242 241 236 / 0.78);
-		transition: color 200ms cubic-bezier(0.2, 0, 0, 1);
+		transition: color var(--ft-duration-exit, 200ms) cubic-bezier(0.2, 0, 0, 1); /* off-token: the curve matches the thumb spring, not a token curve */
 	}
 
 	.fancy-slide-to-confirm[data-state="armed"] .fancy-slide-to-confirm-label,
