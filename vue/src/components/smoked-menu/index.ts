@@ -21,5 +21,6 @@ export type { SmokedMenuRadioItemProps } from "./SmokedMenuRadioItem.vue";
 export type { SmokedMenuGroupProps } from "./SmokedMenuGroup.vue";
 export type { SmokedMenuLabelProps } from "./SmokedMenuLabel.vue";
 export type { SmokedMenuSeparatorProps } from "./SmokedMenuSeparator.vue";
+export type { SmokedMenuSubProps } from "./SmokedMenuSub.vue";
 export type { SmokedMenuSubTriggerProps } from "./SmokedMenuSubTrigger.vue";
 export type { SmokedMenuSubContentProps } from "./SmokedMenuSubContent.vue";

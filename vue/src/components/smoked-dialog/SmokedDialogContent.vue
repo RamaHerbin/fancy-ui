@@ -246,10 +246,22 @@ function finish(): void {
 
 // ---- glass ---------------------------------------------------------------
 
+// Detaches the pane's view once, whichever comes first: the pane leaving the
+// document or the component unmounting.
+let releaseGlass: (() => void) | null = null;
+function detachGlass(): void {
+	const release = releaseGlass;
+	releaseGlass = null;
+	release?.();
+}
+
+// `mounted` is a source as well as the three refs: on the Vue 3.5 floor the refs
+// inside the `v-if` are not reset when the pane unmounts, so they alone would
+// never re-run this and the view would outlive the pane.
 watch(
-	[host, canvas, inner],
-	([h, c, i], _prev, onCleanup) => {
-		if (!h || !c || !i) return;
+	[host, canvas, inner, mounted],
+	([h, c, i, isMounted], _prev, onCleanup) => {
+		if (!isMounted || !h || !c || !i) return;
 		const v = attachGlass({
 			host: h,
 			canvas: c,
@@ -261,14 +273,17 @@ watch(
 		const radius = parseFloat(getComputedStyle(h).borderTopLeftRadius) || 0;
 		shape = v.addShape(h, { kind: "body", radius, glow, swell: false, press: false });
 		view.value = v;
-		onCleanup(() => {
+		releaseGlass = () => {
 			view.value = null;
 			shape = null;
 			v.detach();
-		});
+		};
+		onCleanup(detachGlass);
 	},
 	{ flush: "post" }
 );
+
+onBeforeUnmount(detachGlass);
 
 watch(
 	[view, () => backdrop, reduced],
