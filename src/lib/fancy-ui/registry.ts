@@ -4044,6 +4044,175 @@ export const registry: Record<string, ComponentMeta> = {
 		slots: [{ name: "children", description: "The surface's content" }],
 	},
 
+	"smoked-tabs": {
+		name: "SmokedTabs",
+		slug: "smoked-tabs",
+		description:
+			"A smoked-glass segmented control whose selection is a raised glass lens that slides between options with a slight overshoot",
+		category: "navigation",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "tabs", "segmented", "lens", "navigation", "dark"],
+		props: [
+			{
+				name: "value",
+				type: "string",
+				default: "undefined",
+				description: "The selected option's value. Bindable",
+			},
+			{
+				name: "options",
+				type: "{ value: string; label: string; disabled?: boolean; id?: string; controls?: string }[]",
+				default: "[]",
+				description:
+					"The options, in order. id is given to the tab and controls is written to aria-controls, to tie a tab to its panel",
+			},
+			{
+				name: "onValueChange",
+				type: "(value: string) => void",
+				description: "Called with the new value whenever the selection changes",
+			},
+			{
+				name: "activation",
+				type: '"automatic" | "manual"',
+				default: '"automatic"',
+				description:
+					"automatic: the arrow keys select as they move focus. manual: they only move focus, Enter or Space selects",
+			},
+			{
+				name: "label",
+				type: "string",
+				default: "undefined",
+				description: "Accessible name of the tablist",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the tablist; set the corner radius here (rounded-*), read once on mount",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable tablist element",
+			},
+		],
+	},
+
+	"slide-to-confirm": {
+		name: "SlideToConfirm",
+		slug: "slide-to-confirm",
+		description:
+			"Drag a smoked-glass thumb to the end of its track to confirm, or press it twice; it springs back when released early",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "slider", "confirm", "drag", "button", "form", "dark"],
+		props: [
+			{
+				name: "label",
+				type: "string",
+				default: '"Slide to confirm"',
+				description: "Shown on the track and used as the thumb's accessible name",
+			},
+			{
+				name: "armedLabel",
+				type: "string",
+				default: '"Press again to confirm"',
+				description:
+					"Shown and announced after a first press of the thumb; the thumb disarms by itself after about 4 s",
+			},
+			{
+				name: "confirmLabel",
+				type: "string",
+				default: '"Confirmed"',
+				description: "Shown and announced once confirmed",
+			},
+			{
+				name: "onConfirm",
+				type: "() => void",
+				description: "Called once, when the control confirms",
+			},
+			{
+				name: "threshold",
+				type: "number",
+				default: "0.9",
+				description:
+					"Fraction of the travel past which a released drag confirms, 0.5..1; anything else falls back to 0.9",
+			},
+			{
+				name: "name",
+				type: "string",
+				default: "undefined",
+				description: "Form field name; a hidden input is rendered only once confirmed",
+			},
+			{
+				name: "value",
+				type: "string",
+				default: '"on"',
+				description: "Value of the hidden input",
+			},
+			{
+				name: "submitOnConfirm",
+				type: "boolean",
+				default: "false",
+				description: "Submit the enclosing form once confirmed (requestSubmit, so validation runs)",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Disables the thumb; an armed or dragged thumb returns to the start",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the track; set the width and the corner radius here (rounded-*)",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description:
+					"Bindable track element (the labelled group). The component itself exposes reset() through bind:this: it returns the thumb to the start and clears the confirmation",
+			},
+		],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",

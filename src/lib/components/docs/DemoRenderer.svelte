@@ -69,6 +69,8 @@
 	// of the generic single-tag usage.
 	export const skipDirectRender = new Set([
 		"smoked-glass",
+		"smoked-tabs",
+		"slide-to-confirm",
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",

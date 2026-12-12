@@ -674,6 +674,45 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-tabs": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A glass lens slides to the option you pick and settles with a slight overshoot.",
+		},
+		{
+			name: "WithPanels",
+			title: "With Panels",
+			description:
+				"SmokedTabs only selects: pass id and controls in the options to tie each tab to its panel.",
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The track reads the photo behind it; the lens magnifies what it sits on.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"slide-to-confirm": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Drag the glass thumb to the end, or press it twice: once to arm, again to confirm.",
+		},
+		{
+			name: "InForm",
+			title: "In a Form",
+			description: "Submits its form once confirmed; the hidden input exists only after that.",
+		},
+		{
+			name: "RightToLeft",
+			title: "Right to Left",
+			description: "In a right-to-left page the thumb starts on the right and slides left.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"frost-glass": [
 		{
 			name: "BasicUsage",
