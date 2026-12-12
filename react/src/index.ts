@@ -126,6 +126,8 @@ export * from "./components/smoked-input/index.js";
 export * from "./components/smoked-search/index.js";
 export * from "./components/smoked-badge/index.js";
 export * from "./components/smoked-action-button/index.js";
+export * from "./components/smoked-date-reel/index.js";
+export * from "./components/smoked-sweep/index.js";
 export * from "./components/slide-to-confirm/index.js";
 export * from "./components/ornament/index.js";
 export * from "./components/gift-reveal/index.js";
