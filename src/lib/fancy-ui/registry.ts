@@ -4102,10 +4102,10 @@ export const registry: Record<string, ComponentMeta> = {
 			},
 			{
 				name: "backdrop",
-				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
 				default: '"none"',
 				description:
-					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)",
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)',
 			},
 			{
 				name: "class",
@@ -4168,10 +4168,10 @@ export const registry: Record<string, ComponentMeta> = {
 			},
 			{
 				name: "backdrop",
-				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
 				default: '"none"',
 				description:
-					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)",
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)',
 			},
 			{
 				name: "class",
