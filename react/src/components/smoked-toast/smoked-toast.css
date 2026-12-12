@@ -1,0 +1,251 @@
+/* Anchored on the toaster class: the Svelte compiler scoped these rules, plain CSS
+   would leak them into every consumer element sharing a class name. */
+/* A fixed box at the anchored edge; only the toasts take the pointer. */
+.fancy-smoked-toaster {
+	width: min(388px, 100vw);
+	height: min(100dvh, 560px);
+	pointer-events: none;
+	color: #f2f1ec;
+}
+
+.fancy-smoked-toaster-canvas {
+	position: absolute;
+	inset: -24px;
+	width: calc(100% + 48px);
+	height: calc(100% + 48px);
+	z-index: -1;
+	pointer-events: none;
+}
+
+/* Keeps the stack open while the pointer crosses the gaps between toasts. */
+.fancy-smoked-toaster-hit {
+	position: absolute;
+	inset-inline: 16px;
+	pointer-events: auto;
+}
+
+.fancy-smoked-toaster-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast {
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: calc(100% - 32px);
+	border-radius: 18px;
+	transform-origin: 50% 0;
+	pointer-events: auto;
+	touch-action: pan-y;
+	overflow: hidden;
+	user-select: none;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-depth]:not([data-depth="0"]) {
+	pointer-events: none;
+}
+
+.fancy-smoked-toaster[data-expanded="true"] .fancy-smoked-toast:not([data-leaving]) {
+	pointer-events: auto;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-leaving] {
+	pointer-events: none;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-body {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 14px 12px 14px 16px;
+	transition: opacity var(--ft-duration-fast, 150ms)
+		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-visible="false"] .fancy-smoked-toast-body {
+	opacity: 0;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-visible="true"] .fancy-smoked-toast-body {
+	transition-duration: var(--ft-duration-base, 300ms);
+	transition-delay: var(--ft-duration-micro, 80ms);
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-icon {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	margin-top: -1px;
+	border-radius: 999px;
+	background: rgb(242 241 236 / 0.08);
+	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.12);
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-icon svg {
+	width: 14px;
+	height: 14px;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-variant="success"] .fancy-smoked-toast-icon {
+	color: #6ee7b7;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-variant="error"] .fancy-smoked-toast-icon {
+	color: #fda4af;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast[data-variant="info"] .fancy-smoked-toast-icon {
+	color: #a5b8ff;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-spinner {
+	width: 12px;
+	height: 12px;
+	border-radius: 999px;
+	border: 1.5px solid rgb(242 241 236 / 0.22);
+	border-top-color: #f2f1ec;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.fancy-smoked-toaster .fancy-smoked-toast-spinner {
+		animation: fancy-smoked-toast-spin 0.9s linear infinite; /* off-token: a spinner's period, not a transition */
+	}
+}
+
+@keyframes fancy-smoked-toast-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-text {
+	display: flex;
+	min-width: 0;
+	flex: 1;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 500;
+	line-height: 20px;
+	letter-spacing: -0.005em;
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-description {
+	margin: 0;
+	font-size: 13px;
+	line-height: 18px;
+	color: rgb(242 241 236 / 0.66);
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-action {
+	flex: none;
+	height: 28px;
+	margin-top: -4px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 999px;
+	background: rgb(242 241 236 / 0.1);
+	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.16);
+	color: #f2f1ec;
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: background var(--ft-duration-fast, 150ms)
+		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-close {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	width: 28px;
+	height: 28px;
+	margin: -4px -2px 0 0;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: rgb(242 241 236 / 0.55);
+	cursor: pointer;
+	transition: color var(--ft-duration-fast, 150ms)
+		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-close svg {
+	width: 14px;
+	height: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.fancy-smoked-toaster .fancy-smoked-toast-action:hover {
+		background: rgb(242 241 236 / 0.16);
+	}
+
+	.fancy-smoked-toaster .fancy-smoked-toast-close:hover {
+		color: #f2f1ec;
+	}
+}
+
+.fancy-smoked-toaster .fancy-smoked-toast-action:focus-visible,
+.fancy-smoked-toaster .fancy-smoked-toast-close:focus-visible {
+	outline: 2px solid #f2f1ec;
+	outline-offset: 1px;
+}
+
+/* CSS glass: on the server, before the first frame, without WebGL2, and for
+   a toast past the glass cap. */
+.fancy-smoked-toaster:not([data-glass="on"]) .fancy-smoked-toast,
+.fancy-smoked-toaster .fancy-smoked-toast[data-glass-overflow] {
+	background:
+		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%), rgb(16 16 20 / 0.86);
+	box-shadow:
+		inset 0 1px 0 rgb(242 241 236 / 0.16),
+		inset 0 0 0 1px rgb(242 241 236 / 0.14),
+		0 12px 32px -12px rgb(0 0 0 / 0.55);
+	-webkit-backdrop-filter: blur(14px) saturate(140%);
+	backdrop-filter: blur(14px) saturate(140%);
+}
+
+.fancy-smoked-toaster:not([data-glass="on"]) .fancy-smoked-toaster-canvas {
+	visibility: hidden;
+}
+
+/* Without the glass, a collapsed older toast shows only its rim. */
+.fancy-smoked-toaster:not([data-glass="on"]) .fancy-smoked-toast[data-visible="false"] {
+	background: rgb(16 16 20 / 0.7);
+}
+
+@media (forced-colors: active) {
+	.fancy-smoked-toaster-canvas {
+		display: none;
+	}
+
+	.fancy-smoked-toaster .fancy-smoked-toast,
+	.fancy-smoked-toaster:not([data-glass="on"]) .fancy-smoked-toast {
+		background: Canvas;
+		color: CanvasText;
+		border: 1px solid CanvasText;
+		box-shadow: none;
+		backdrop-filter: none;
+	}
+
+	.fancy-smoked-toaster .fancy-smoked-toast-description,
+	.fancy-smoked-toaster .fancy-smoked-toast-close {
+		color: CanvasText;
+	}
+
+	.fancy-smoked-toaster .fancy-smoked-toast-action {
+		background: ButtonFace;
+		color: ButtonText;
+		border: 1px solid ButtonText;
+	}
+}
