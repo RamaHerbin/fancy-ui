@@ -20,7 +20,7 @@ export interface SmokedBadgeProps {
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef, useTemplateRef, watch } from "vue";
 import { cn } from "../../utils.js";
-import { useReducedMotion } from "../../internals/motion/use-media-query.js";
+import { useMediaQuery, useReducedMotion } from "../../internals/motion/use-media-query.js";
 import {
 	attachGlass,
 	type GlassShape,
@@ -51,8 +51,10 @@ const view = shallowRef<GlassView | null>(null);
 const shape = shallowRef<GlassShape | null>(null);
 
 const reducedMotion = useReducedMotion();
+// Forced colours hide the canvas: a still band, so the loop can sleep.
+const forcedColors = useMediaQuery("(forced-colors: active)");
 
-const band = computed(() => badgeBand(flow, speed));
+const band = computed(() => badgeBand(flow && !forcedColors.value, speed));
 const hue = computed(() => badgeHue(glow));
 // The CSS fallback band glides at the same pace as the glass one.
 const period = computed(() => `${(1 / (band.value.drift || BADGE_DRIFT) / 2).toFixed(2)}s`);

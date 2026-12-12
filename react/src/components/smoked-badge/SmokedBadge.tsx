@@ -3,7 +3,7 @@ import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../utils.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
 import { useComposedRefs } from "../../internals/dom/use-composed-refs.js";
-import { useReducedMotion } from "../../internals/motion/media-query.js";
+import { useMediaQuery, useReducedMotion } from "../../internals/motion/media-query.js";
 import {
 	attachGlass,
 	type GlassShape,
@@ -50,8 +50,10 @@ export const SmokedBadge = forwardRef<HTMLSpanElement, SmokedBadgeProps>(functio
 	const [view, setView] = useState<GlassView | null>(null);
 	const [shape, setShape] = useState<GlassShape | null>(null);
 	const reducedMotion = useReducedMotion();
+	// Forced colours hide the canvas: a still band, so the loop can sleep.
+	const forcedColors = useMediaQuery("(forced-colors: active)");
 
-	const band = badgeBand(flow, speed);
+	const band = badgeBand(flow && !forcedColors, speed);
 	const hue = badgeHue(glow);
 	// The CSS fallback band glides at the same pace as the glass one.
 	const period = `${(1 / (band.drift || BADGE_DRIFT) / 2).toFixed(2)}s`;

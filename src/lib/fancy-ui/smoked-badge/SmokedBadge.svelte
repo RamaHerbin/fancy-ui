@@ -32,7 +32,10 @@
 <script lang="ts">
 	import { untrack } from "svelte";
 	import { cn } from "$lib/utils.js";
-	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
+	import {
+		createMediaQuery,
+		createReducedMotion,
+	} from "../_internals/motion/media-query.svelte.js";
 	import {
 		attachGlass,
 		type GlassShape,
@@ -58,8 +61,11 @@
 
 	const reduced = createReducedMotion();
 	$effect(() => reduced.start());
+	// Forced colours hide the canvas: a still band, so the loop can sleep.
+	const forced = createMediaQuery("(forced-colors: active)");
+	$effect(() => forced.start());
 
-	const band = $derived(badgeBand(flow, speed));
+	const band = $derived(badgeBand(flow && !forced.current, speed));
 	const hue = $derived(badgeHue(glow));
 	// The CSS fallback band glides at the same pace as the glass one.
 	const period = $derived(`${(1 / (band.drift || BADGE_DRIFT) / 2).toFixed(2)}s`);

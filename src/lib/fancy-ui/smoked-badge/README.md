@@ -47,9 +47,9 @@ Other attributes and listeners go to the `<span>`.
 ## Accessibility
 
 - Plain text in a `<span>`: the canvas and the fallback band are `aria-hidden`. Colour is never the message: the word is.
-- Ivory text keeps at least 4.5:1: the shader holds the band (and the smoke) under a luminance cap behind the label.
+- Ivory text keeps at least 4.5:1: the shader holds the band (and the smoke) under a luminance cap behind the label, and the CSS fallback darkens a hue too bright for its band (a custom `#hex` such as white or pale yellow) toward the smoke.
 - With `prefers-reduced-motion: reduce` the band rests still, left of centre, and the glass draws once.
-- In forced-colours mode the canvas and the band are hidden and the badge takes system colours with a border.
+- In forced-colours mode the canvas and the band are hidden, the badge takes system colours with a border, and the band stops drifting so the hidden glass costs no frames.
 
 ## Fallback
 
@@ -59,4 +59,4 @@ During SSR, before the first frame and without WebGL2 the badge shows a CSS glas
 
 - One view, one still body shape (no swell, no press) carrying the engine's held band (`band`, `drift`); the drop shadow is lighter than a button's (`shadow: 0.45`) because a badge sits in running text.
 - The band phase advances only on frames where the view is on screen; an off-screen badge costs nothing per frame, and a page whose badges are all off screen requests no animation frames. Each badge starts at a different point of its sweep, so a row of badges never marches in step.
-- `smoked-badge-core.ts` holds the band level, the drift rate and the fallback hue mapping, shared with the React and Vue ports.
+- `smoked-badge-core.ts` holds the band level, the drift rate and the fallback hue mapping with its contrast cap, shared with the React and Vue ports.

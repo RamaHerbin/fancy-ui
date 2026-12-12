@@ -1,9 +1,16 @@
 import { cleanup, render } from "@testing-library/vue";
 import { renderToString } from "vue/server-renderer";
-import { createSSRApp, h } from "vue";
+import { createSSRApp, h, nextTick } from "vue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SmokedBadge from "./SmokedBadge.vue";
-import { BADGE_BAND, BADGE_DRIFT, badgeBand, badgeHue } from "./smoked-badge-core.js";
+import {
+	BADGE_BAND,
+	BADGE_DRIFT,
+	BADGE_MIN_CONTRAST,
+	badgeBand,
+	badgeHue,
+	fallbackContrast,
+} from "./smoked-badge-core.js";
 
 const shape = {
 	update: vi.fn(),
@@ -23,6 +30,16 @@ vi.mock("../../internals/glass/glass-engine.js", async (original) => ({
 function setReducedMotion(matches: boolean): void {
 	window.matchMedia = ((query: string) => ({
 		matches: matches && query.includes("reduce"),
+		media: query,
+		addEventListener: () => {},
+		removeEventListener: () => {},
+	})) as unknown as typeof window.matchMedia;
+}
+
+/** Forced colours on, reduced motion off. */
+function setForcedColors(): void {
+	window.matchMedia = ((query: string) => ({
+		matches: query.includes("forced-colors"),
 		media: query,
 		addEventListener: () => {},
 		removeEventListener: () => {},
@@ -114,6 +131,17 @@ describe("SmokedBadge", () => {
 		expect(attach).toHaveBeenCalledTimes(1);
 	});
 
+	it("holds the band still under forced colours, where the canvas is hidden", async () => {
+		setForcedColors();
+		const { container } = render(SmokedBadge, { slots });
+		await nextTick();
+		expect(view.addShape).toHaveBeenCalledWith(
+			expect.anything(),
+			expect.objectContaining({ band: BADGE_BAND, drift: 0 })
+		);
+		expect(container.querySelector("[data-flow]")).toBeNull();
+	});
+
 	it("passes reduced motion to the view", () => {
 		setReducedMotion(true);
 		render(SmokedBadge, { slots });
@@ -159,5 +187,15 @@ describe("smoked-badge core", () => {
 		expect(badgeHue("#abc")).toBe("#abc");
 		expect(badgeHue("red")).toBe("#8b5cf6");
 		expect(badgeHue(undefined)).toBe("#8b5cf6");
+	});
+
+	it("darkens a hue too bright for the ivory label over the fallback band", () => {
+		for (const glow of ["cyan", "blue", "violet", "magenta", "green", "amber", "#fde047", "#fff"]) {
+			expect(fallbackContrast(badgeHue(glow))).toBeGreaterThanOrEqual(BADGE_MIN_CONTRAST);
+		}
+		expect(fallbackContrast("#ffffff")).toBeLessThan(BADGE_MIN_CONTRAST);
+		expect(badgeHue("#ffffff")).not.toBe("#ffffff");
+		// A hue dark enough already is left alone.
+		expect(badgeHue("#8b5cf6")).toBe("#8b5cf6");
 	});
 });
