@@ -4015,10 +4015,17 @@ export const registry: Record<string, ComponentMeta> = {
 			},
 			{
 				name: "backdrop",
-				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
 				default: '"none"',
 				description:
-					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object { paint(target, rect, scale, view), subscribe?(invalidate) } that paints the backdrop itself",
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, captured and frosted), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object { paint(target, rect, scale, view), subscribe?(invalidate) } that paints the backdrop itself',
+			},
+			{
+				name: "refresh",
+				type: '"settle" | "live" | "manual"',
+				default: '"settle"',
+				description:
+					'With backdrop="page": repaint once the page has been quiet for 150 ms, follow it live at most 8 times a second, or only when refreshBackdrop() is called',
 			},
 			{
 				name: "interactive",

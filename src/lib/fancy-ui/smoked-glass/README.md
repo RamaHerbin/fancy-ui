@@ -11,7 +11,8 @@ It is the surface primitive of the smoked-glass family. Not to be confused with 
 	import { SmokedGlass } from "fancy-ui-svelte";
 </script>
 
-<SmokedGlass class="max-w-sm rounded-3xl p-6" interactive glow="cyan">
+<!-- Read the live page behind the glass -->
+<SmokedGlass backdrop="page" class="max-w-sm rounded-3xl p-6" interactive glow="cyan">
 	<h3 class="text-lg font-semibold">Night shift</h3>
 	<p class="text-sm opacity-80">Ivory text stays readable over any backdrop.</p>
 </SmokedGlass>
@@ -35,30 +36,43 @@ The root is `relative isolate` with `rounded-[20px]`; set your own radius with a
 
 ## Props
 
-| Prop          | Type                  | Default    | Description                                                                                             |
-| ------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
-| `smoke`       | `number`              | `0.62`     | Smoke over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins         |
-| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                        |
-| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`         |
-| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, an `<img>`/`<canvas>` on the page, a detached image, canvas, `ImageBitmap`, or a provider     |
-| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter on a focused root) |
-| `class`       | `string`              | `""`       | Additional CSS classes on the root; set the corner radius here (`rounded-*`), read once on mount        |
-| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                                   |
-| `children`    | `Snippet`             | —          | The surface's content                                                                                   |
+| Prop          | Type                  | Default    | Description                                                                                                   |
+| ------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `smoke`       | `number`              | `0.62`     | Smoke over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins               |
+| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                              |
+| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`               |
+| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, `"page"`, an `<img>`/`<canvas>` on the page, a detached image, canvas, `ImageBitmap`, or a provider |
+| `refresh`     | `SmokedGlassRefresh`  | `"settle"` | With `backdrop="page"`: `"settle"`, `"live"` or `"manual"` (see below)                                        |
+| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter on a focused root)       |
+| `class`       | `string`              | `""`       | Additional CSS classes on the root; set the corner radius here (`rounded-*`), read once on mount              |
+| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                                         |
+| `children`    | `Snippet`             | —          | The surface's content                                                                                         |
 
 Other attributes go to the root. Every prop is live.
+
+The component exposes one method, `refreshBackdrop()`: it re-reads the layout and repaints the backdrop, capturing the page again first when it changed. Bind the component (`bind:this`) to call it; it is how a `refresh="manual"` glass updates.
 
 The root is not focusable by default: it is a surface, not a control. When the glass acts as a control, give it a `role` and `tabindex="0"`; Space and Enter then light it from the centre while it has focus (Space does not scroll the page). Keys typed in a field inside the glass never light it.
 
 ### Backdrop
 
 - `"none"`: flat smoke. Nothing behind the glass is read; cheapest.
+- `"page"`: the live page behind the glass. See [Page backdrop](#page-backdrop).
 - An `<img>` or `<canvas>` element connected to the page: the engine reads the part of it that is really behind the glass, honouring its `object-fit`. If the image moves relative to the glass later (a scroll container, a layout change the glass did not see), the backdrop stays where it was read until the next resize of the glass.
 - A detached image or canvas, an `ImageBitmap` or an `OffscreenCanvas`: stretched to cover the glass.
 - A cross-origin image served without CORS cannot be read; the glass falls back to flat smoke and logs nothing.
 - A provider object, `{ paint(target, rect, scale, view), subscribe?(invalidate) }`: `paint` draws what lies under `rect` (document CSS px) into `target` and returns `false` to fall back to flat smoke. `view` holds the glass's `host` and `canvas`, so a provider that rasterises the page can leave the glass itself out. `subscribe` receives a callback to call when the painting has changed, and returns an unsubscribe function.
 
-Reading the page itself behind the glass is planned for a later release.
+### Page backdrop
+
+With `backdrop="page"` the glass shows the page that is really behind it. There is no screenshot API on the web, so the page is painted again, roughly, into a small canvas: the glass frosts what it shows, and a blurred read is all it needs.
+
+- **What is painted:** background colours, linear and radial gradients, background images, `<img>`, rounded borders, text (as one bar of ink per line in the text colour, not glyphs), `background-clip: text`, `filter: blur()`, and inline `<svg>` (rasterised once per element, with its computed colours, and again when it changes).
+- **What is not painted:** shadows, rotations (an element is painted as its bounding box), pseudo-elements (`::before`, `::after`), iframes, shadow DOM, `<video>`, `<canvas>`, conic and repeating gradients, `backdrop-filter`, masks. Mark anything you want left out with `data-glass-ignore`.
+- **Only what is behind:** the glass paints what comes before it in paint order; content stacked above it, and every other smoked-glass surface, is left out.
+- **Cross-origin images** served without CORS cannot be read. They are recognised from their URL (and never fetched for a CSS background); the glass shows the element's background colour instead and logs nothing.
+- **Cost:** one capture is shared by every glass on the page. The page is walked in slices of at most 4 ms; each glass then repaints only what lies under it, at a quarter of its size, at most once a frame. Under a very busy area (more than 1,500 paint operations) the glass shows backgrounds only, then the flat page colour.
+- **Refresh:** a change on the page (a DOM mutation, a resize, an image or font that loads, a transition or animation) is picked up according to `refresh`. `"settle"` (default) repaints once the page has been quiet for 150 ms, and at least once a second while it keeps changing; `"live"` follows it at most 8 times a second (and repaints every frame while a scroll moves what is under it); `"manual"` only repaints on `refreshBackdrop()`. Scrolling never re-walks the page: fixed and sticky elements and nested scroll containers are re-measured when the glass repaints.
 
 ## Contrast
 

@@ -1,9 +1,10 @@
 <script lang="ts" module>
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
-	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
+	import type { GlassBackdrop, GlassRefresh } from "../_internals/glass/glass-engine.js";
 
 	export type SmokedGlassBackdrop = GlassBackdrop;
+	export type SmokedGlassRefresh = GlassRefresh;
 
 	export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "class"> {
 		/** Smoke over what is behind the glass, 0..1. Ivory text keeps 4.5:1 whatever you set. */
@@ -13,11 +14,17 @@
 		/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
 		/**
-		 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` element
-		 * on the page (sampled where it sits), a detached image/canvas/bitmap (covers the glass), or a
-		 * provider object `{ paint, subscribe? }` that paints the backdrop itself.
+		 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind it),
+		 * an `<img>` or `<canvas>` element on the page (sampled where it sits), a detached
+		 * image/canvas/bitmap (covers the glass), or a provider object `{ paint, subscribe? }` that
+		 * paints the backdrop itself.
 		 */
 		backdrop?: SmokedGlassBackdrop;
+		/**
+		 * With `backdrop="page"`: repaint once the page settles (`"settle"`), follow it live at most
+		 * 8 times a second (`"live"`), or only when you call `refresh()` (`"manual"`).
+		 */
+		refresh?: SmokedGlassRefresh;
 		/**
 		 * Swell on hover and light up on press. Space / Enter light it only while the root itself
 		 * has focus: give it a `role` and `tabindex` when it acts as a control.
@@ -49,6 +56,7 @@
 		frost = GLASS_DEFAULT_FROST,
 		glow = "violet",
 		backdrop = "none",
+		refresh = "settle",
 		interactive = false,
 		class: className = "",
 		ref = $bindable(null),
@@ -76,6 +84,7 @@
 				canvas,
 				inner,
 				backdrop,
+				refresh,
 				smoke,
 				frost,
 				reducedMotion: reduced.current,
@@ -97,8 +106,16 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, smoke, frost, reducedMotion: reduced.current });
+		view?.update({ backdrop, refresh, smoke, frost, reducedMotion: reduced.current });
 	});
+
+	/**
+	 * Re-read the layout and repaint the backdrop. With `backdrop="page"` the page is captured
+	 * again first if it changed: the way to update a `refresh="manual"` glass.
+	 */
+	export function refreshBackdrop(): void {
+		view?.refresh();
+	}
 
 	$effect(() => {
 		shape?.update({ glow, swell: interactive, press: interactive });
