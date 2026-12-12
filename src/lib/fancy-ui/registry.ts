@@ -4015,17 +4015,24 @@ export const registry: Record<string, ComponentMeta> = {
 			},
 			{
 				name: "backdrop",
-				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas',
+				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
 				default: '"none"',
 				description:
-					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), or a detached image that covers the glass",
+					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object { paint(target, rect, scale, view), subscribe?(invalidate) } that paints the backdrop itself",
 			},
 			{
 				name: "interactive",
 				type: "boolean",
 				default: "false",
 				description:
-					"Swell on hover and light up from the press point (the centre for Space / Enter)",
+					"Swell on hover and light up from the press point. Space / Enter light it from the centre only when the root itself has focus: give it a role and tabindex if it acts as a control",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root; set the corner radius here (rounded-*), read once on mount",
 			},
 			{
 				name: "ref",

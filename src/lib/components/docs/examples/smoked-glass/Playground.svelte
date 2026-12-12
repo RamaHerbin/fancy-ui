@@ -30,9 +30,7 @@
 				class="absolute inset-8 rounded-3xl p-6"
 			>
 				<p class="text-lg font-semibold tracking-tight">Press the glass</p>
-				<p class="mt-1 text-sm opacity-80">
-					Hover to swell it; Space or Enter lights it from the centre.
-				</p>
+				<p class="mt-1 text-sm opacity-80">Hover to swell it; press it to light it up.</p>
 			</SmokedGlass>
 		</div>
 	</div>

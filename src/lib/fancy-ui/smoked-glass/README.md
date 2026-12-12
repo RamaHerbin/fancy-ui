@@ -20,6 +20,8 @@ It is the surface primitive of the smoked-glass family. Not to be confused with 
 ```svelte
 <!-- Read a photo that sits behind the glass -->
 <script lang="ts">
+	import { SmokedGlass } from "fancy-ui-svelte";
+
 	let photo: HTMLImageElement | undefined = $state();
 </script>
 
@@ -33,18 +35,20 @@ The root is `relative isolate` with `rounded-[20px]`; set your own radius with a
 
 ## Props
 
-| Prop          | Type                  | Default    | Description                                                                                     |
-| ------------- | --------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| `smoke`       | `number`              | `0.62`     | Smoke over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins |
-| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                |
-| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
-| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, an `<img>`/`<canvas>` on the page, or a detached image, canvas, `ImageBitmap`         |
-| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter)           |
-| `class`       | `string`              | `""`       | Additional CSS classes on the root                                                              |
-| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                           |
-| `children`    | `Snippet`             | —          | The surface's content                                                                           |
+| Prop          | Type                  | Default    | Description                                                                                             |
+| ------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `smoke`       | `number`              | `0.62`     | Smoke over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins         |
+| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                        |
+| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`         |
+| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, an `<img>`/`<canvas>` on the page, a detached image, canvas, `ImageBitmap`, or a provider     |
+| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter on a focused root) |
+| `class`       | `string`              | `""`       | Additional CSS classes on the root; set the corner radius here (`rounded-*`), read once on mount        |
+| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                                   |
+| `children`    | `Snippet`             | —          | The surface's content                                                                                   |
 
 Other attributes go to the root. Every prop is live.
+
+The root is not focusable by default: it is a surface, not a control. When the glass acts as a control, give it a `role` and `tabindex="0"`; Space and Enter then light it from the centre while it has focus (Space does not scroll the page). Keys typed in a field inside the glass never light it.
 
 ### Backdrop
 
@@ -52,12 +56,13 @@ Other attributes go to the root. Every prop is live.
 - An `<img>` or `<canvas>` element connected to the page: the engine reads the part of it that is really behind the glass, honouring its `object-fit`. If the image moves relative to the glass later (a scroll container, a layout change the glass did not see), the backdrop stays where it was read until the next resize of the glass.
 - A detached image or canvas, an `ImageBitmap` or an `OffscreenCanvas`: stretched to cover the glass.
 - A cross-origin image served without CORS cannot be read; the glass falls back to flat smoke and logs nothing.
+- A provider object, `{ paint(target, rect, scale, view), subscribe?(invalidate) }`: `paint` draws what lies under `rect` (document CSS px) into `target` and returns `false` to fall back to flat smoke. `view` holds the glass's `host` and `canvas`, so a provider that rasterises the page can leave the glass itself out. `subscribe` receives a callback to call when the painting has changed, and returns an unsubscribe function.
 
 Reading the page itself behind the glass is planned for a later release.
 
 ## Contrast
 
-The glass is always dark and the text on it ivory. The engine measures where the text sits; under it, the smoke is raised until whatever is behind stays dark enough for ivory text to keep at least 4.5:1, even over white. Away from the text and on the bevel the smoke relaxes, so a light page still reads through the edges.
+The glass is always dark and the text on it ivory. The engine measures where the text sits, again whenever the content changes or web fonts load; under it, the smoke is raised until whatever is behind stays dark enough for ivory text to keep at least 4.5:1, even over white, and the press light is held under the same ceiling. Away from the text and on the bevel the smoke relaxes, so a light page still reads through the edges.
 
 ## Fallback, reduced motion, forced colours
 
