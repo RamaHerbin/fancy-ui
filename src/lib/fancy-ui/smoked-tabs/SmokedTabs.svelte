@@ -85,8 +85,10 @@
 	let lightTimer: ReturnType<typeof setTimeout> | undefined;
 
 	const selectedIndex = $derived(smokedTabsIndexOf(options, value));
-	// The roving tab stop: the option focus last landed on while it is still
-	// enabled, otherwise the selected one, otherwise the first enabled one.
+	// The roving tab stop: while focus is in the tablist, the option it last
+	// landed on (if still enabled); otherwise the selected one, otherwise the
+	// first enabled one. Focus that leaves the tablist forgets its option, so
+	// coming back lands on the selection.
 	const tabStop = $derived(
 		focusIndex >= 0 && focusIndex < options.length && !options[focusIndex]!.disabled
 			? focusIndex
@@ -102,6 +104,20 @@
 
 	function radiusOf(el: Element): number {
 		return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+	}
+
+	/** Calls `onChange` when a `dir` attribute changes on `el` or an ancestor. */
+	function observeDir(el: Element, onChange: () => void): MutationObserver | null {
+		if (typeof MutationObserver === "undefined") return null;
+		const mo = new MutationObserver((records) => {
+			if (records.some((r) => r.target.contains(el))) onChange();
+		});
+		mo.observe(el.ownerDocument.documentElement, {
+			attributes: true,
+			attributeFilter: ["dir"],
+			subtree: true,
+		});
+		return mo;
 	}
 
 	// One view per mount: the track body. The lens is added by the effect below.
@@ -128,9 +144,12 @@
 			typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layoutTick++);
 		ro?.observe(host);
 		resize = ro;
+		// A change of writing direction moves the tabs without resizing them.
+		const dir = observeDir(host, () => layoutTick++);
 		view = v;
 		return () => {
 			ro?.disconnect();
+			dir?.disconnect();
 			resize = null;
 			clearTimeout(lightTimer);
 			view = null;
@@ -218,6 +237,14 @@
 		if (event.detail === 0) lightFrom(event.currentTarget as HTMLElement);
 	}
 
+	function handleFocusout(
+		event: FocusEvent & { currentTarget: EventTarget & HTMLDivElement }
+	): void {
+		rest.onfocusout?.(event);
+		const next = event.relatedTarget;
+		if (!(next instanceof Node) || !ref?.contains(next)) focusIndex = -1;
+	}
+
 	function handleKeydown(event: KeyboardEvent): void {
 		const all = tabs();
 		const from = all.indexOf(event.target as HTMLButtonElement);
@@ -248,6 +275,7 @@
 	data-glass-host=""
 	data-activation={activation}
 	onkeydown={handleKeydown}
+	onfocusout={handleFocusout}
 >
 	<canvas
 		bind:this={canvas}

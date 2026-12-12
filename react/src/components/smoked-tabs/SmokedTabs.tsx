@@ -1,5 +1,5 @@
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
-import type { HTMLAttributes, KeyboardEvent, MouseEvent } from "react";
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, MouseEvent } from "react";
 import { cn } from "../../utils.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
 import { useComposedRefs } from "../../internals/dom/use-composed-refs.js";
@@ -67,6 +67,20 @@ function radiusOf(el: Element): number {
 	return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
 }
 
+/** Calls `onChange` when a `dir` attribute changes on `el` or an ancestor. */
+function observeDir(el: Element, onChange: () => void): MutationObserver | null {
+	if (typeof MutationObserver === "undefined") return null;
+	const mo = new MutationObserver((records) => {
+		if (records.some((r) => r.target.contains(el))) onChange();
+	});
+	mo.observe(el.ownerDocument.documentElement, {
+		attributes: true,
+		attributeFilter: ["dir"],
+		subtree: true,
+	});
+	return mo;
+}
+
 /**
  * SmokedTabs - a dark glass tablist whose selected option is a lens that
  * slides between tabs, drawn by the shared WebGL2 glass engine.
@@ -85,6 +99,7 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 		backdrop = "none",
 		className = "",
 		onKeyDown,
+		onBlur,
 		...rest
 	},
 	forwardedRef
@@ -107,8 +122,10 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 	const emit = useEventCallback(onValueChange);
 
 	const selectedIndex = smokedTabsIndexOf(options, value);
-	// The roving tab stop: the option focus last landed on while it is still
-	// enabled, otherwise the selected one, otherwise the first enabled one.
+	// The roving tab stop: while focus is in the tablist, the option it last
+	// landed on (if still enabled); otherwise the selected one, otherwise the
+	// first enabled one. Focus that leaves the tablist forgets its option, so
+	// coming back lands on the selection.
 	const tabStop =
 		focusIndex >= 0 && focusIndex < options.length && !options[focusIndex]!.disabled
 			? focusIndex
@@ -152,9 +169,12 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 				: new ResizeObserver(() => setLayoutTick((n) => n + 1));
 		ro?.observe(host);
 		resizeRef.current = ro;
+		// A change of writing direction moves the tabs without resizing them.
+		const dir = observeDir(host, () => setLayoutTick((n) => n + 1));
 		setView(v);
 		return () => {
 			ro?.disconnect();
+			dir?.disconnect();
 			resizeRef.current = null;
 			clearTimeout(lightTimer.current);
 			setView(null);
@@ -236,6 +256,13 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 		if (event.detail === 0) lightFrom(event.currentTarget);
 	}
 
+	// React's onBlur bubbles (it is focusout).
+	function handleBlur(event: FocusEvent<HTMLDivElement>): void {
+		onBlur?.(event);
+		const next = event.relatedTarget;
+		if (!(next instanceof Node) || !hostRef.current?.contains(next)) setFocusIndex(-1);
+	}
+
 	function handleKeyDown(event: KeyboardEvent<HTMLDivElement>): void {
 		onKeyDown?.(event);
 		const all = tabs();
@@ -268,6 +295,7 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 			data-glass-host=""
 			data-activation={activation}
 			onKeyDown={handleKeyDown}
+			onBlur={handleBlur}
 		>
 			<canvas
 				ref={canvasRef}

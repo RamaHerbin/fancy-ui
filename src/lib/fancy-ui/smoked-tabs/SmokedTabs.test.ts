@@ -122,6 +122,41 @@ describe("SmokedTabs", () => {
 		expect(onValueChange).toHaveBeenCalledWith("week");
 	});
 
+	it("focus that leaves the tablist and comes back lands on the selected tab", async () => {
+		const onFocusout = vi.fn();
+		const { container } = render(SmokedTabs, {
+			props: { options, value: "day", activation: "manual", onfocusout: onFocusout },
+		});
+		const t = tabs(container);
+		t[0]!.focus();
+		await fireEvent.keyDown(t[0]!, { key: "ArrowRight" });
+		expect(t[1]!.tabIndex).toBe(0);
+		// Moving inside the tablist keeps the roving stop.
+		await fireEvent.focusOut(t[1]!, { relatedTarget: t[0] });
+		expect(t[1]!.tabIndex).toBe(0);
+		await fireEvent.focusOut(t[1]!, { relatedTarget: null });
+		expect(t[0]!.tabIndex).toBe(0);
+		expect(t[1]!.tabIndex).toBe(-1);
+		expect(t[0]!.getAttribute("aria-selected")).toBe("true");
+		expect(onFocusout).toHaveBeenCalled();
+	});
+
+	it("moves the lens when the writing direction changes", async () => {
+		const { container } = render(SmokedTabs, { props: { options, value: "day" } });
+		const lens = shapes[1]!;
+		lens.update.mockClear();
+		Object.defineProperty(tabs(container)[0]!, "offsetLeft", {
+			configurable: true,
+			get: () => 200,
+		});
+		container.setAttribute("dir", "rtl");
+		await vi.waitFor(() =>
+			expect(lens.update).toHaveBeenCalledWith(
+				expect.objectContaining({ rect: expect.objectContaining({ x: expect.any(Number) }) })
+			)
+		);
+	});
+
 	it("attaches one view with a track body and a lens on the selected tab", () => {
 		const { getByRole } = render(SmokedTabs, { props: { options, value: "week", glow: "cyan" } });
 		expect(attach).toHaveBeenCalledTimes(1);

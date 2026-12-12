@@ -80,13 +80,16 @@ const view = shallowRef<GlassView | null>(null);
 let track: GlassShape | null = null;
 let lens: GlassShape | null = null;
 let resize: ResizeObserver | null = null;
+let dirObserver: MutationObserver | null = null;
 const layoutTick = ref(0);
 const focusIndex = ref(-1);
 let lightTimer: ReturnType<typeof setTimeout> | undefined;
 
 const selectedIndex = computed(() => smokedTabsIndexOf(options, value.value));
-// The roving tab stop: the option focus last landed on while it is still
-// enabled, otherwise the selected one, otherwise the first enabled one.
+// The roving tab stop: while focus is in the tablist, the option it last
+// landed on (if still enabled); otherwise the selected one, otherwise the
+// first enabled one. Focus that leaves the tablist forgets its option, so
+// coming back lands on the selection.
 const tabStop = computed(() =>
 	focusIndex.value >= 0 && focusIndex.value < options.length && !options[focusIndex.value]!.disabled
 		? focusIndex.value
@@ -102,6 +105,20 @@ function tabs(): HTMLButtonElement[] {
 
 function radiusOf(el: Element): number {
 	return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+}
+
+/** Calls `onChange` when a `dir` attribute changes on `el` or an ancestor. */
+function observeDir(el: Element, onChange: () => void): MutationObserver | null {
+	if (typeof MutationObserver === "undefined") return null;
+	const mo = new MutationObserver((records) => {
+		if (records.some((r) => r.target.contains(el))) onChange();
+	});
+	mo.observe(el.ownerDocument.documentElement, {
+		attributes: true,
+		attributeFilter: ["dir"],
+		subtree: true,
+	});
+	return mo;
 }
 
 // One view per mount: the track body. The lens is added by the watcher below.
@@ -131,6 +148,8 @@ onMounted(() => {
 		typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layoutTick.value++);
 	ro?.observe(host);
 	resize = ro;
+	// A change of writing direction moves the tabs without resizing them.
+	dirObserver = observeDir(host, () => layoutTick.value++);
 	view.value = v;
 });
 
@@ -138,6 +157,8 @@ onBeforeUnmount(() => {
 	const v = view.value;
 	resize?.disconnect();
 	resize = null;
+	dirObserver?.disconnect();
+	dirObserver = null;
 	clearTimeout(lightTimer);
 	view.value = null;
 	track = null;
@@ -231,6 +252,11 @@ function handleClick(i: number, event: MouseEvent): void {
 	if (event.detail === 0) lightFrom(event.currentTarget as HTMLElement);
 }
 
+function handleFocusout(event: FocusEvent): void {
+	const next = event.relatedTarget;
+	if (!(next instanceof Node) || !rootRef.value?.contains(next)) focusIndex.value = -1;
+}
+
 function handleKeydown(event: KeyboardEvent): void {
 	const all = tabs();
 	const from = all.indexOf(event.target as HTMLButtonElement);
@@ -264,6 +290,7 @@ function handleKeydown(event: KeyboardEvent): void {
 		data-glass-host=""
 		:data-activation="activation"
 		@keydown="handleKeydown"
+		@focusout="handleFocusout"
 	>
 		<canvas
 			ref="canvas"
