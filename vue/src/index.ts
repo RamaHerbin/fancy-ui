@@ -109,6 +109,8 @@ export * from "./components/noise-reveal/index.js";
 export * from "./components/snowfall/index.js";
 export * from "./components/string-lights/index.js";
 export * from "./components/frost-glass/index.js";
+export * from "./components/smoked-action-button/index.js";
+export * from "./components/smoked-badge/index.js";
 export * from "./components/smoked-button/index.js";
 export * from "./components/smoked-glass/index.js";
 export * from "./components/smoked-group/index.js";
