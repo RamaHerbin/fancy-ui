@@ -18,14 +18,16 @@
  *   asked for, at the scale it is given (the engine asks for a quarter), then
  *   the engine blurs and uploads once. Sticky elements and nested scrollers
  *   are re-measured at replay, so scrolling never needs a rebuild.
- * - **Painted:** background colours, linear and radial gradients, background
+ * - **Painted:** background colours, linear, radial and conic gradients, background
  *   images, `<img>`, rounded borders, text as ink bars (one bar per line box
  *   in the text colour: no glyphs, no font cost), `background-clip: text`,
  *   `filter: blur()`, and inline `<svg>` (serialised with its computed colours
  *   inlined, rasterised once per element and cached).
- * - **Not painted:** shadows, rotations (painted as their bounding box),
- *   pseudo-elements, iframes, shadow DOM, video, canvas, conic and repeating
- *   gradients, `backdrop-filter`, masks.
+ * - **Not painted:** shadows, 3D transforms (painted as their bounding box; a 2D
+ *   rotation about the centre is painted on the element's own box only),
+ *   pseudo-elements, iframes, shadow DOM, video, canvas, repeating gradients,
+ *   `backdrop-filter`, image masks, blend modes. A gradient mask is applied
+ *   (the innermost one, when masks nest).
  * - **Cross-origin:** an image is judged from its URL first (cross-origin
  *   without CORS is never drawn, never even fetched for a CSS background); any
  *   other image is verified once on a 1×1 scratch canvas. A failure paints the
@@ -63,6 +65,10 @@ export const SETTLE_MAX_WAIT_MS = 1000;
 const SCROLL_QUIET_MS = 120;
 /** Largest side of a rasterised inline SVG, px. */
 const SVG_MAX_SIDE = 512;
+/** Main-thread time the repaints of one frame may take before the rest wait a frame, ms. */
+const FRAME_BUDGET_MS = 3;
+/** Largest side of a rendered gradient mask, px. */
+const MASK_MAX_SIDE = 128;
 /** Inline SVGs are rasterised at this many px per CSS px (the replay is a quarter). */
 const SVG_SCALE = 0.5;
 
@@ -87,8 +93,22 @@ interface Anchor {
 	stamp: number;
 }
 
+/** A gradient mask on an element, applied to its whole subtree at replay. */
+interface MaskRef {
+	layers: BgLayer[];
+	clips: string[];
+	ops: string[];
+	/** Border and padding widths, top right bottom left (for content-box / padding-box clips). */
+	border: number[];
+	pad: number[];
+	box: Rect;
+	fixed: boolean;
+	anchor: Anchor | null;
+	key: string;
+}
+
 interface BgLayer {
-	kind: "linear" | "radial" | "url";
+	kind: "linear" | "radial" | "conic" | "url";
 	raw: string;
 	url?: string;
 }
@@ -115,6 +135,8 @@ export interface CaptureEntry {
 	layers?: BgLayer[];
 	bgSize?: string;
 	bgPos?: string;
+	/** A box under a 2D rotation or skew about its centre: the matrix and its layout size. */
+	turn?: { a: number; b: number; c: number; d: number; w: number; h: number; radius?: number[] };
 	border?: { w: number; c: string } | null;
 	img?: HTMLImageElement;
 	fit?: string;
@@ -123,7 +145,10 @@ export interface CaptureEntry {
 	bars?: number[];
 	fontPx?: number;
 	weight?: number;
-	gradText?: { raw: string; box: Rect } | null;
+	/** The innermost gradient mask over this entry. */
+	mask?: MaskRef | null;
+	/** `background-clip: text`: the gradient layers (top first) and the box they span. */
+	gradText?: { layers: BgLayer[]; box: Rect } | null;
 }
 
 export interface CaptureStats {
@@ -263,11 +288,12 @@ function parseLayers(bgImage: string | undefined): BgLayer[] {
 	for (const part of splitTop(bgImage, ",")) {
 		if (part.startsWith("linear-gradient(")) out.push({ kind: "linear", raw: part });
 		else if (part.startsWith("radial-gradient(")) out.push({ kind: "radial", raw: part });
+		else if (part.startsWith("conic-gradient(")) out.push({ kind: "conic", raw: part });
 		else if (part.startsWith("url(")) {
 			const m = /^url\(\s*(["']?)(.*)\1\s*\)$/.exec(part);
 			if (m?.[2]) out.push({ kind: "url", raw: part, url: m[2] });
 		}
-		// conic, repeating, image-set, cross-fade: not painted
+		// repeating, image-set, cross-fade: not painted
 	}
 	return out;
 }
@@ -422,7 +448,7 @@ function positionOf(v: string | undefined, dim: number, def: number): number {
 }
 
 /**
- * A canvas gradient for a CSS linear or radial gradient over the box. A radial
+ * A canvas gradient for a CSS linear, radial or conic gradient over the box. A radial
  * one is returned with the ellipse it must be drawn in (unit circle, scaled).
  */
 function gradient(
@@ -437,14 +463,35 @@ function gradient(
 	const args = splitTop(inner, ",");
 	if (!args.length) return null;
 	const radial = raw.startsWith("radial");
+	const conic = raw.startsWith("conic");
 	// Colour-space interpolation hints are dropped (sRGB is close enough blurred).
 	const first = args[0]!
 		.replace(/\s*in\s+[a-z-]+(\s+(shorter|longer|increasing|decreasing)\s+hue)?/i, "")
 		.trim();
 	let stopsStart = 0;
 	let g: CanvasGradient;
+	/** Length of a linear gradient line, CSS px (what px stops are measured along). */
+	let lineLength = Math.hypot(w, h);
 	let ellipse: Ellipse | null = null;
-	if (!radial) {
+	if (conic) {
+		if (typeof ctx.createConicGradient !== "function") return null;
+		let from = 0;
+		let px = 0.5;
+		let py = 0.5;
+		if (/^(from\s|at\s)/.test(first)) {
+			stopsStart = 1;
+			const fm = /from\s+(\S+)/.exec(first);
+			from = (fm && angleOf(fm[1]!)) ?? 0;
+			const am = /at\s+(.+)$/.exec(first);
+			if (am) {
+				const [ax, ay] = am[1]!.trim().split(/\s+/);
+				px = positionOf(ax, w, 0.5);
+				py = positionOf(ay, h, 0.5);
+			}
+		}
+		// CSS starts at 12 o'clock, the canvas at 3 o'clock; both turn clockwise.
+		g = ctx.createConicGradient(((from - 90) * Math.PI) / 180, x + px * w, y + py * h);
+	} else if (!radial) {
 		let ang = 180;
 		const a = angleOf(first);
 		if (a !== null) {
@@ -458,6 +505,7 @@ function gradient(
 		const dx = Math.sin(r);
 		const dy = -Math.cos(r);
 		const len = Math.abs(w * dx) + Math.abs(h * dy);
+		lineLength = Math.max(len, 0.01);
 		const cx = x + w / 2;
 		const cy = y + h / 2;
 		g = ctx.createLinearGradient(
@@ -515,15 +563,31 @@ function gradient(
 		g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
 		ellipse = { cx: x + px * w, cy: y + py * h, rx: Math.max(rx, 0.01), ry: Math.max(ry, 0.01) };
 	}
-	const length = radial ? Math.max(ellipse!.rx, 0.01) : Math.hypot(w, h);
+	const length = radial ? Math.max(ellipse!.rx, 0.01) : lineLength;
+	/** A stop position as a fraction of the gradient line (or of the turn, for conic). */
+	const fraction = (t: string): number => {
+		if (t.startsWith("calc(")) {
+			// calc(100% - 16px) and the like: a sum of percentages and lengths.
+			let f = 0;
+			for (const m of t.slice(5, -1).matchAll(/([+-]?)\s*([\d.]+)(%|px)/g)) {
+				const v = parseFloat(m[2]!) * (m[1] === "-" ? -1 : 1);
+				f += m[3] === "%" ? v / 100 : v / (conic ? 360 : length);
+			}
+			return f;
+		}
+		if (t.endsWith("%")) return parseFloat(t) / 100;
+		const a = angleOf(t);
+		if (a !== null) return a / 360;
+		return conic ? parseFloat(t) / 360 : parseFloat(t) / length;
+	};
 	const parsed: { c: string; p: number | null }[] = [];
 	for (const s of args.slice(stopsStart)) {
 		const toks = splitTop(s, " ");
-		if (toks.length === 1 && /^-?[\d.]+(%|px)$/.test(toks[0]!)) continue; // a colour hint
+		const position = /^(-?[\d.]+(%|px|deg|turn|rad|grad)?|calc\([^()]*\))$/;
+		if (toks.length === 1 && position.test(toks[0]!)) continue; // a colour hint
 		const positions: number[] = [];
-		while (toks.length > 1 && /^-?[\d.]+(%|px)?$/.test(toks[toks.length - 1]!)) {
-			const t = toks.pop()!;
-			positions.unshift(t.endsWith("%") ? parseFloat(t) / 100 : parseFloat(t) / length);
+		while (toks.length > 1 && position.test(toks[toks.length - 1]!)) {
+			positions.unshift(fraction(toks.pop()!));
 		}
 		const c = toks.join(" ");
 		if (!positions.length) parsed.push({ c, p: null });
@@ -570,7 +634,8 @@ interface WalkState {
 	layer: Layer;
 	style: CSSStyleDeclaration;
 	blur: number;
-	gradText: { raw: string; box: Rect } | null;
+	gradText: { layers: BgLayer[]; box: Rect } | null;
+	mask: MaskRef | null;
 }
 
 interface SvgRaster {
@@ -601,6 +666,8 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 	const bgImages = new Map<string, HTMLImageElement>();
 	const svgs = new WeakMap<Element, SvgRaster>();
 	const tileColours = new Map<string, string | null>();
+	const maskRasters = new Map<string, HTMLCanvasElement | null>();
+	let group: HTMLCanvasElement | null = null;
 
 	function newLayer(z: number, seq: number): Layer {
 		return { z, seq, own: [], neg: [], flow: [], pos: [] };
@@ -664,6 +731,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 			style: bs,
 			blur: 0,
 			gradText: null,
+			mask: null,
 		});
 
 		const walker = doc.createTreeWalker(body, 1 | 4 /* SHOW_ELEMENT | SHOW_TEXT */, {
@@ -693,6 +761,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 				anchor: ps.anchor,
 				alpha: ps.alpha,
 				blur: ps.blur,
+				mask: ps.mask,
 			};
 		}
 
@@ -799,13 +868,15 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 
 			// Stacking: a new layer for each stacking context (and, approximately,
 			// for each positioned element, which paints after the flow).
+			const mask = maskOf(st, box, fixed, anchor);
 			const createsLayer =
 				positioned ||
 				zi !== null ||
 				opacity < 1 ||
 				transformed ||
 				filtered ||
-				st.isolation === "isolate";
+				st.isolation === "isolate" ||
+				!!mask;
 			let layer = ps.layer;
 			if (createsLayer) {
 				const z = zi ?? 0;
@@ -830,8 +901,8 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 				).includes("text");
 			let gradText = ps.gradText;
 			if (clipText) {
-				const g = parseLayers(st.backgroundImage).find((l) => l.kind !== "url");
-				gradText = g ? { raw: g.raw, box } : null;
+				const layers = parseLayers(st.backgroundImage).filter((l) => l.kind !== "url");
+				gradText = layers.length ? { layers, box } : null;
 			}
 			const state: WalkState = {
 				clip: ps.clip,
@@ -843,6 +914,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 				style: st,
 				blur,
 				gradText,
+				mask: mask ?? ps.mask,
 			};
 
 			if (st.visibility !== "hidden" && r.width > 0 && r.height > 0) {
@@ -862,6 +934,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 					e.border = border;
 					e.bgSize = st.backgroundSize;
 					e.bgPos = st.backgroundPosition;
+					e.turn = turnOf(el, st);
 					push(layer, e, own);
 				}
 				if (tag === "img") {
@@ -1073,6 +1146,92 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		return img;
 	}
 
+	const OPS: Record<string, GlobalCompositeOperation> = {
+		add: "source-over",
+		"source-over": "source-over",
+		subtract: "source-out",
+		"source-out": "source-out",
+		intersect: "source-in",
+		"source-in": "source-in",
+		exclude: "xor",
+		xor: "xor",
+	};
+
+	/** The element's mask when it is made of gradients only (an image mask is not painted). */
+	function maskOf(
+		st: CSSStyleDeclaration,
+		box: Rect,
+		fixed: boolean,
+		anchor: Anchor | null
+	): MaskRef | null {
+		const ext = st as CSSStyleDeclaration & Record<string, string | undefined>;
+		const image = st.maskImage || ext.webkitMaskImage || "";
+		if (!image || image === "none" || box.w < 1 || box.h < 1) return null;
+		const layers = parseLayers(image);
+		if (layers.length !== splitTop(image, ",").length || layers.some((l) => l.kind === "url"))
+			return null;
+		const clips = splitTop(st.maskClip || ext.webkitMaskClip || "border-box", ",");
+		const ops = splitTop(st.maskComposite || ext.webkitMaskComposite || "add", ",");
+		const px = (v: string) => parseFloat(v) || 0;
+		const border = [
+			px(st.borderTopWidth),
+			px(st.borderRightWidth),
+			px(st.borderBottomWidth),
+			px(st.borderLeftWidth),
+		];
+		const pad = [px(st.paddingTop), px(st.paddingRight), px(st.paddingBottom), px(st.paddingLeft)];
+		const key = `${image}|${clips}|${ops}|${Math.round(box.w)}x${Math.round(box.h)}|${border}|${pad}`;
+		return { layers, clips, ops, border, pad, box, fixed, anchor, key };
+	}
+
+	/** The mask rendered over its box at low resolution (cached), or null if it cannot be. */
+	function maskRaster(m: MaskRef): HTMLCanvasElement | null {
+		if (maskRasters.has(m.key)) return maskRasters.get(m.key)!;
+		let out: HTMLCanvasElement | null = null;
+		try {
+			const { w: width, h: height } = m.box;
+			const k = Math.min(1, MASK_MAX_SIDE / Math.max(width, height));
+			const acc = doc.createElement("canvas");
+			const one = doc.createElement("canvas");
+			acc.width = one.width = Math.max(1, Math.round(width * k));
+			acc.height = one.height = Math.max(1, Math.round(height * k));
+			const a = acc.getContext("2d");
+			const o = one.getContext("2d");
+			if (a && o) {
+				// Bottom layer first; each layer above composites with what is below.
+				for (let i = m.layers.length - 1; i >= 0; i--) {
+					const clip = m.clips[i % m.clips.length] ?? "border-box";
+					const inset = clip.includes("content")
+						? m.border.map((b, j) => b + m.pad[j]!)
+						: clip.includes("padding")
+							? m.border
+							: [0, 0, 0, 0];
+					o.setTransform(1, 0, 0, 1, 0, 0);
+					o.clearRect(0, 0, one.width, one.height);
+					o.scale(acc.width / width, acc.height / height);
+					fillGradient(
+						o,
+						m.layers[i]!.raw,
+						inset[3]!,
+						inset[0]!,
+						width - inset[1]! - inset[3]!,
+						height - inset[0]! - inset[2]!,
+						undefined
+					);
+					const op = m.ops[i % m.ops.length] ?? "add";
+					a.globalCompositeOperation =
+						i === m.layers.length - 1 ? "source-over" : (OPS[op] ?? "source-over");
+					a.drawImage(one, 0, 0);
+				}
+				out = acc;
+			}
+		} catch {
+			out = null;
+		}
+		maskRasters.set(m.key, out);
+		return out;
+	}
+
 	/** Average colour of a small tiled gradient (a dot grid, a stripe): what a blur shows. */
 	function tileColour(raw: string, tw: number, th: number): string | null {
 		const key = `${raw}|${tw}|${th}`;
@@ -1161,6 +1320,33 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		return [tw, th];
 	}
 
+	/** The 2D matrix of a rotated or skewed element about its centre, with its layout size. */
+	function turnOf(el: Element, st: CSSStyleDeclaration): CaptureEntry["turn"] {
+		const m = /^matrix\(([^)]+)\)$/.exec(st.transform || "");
+		if (!m || !(el as HTMLElement).offsetWidth) return undefined;
+		const [a = 1, b = 0, c = 0, d = 1] = m[1]!.split(",").map(Number);
+		if (Math.abs(b) < 1e-3 && Math.abs(c) < 1e-3) return undefined; // a scale: the box is exact
+		const ow = (el as HTMLElement).offsetWidth;
+		const oh = (el as HTMLElement).offsetHeight;
+		const [ox, oy] = (st.transformOrigin || "").split(" ").map(parseFloat);
+		if (Math.abs((ox ?? 0) - ow / 2) > 1 || Math.abs((oy ?? 0) - oh / 2) > 1) return undefined;
+		// An ancestor scale shows in the bounds: fold it in so the turned box fills them.
+		const r = el.getBoundingClientRect();
+		const ew = Math.abs(a) * ow + Math.abs(c) * oh;
+		const eh = Math.abs(b) * ow + Math.abs(d) * oh;
+		const kx = ew > 0 ? r.width / ew : 1;
+		const ky = eh > 0 ? r.height / eh : 1;
+		return {
+			a: a * kx,
+			b: b * ky,
+			c: c * kx,
+			d: d * ky,
+			w: ow,
+			h: oh,
+			radius: radiusOf(st, ow, oh),
+		};
+	}
+
 	function paintBox(
 		ctx: CanvasRenderingContext2D,
 		e: CaptureEntry,
@@ -1229,19 +1415,26 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		const fp = e.fontPx!;
 		const band = fp * 0.62;
 		const coverage = 0.42 + Math.min(Math.max((e.weight! - 400) / 300, -0.3), 1) * 0.22;
-		let fill: string | CanvasGradient = e.color!;
+		// Clipped text shows its background layers, bottom first; a radial layer
+		// (drawn in a scaled space) and an unpaintable one are skipped.
+		const fills: (string | CanvasGradient)[] = [];
 		if (e.gradText) {
 			const b = e.gradText.box;
-			const made = gradient(ctx, e.gradText.raw, b.x + dx, b.y + dy, b.w, b.h);
-			if (made && !made.ellipse) fill = made.g;
+			for (let i = e.gradText.layers.length - 1; i >= 0; i--) {
+				const made = gradient(ctx, e.gradText.layers[i]!.raw, b.x + dx, b.y + dy, b.w, b.h);
+				if (made && !made.ellipse) fills.push(made.g);
+			}
 		}
-		ctx.fillStyle = fill;
+		if (!fills.length) fills.push(e.color!);
 		ctx.globalAlpha = e.alpha * coverage;
 		const b = e.bars!;
-		for (let i = 0; i < b.length; i += 4) {
-			const ly = b[i + 1]! + dy;
-			const lh = b[i + 3]!;
-			ctx.fillRect(b[i]! + dx, ly + (lh - band) / 2 + fp * 0.04, b[i + 2]!, band);
+		for (const fill of fills) {
+			ctx.fillStyle = fill;
+			for (let i = 0; i < b.length; i += 4) {
+				const ly = b[i + 1]! + dy;
+				const lh = b[i + 3]!;
+				ctx.fillRect(b[i]! + dx, ly + (lh - band) / 2 + fp * 0.04, b[i + 2]!, band);
+			}
 		}
 	}
 
@@ -1342,7 +1535,15 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 	): void {
 		ctx.globalAlpha = e.alpha;
 		if (e.blur) ctx.filter = `blur(${(e.blur * scale).toFixed(2)}px)`;
-		if (e.kind === "box") paintBox(ctx, e, x, y, bgOnly);
+		if (e.kind === "box" && e.turn) {
+			// Drawn in its own frame: the layout box, turned about the centre of its bounds.
+			const t = e.turn;
+			ctx.save();
+			ctx.translate(x + e.w / 2, y + e.h / 2);
+			ctx.transform(t.a, t.b, t.c, t.d, 0, 0);
+			paintBox(ctx, { ...e, w: t.w, h: t.h, radius: t.radius }, -t.w / 2, -t.h / 2, bgOnly);
+			ctx.restore();
+		} else if (e.kind === "box") paintBox(ctx, e, x, y, bgOnly);
 		else if (bgOnly) {
 			/* backgrounds only */
 		} else if (e.kind === "text") paintText(ctx, e, x, y);
@@ -1442,35 +1643,82 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 			}
 		}
 		const bgOnly = result.mode !== "full";
+		const transform = [scale, 0, 0, scale, -rect.x * scale, -rect.y * scale] as const;
+		const offset = (fixed: boolean, anchor: Anchor | null): [number, number] => {
+			let dx = fixed ? sx : 0;
+			let dy = fixed ? sy : 0;
+			if (anchor) {
+				const [ax, ay] = resolveAnchor(anchor);
+				dx += ax;
+				dy += ay;
+			}
+			return [dx, dy];
+		};
+		// Entries under a mask are painted into a scratch layer, masked, then
+		// composited (a mask creates a stacking context, so they are contiguous).
+		let out = ctx;
+		let mask: MaskRef | null = null;
 		let current: Rect | null | undefined = undefined;
 		let saved = false;
+		const unclip = () => {
+			if (saved) out.restore();
+			saved = false;
+			current = undefined;
+		};
+		const flush = () => {
+			unclip();
+			if (!mask || out === ctx) return;
+			const raster = maskRaster(mask);
+			if (raster) {
+				const [dx, dy] = offset(mask.fixed, mask.anchor);
+				out.globalAlpha = 1;
+				out.filter = "none";
+				out.globalCompositeOperation = "destination-in";
+				out.drawImage(raster, mask.box.x + dx, mask.box.y + dy, mask.box.w, mask.box.h);
+				out.globalCompositeOperation = "source-over";
+			}
+			ctx.setTransform(1, 0, 0, 1, 0, 0);
+			ctx.globalAlpha = 1;
+			ctx.drawImage(out.canvas, 0, 0);
+			ctx.setTransform(...transform);
+			out = ctx;
+			mask = null;
+		};
 		for (const [e, x, y] of draw) {
+			const m = e.mask ?? null;
+			if (m !== mask) {
+				flush();
+				if (m) {
+					group ??= doc.createElement("canvas");
+					if (group.width !== target.width) group.width = target.width;
+					if (group.height !== target.height) group.height = target.height;
+					const g = group.getContext("2d");
+					if (g) {
+						g.setTransform(1, 0, 0, 1, 0, 0);
+						g.globalCompositeOperation = "source-over";
+						g.clearRect(0, 0, group.width, group.height);
+						g.setTransform(...transform);
+						out = g;
+						mask = m;
+					}
+				}
+			}
 			if (e.clip !== current) {
-				if (saved) ctx.restore();
+				if (saved) out.restore();
 				saved = false;
 				current = e.clip;
 				if (e.clip) {
-					let cx = e.clip.x;
-					let cy = e.clip.y;
-					if (e.fixed) {
-						cx += sx;
-						cy += sy;
-					}
-					if (e.clipAnchor) {
-						const [dx, dy] = resolveAnchor(e.clipAnchor);
-						cx += dx;
-						cy += dy;
-					}
-					ctx.save();
+					const [dx, dy] = offset(e.fixed, e.clipAnchor);
+					out.save();
 					saved = true;
-					ctx.beginPath();
-					ctx.rect(cx, cy, e.clip.w, e.clip.h);
-					ctx.clip();
+					out.beginPath();
+					out.rect(e.clip.x + dx, e.clip.y + dy, e.clip.w, e.clip.h);
+					out.clip();
 				}
 			}
-			paintEntry(ctx, e, x, y, bgOnly, scale);
+			paintEntry(out, e, x, y, bgOnly, scale);
 		}
-		if (saved) ctx.restore();
+		flush();
 		ctx.globalAlpha = 1;
 		ctx.setTransform(1, 0, 0, 1, 0, 0);
 		result.drawn = draw.length;
@@ -1554,9 +1802,18 @@ function queue(sh: Shared, sub: Subscriber): void {
 	const w = view(sh.doc);
 	sh.raf = w.requestAnimationFrame(() => {
 		sh.raf = 0;
-		for (const s of sh.subs) {
+		// Within a frame budget; the views left over repaint on the next frame,
+		// and the ones served go to the back of the line.
+		const t0 = now(sh.doc);
+		for (const s of [...sh.subs]) {
 			if (!s.queued) continue;
+			if (now(sh.doc) - t0 > FRAME_BUDGET_MS) {
+				queue(sh, s);
+				break;
+			}
 			s.queued = false;
+			sh.subs.delete(s);
+			sh.subs.add(s);
 			s.invalidate?.();
 		}
 	});
