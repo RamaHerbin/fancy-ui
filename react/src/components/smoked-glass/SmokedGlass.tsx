@@ -1,20 +1,24 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../utils.js";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
-import { useComposedRefs } from "../../internals/dom/use-composed-refs.js";
 import { useReducedMotion } from "../../internals/motion/media-query.js";
 import {
 	attachGlass,
 	GLASS_DEFAULT_FROST,
 	GLASS_DEFAULT_SMOKE,
 	type GlassBackdrop,
+	type GlassRefresh,
 	type GlassShape,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import "./smoked-glass.css";
 
 export type SmokedGlassBackdrop = GlassBackdrop;
+export type SmokedGlassRefresh = GlassRefresh;
+
+/** The ref value: the root element, plus a method to repaint the backdrop on demand. */
+export type SmokedGlassHandle = HTMLDivElement & { refreshBackdrop(): void };
 
 export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "className"> {
 	/** Smoke over what is behind the glass, 0..1. Ivory text keeps 4.5:1 whatever you set. */
@@ -24,11 +28,17 @@ export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
 	/**
-	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` element
-	 * on the page (sampled where it sits), a detached image/canvas/bitmap (covers the glass), or a
-	 * provider object `{ paint, subscribe? }` that paints the backdrop itself.
+	 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind it),
+	 * an `<img>` or `<canvas>` element on the page (sampled where it sits), a detached
+	 * image/canvas/bitmap (covers the glass), or a provider object `{ paint, subscribe? }` that
+	 * paints the backdrop itself.
 	 */
 	backdrop?: SmokedGlassBackdrop;
+	/**
+	 * With `backdrop="page"`: repaint once the page settles (`"settle"`), follow it live at most
+	 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` on the ref (`"manual"`).
+	 */
+	refresh?: SmokedGlassRefresh;
 	/**
 	 * Swell on hover and light up on press. Space / Enter light it only while the root itself
 	 * has focus: give it a `role` and `tabindex` when it acts as a control.
@@ -47,12 +57,13 @@ export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "
  * only owns the elements and forwards the props. Without WebGL2, on the
  * server and before the first frame, a CSS glass shows instead.
  */
-export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function SmokedGlass(
+export const SmokedGlass = forwardRef<SmokedGlassHandle, SmokedGlassProps>(function SmokedGlass(
 	{
 		smoke = GLASS_DEFAULT_SMOKE,
 		frost = GLASS_DEFAULT_FROST,
 		glow = "violet",
 		backdrop = "none",
+		refresh = "settle",
 		interactive = false,
 		className = "",
 		children,
@@ -63,13 +74,25 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 	const hostRef = useRef<HTMLDivElement | null>(null);
 	const canvasRef = useRef<HTMLCanvasElement>(null);
 	const innerRef = useRef<HTMLDivElement>(null);
-	const setRef = useComposedRefs<HTMLDivElement>(forwardedRef, hostRef);
 	const [view, setView] = useState<GlassView | null>(null);
 	const [shape, setShape] = useState<GlassShape | null>(null);
+	const viewRef = useRef<GlassView | null>(null);
+	viewRef.current = view;
 	const reducedMotion = useReducedMotion();
 
+	// The ref is the root element carrying `refreshBackdrop`, the counterpart of the Svelte
+	// component's exposed method (a prop already uses the name `refresh`).
+	useImperativeHandle(
+		forwardedRef,
+		() =>
+			Object.assign(hostRef.current as HTMLDivElement, {
+				refreshBackdrop: () => viewRef.current?.refresh(),
+			}) as SmokedGlassHandle,
+		[]
+	);
+
 	// Mount-time values are read through a ref, so no prop can rebuild the engine.
-	const initRef = useLiveRef({ backdrop, smoke, frost, glow, interactive, reducedMotion });
+	const initRef = useLiveRef({ backdrop, refresh, smoke, frost, glow, interactive, reducedMotion });
 
 	// One view per mount. The engine keeps its context across detach, so Strict
 	// Mode's attach, detach, attach ends with exactly one live view.
@@ -84,6 +107,7 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 			canvas,
 			inner,
 			backdrop: init.backdrop,
+			refresh: init.refresh,
 			smoke: init.smoke,
 			frost: init.frost,
 			reducedMotion: init.reducedMotion,
@@ -107,8 +131,8 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 	}, [initRef]);
 
 	useEffect(() => {
-		view?.update({ backdrop, smoke, frost, reducedMotion });
-	}, [view, backdrop, smoke, frost, reducedMotion]);
+		view?.update({ backdrop, refresh, smoke, frost, reducedMotion });
+	}, [view, backdrop, refresh, smoke, frost, reducedMotion]);
 
 	useEffect(() => {
 		shape?.update({ glow, swell: interactive, press: interactive });
@@ -116,7 +140,7 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 
 	return (
 		<div
-			ref={setRef}
+			ref={hostRef}
 			{...rest}
 			className={cn("fancy-smoked-glass relative isolate rounded-[20px]", className)}
 			data-glass-host=""

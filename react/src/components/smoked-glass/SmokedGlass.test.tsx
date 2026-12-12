@@ -1,7 +1,7 @@
-import { StrictMode } from "react";
+import { StrictMode, createRef } from "react";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { SmokedGlass } from "./SmokedGlass.js";
+import { SmokedGlass, type SmokedGlassHandle } from "./SmokedGlass.js";
 
 const shape = {
 	update: vi.fn(),
@@ -73,7 +73,12 @@ describe("SmokedGlass", () => {
 		expect(options.host).toBe(host);
 		expect(options.canvas).toBe(host.querySelector("canvas"));
 		expect(options.inner).toBe(host.querySelector(".fancy-smoked-glass-inner"));
-		expect(options).toMatchObject({ smoke: 0.4, backdrop: "none", reducedMotion: false });
+		expect(options).toMatchObject({
+			smoke: 0.4,
+			backdrop: "none",
+			refresh: "settle",
+			reducedMotion: false,
+		});
 		expect(view.addShape).toHaveBeenCalledWith(
 			host,
 			expect.objectContaining({ glow: "cyan", swell: true, press: true })
@@ -108,6 +113,22 @@ describe("SmokedGlass", () => {
 			expect.objectContaining({ smoke: 0.7, frost: 0.2 })
 		);
 		expect(shape.update).toHaveBeenLastCalledWith({ glow: "amber", swell: true, press: true });
+	});
+
+	it("reads the page with a refresh mode, and refreshes on demand", () => {
+		const ref = createRef<SmokedGlassHandle>();
+		const { rerender } = render(<SmokedGlass ref={ref} backdrop="page" refresh="live" />);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ backdrop: "page", refresh: "live" });
+		view.update.mockClear();
+		rerender(<SmokedGlass ref={ref} backdrop="page" refresh="manual" />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(
+			expect.objectContaining({ backdrop: "page", refresh: "manual" })
+		);
+		view.refresh.mockClear();
+		expect(ref.current).toBe(document.querySelector(".fancy-smoked-glass"));
+		ref.current!.refreshBackdrop();
+		expect(view.refresh).toHaveBeenCalledTimes(1);
 	});
 
 	it("passes reduced motion to the view", () => {
