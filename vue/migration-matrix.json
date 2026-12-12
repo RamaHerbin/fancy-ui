@@ -7309,5 +7309,59 @@
 		"divergences": [],
 		"minors": [],
 		"lastFailure": null
+	},
+	{
+		"slug": "smoked-glass",
+		"sveltePath": "src/lib/fancy-ui/smoked-glass",
+		"reactPath": "react/src/components/smoked-glass",
+		"vuePath": "vue/src/components/smoked-glass",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [],
+			"motion": ["media-query"],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedGlass"],
+		"loc": 184,
+		"testFiles": ["SmokedGlass.test.ts"],
+		"svelteFiles": 1,
+		"bindables": ["ref"],
+		"exposesRef": false,
+		"slotsWithParams": [],
+		"restSpread": true,
+		"multiRoot": false,
+		"usesUntrack": true,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": ["glass-engine.ts", "glass-shader.ts", "glass-spring.ts"],
+		"attempts": 1,
+		"divergences": [
+			"There is no bindable `ref` prop and no exposed root element: Vue has no equivalent, and the surface is reached through a template ref on the component's root as usual.",
+			"Extra attributes reach the root through `inheritAttrs: false` and `v-bind=\"$attrs\"` instead of a rest spread; the snippet `children` is the default slot."
+		],
+		"minors": [],
+		"lastFailure": null
 	}
 ]
