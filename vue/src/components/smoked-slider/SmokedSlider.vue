@@ -745,4 +745,5 @@ function handleLeave() {
 		color: CanvasText;
 		border: 1px solid CanvasText;
 	}
+}
 </style>

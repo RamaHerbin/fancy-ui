@@ -437,4 +437,5 @@ const wrapperClasses = computed(() =>
 	.fancy-smoked-checkbox-input:focus-visible {
 		outline-color: Highlight;
 	}
+}
 </style>

@@ -619,4 +619,5 @@ const wrapperClasses = computed(() =>
 	.fancy-smoked-switch-input:focus-visible {
 		outline-color: Highlight;
 	}
+}
 </style>
