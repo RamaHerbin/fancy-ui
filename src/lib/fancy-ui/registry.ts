@@ -4044,6 +4044,151 @@ export const registry: Record<string, ComponentMeta> = {
 		slots: [{ name: "children", description: "The surface's content" }],
 	},
 
+	"smoked-button": {
+		name: "SmokedButton",
+		slug: "smoked-button",
+		description:
+			"A smoked-glass button with an ivory rim that swells on hover, leans a little toward the pointer and lights up from the press point. Other native attributes are forwarded to the rendered element",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "button", "webgl", "shader", "dark", "press", "interactive"],
+		props: [
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height, padding and type size",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "pull",
+				type: "boolean",
+				default: "true",
+				description: "Lean a few pixels toward the pointer while hovered",
+			},
+			{
+				name: "href",
+				type: "string",
+				description: "Render an <a> instead of a <button>",
+			},
+			{
+				name: "loading",
+				type: "boolean",
+				default: "false",
+				description:
+					"Busy: aria-busy, a spinner over the label, and clicks refused until it clears. The button keeps focus",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"No activation and no glass motion; on a link, href is dropped and it leaves the tab order",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes; set the corner radius here (rounded-*, a pill by default), read once on mount",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | HTMLAnchorElement | null",
+				default: "null",
+				description: "Bindable rendered element",
+			},
+		],
+		slots: [{ name: "children", description: "The label" }],
+	},
+
+	"smoked-group": {
+		name: "SmokedGroup",
+		slug: "smoked-group",
+		description:
+			"Buttons joined on one piece of smoked glass: the body swells as a whole and a press light runs from the pressed button across the others. Use with SmokedGroupItem",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "button", "group", "toolbar", "segmented", "webgl", "shader"],
+		props: [
+			{
+				name: "orientation",
+				type: '"horizontal" | "vertical"',
+				default: '"horizontal"',
+				description: "Stacking axis of the items",
+			},
+			{
+				name: "label",
+				type: "string",
+				description: "Accessible name for the group, exposed as aria-label",
+			},
+			{
+				name: "toolbar",
+				type: "boolean",
+				default: "false",
+				description:
+					'role="toolbar" with one tab stop: arrow keys along the orientation move between enabled items (wrapping), Home / End jump to the ends. Off: role="group" and every item is a tab stop',
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height, padding and type size of every item",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					"What the glass shows through: flat smoke, an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root; set the corner radius here (rounded-*), read once on mount",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"SmokedGroupItem buttons (each takes disabled, class, ref and native button attributes). Up to 8 share the glass; more draw a CSS glass of their own",
+			},
+		],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",
