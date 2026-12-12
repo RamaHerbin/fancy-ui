@@ -71,6 +71,7 @@ export * from "./noise-reveal/index.js";
 export * from "./snowfall/index.js";
 export * from "./string-lights/index.js";
 export * from "./frost-glass/index.js";
+export * from "./smoked-glass/index.js";
 export * from "./ornament/index.js";
 export * from "./gift-reveal/index.js";
 export * from "./line-reveal/index.js";

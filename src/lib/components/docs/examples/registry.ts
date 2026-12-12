@@ -656,6 +656,24 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-glass": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "A smoked-glass card; hover it and press anywhere to light the glass.",
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The glass reads the photo that sits behind it and bends it at the rim.",
+		},
+		{
+			name: "Glow",
+			title: "Glow Hues",
+			description: "The six house hues as press light.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"frost-glass": [
 		{
 			name: "BasicUsage",

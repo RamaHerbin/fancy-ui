@@ -32,6 +32,7 @@ const RELEASE_MINOR: Record<string, string[]> = {
 	"pixel-scene.md": PUBLISHED_PACKAGES.slice(),
 	"sun-switch.md": PUBLISHED_PACKAGES.slice(),
 	"winter-set.md": PUBLISHED_PACKAGES.slice(),
+	"smoked-glass-surface.md": PUBLISHED_PACKAGES.slice(),
 };
 
 describe("pending changesets in the repository", () => {
