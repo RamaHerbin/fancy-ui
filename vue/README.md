@@ -10,7 +10,7 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 ![Vue](https://img.shields.io/badge/Vue-3.5+-42B883?logo=vuedotjs&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-172-8B5CF6)
+![Components](https://img.shields.io/badge/Components-174-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,10 +40,10 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 
 ## Features
 
-- **172 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **174 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic Vue 3.5** &mdash; `<script setup>` single-file components, reactive props destructuring, `defineModel` for every bindable (`v-model:<name>`), snippets as named and scoped slots, `defineExpose` wherever the Svelte source exposes a `ref`; every other prop keeps its Svelte name
-- **Same components, three frameworks** &mdash; All 172 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-react`](https://github.com/RamaHerbin/fancy-ui/tree/main/react#readme) the React edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 174 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-react`](https://github.com/RamaHerbin/fancy-ui/tree/main/react#readme) the React edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, clean hydration under Nuxt, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` composables; silent until the user turns it on
@@ -436,6 +436,14 @@ Components are named by their exported Vue name.
 - **smoked-action-button**: There is no bindable `ref` prop: the `button` is exposed through `defineExpose({ ref })`; `icon` is a named slot with the arrow as its fallback.
 - **smoked-action-button**: `onclick` becomes the declared prop `onClick`, called through `callListener`.
 - **smoked-action-button**: Native attributes go on the inner `button` through a filtered `buttonAttrs()` (`aria-busy` and `data-state` are bound after it), and `class` is a prop that lands on the outer span; `:global(svg)` becomes `:deep(svg)`.
+- **smoked-select**: `value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.
+- **smoked-select**: There is no bindable `ref` prop: the button is exposed through `defineExpose({ ref })`.
+- **smoked-select**: Extra attributes reach the button through `inheritAttrs: false` and `v-bind`; `class` stays on the root, and the props type holds only the component's own props.
+- **smoked-dialog**: `open` is a `defineModel`, so it works as `v-model:open`; `onOpenChange` stays a prop.
+- **smoked-dialog**: There is no bindable `ref` prop: the dialog element is exposed through `defineExpose({ ref })`.
+- **smoked-dialog**: Trigger and Close take the button's props as attributes, drop `href`, and call the consumer's `onClick` first; the dialog stays open when it calls `preventDefault()`.
+- **smoked-dialog**: Context goes through `provide` and `inject` with a named error outside a SmokedDialog; Title and Description register in `onMounted` and `onBeforeUnmount`.
+- **smoked-dialog**: The scrim and the panel are portalled through the package's `Portal`; the focus trap, dismiss layer and scroll lock are composables on the portalled panel.
 
 ## Tech Stack
 

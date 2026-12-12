@@ -1341,5 +1341,25 @@
 			"react": "react/src/components/smoked-action-button/smoked-action-button-core.ts",
 			"vue": "vue/src/components/smoked-action-button/smoked-action-button-core.ts"
 		}
+	},
+	{
+		"id": "smoked-select/smoked-select-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-select/smoked-select-core.ts",
+			"react": "react/src/components/smoked-select/smoked-select-core.ts",
+			"vue": "vue/src/components/smoked-select/smoked-select-core.ts"
+		}
+	},
+	{
+		"id": "smoked-dialog/smoked-dialog-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-dialog/smoked-dialog-core.ts",
+			"react": "react/src/components/smoked-dialog/smoked-dialog-core.ts",
+			"vue": "vue/src/components/smoked-dialog/smoked-dialog-core.ts"
+		}
 	}
 ]

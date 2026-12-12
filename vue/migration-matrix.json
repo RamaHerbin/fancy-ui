@@ -8001,5 +8001,143 @@
 		],
 		"minors": [],
 		"lastFailure": null
+	},
+	{
+		"slug": "smoked-select",
+		"sveltePath": "src/lib/fancy-ui/smoked-select",
+		"reactPath": "react/src/components/smoked-select",
+		"vuePath": "vue/src/components/smoked-select",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "forms",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["field", "listbox", "merge-ids", "use-dismissable", "use-id"],
+			"motion": ["media-query"],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"ResizeObserver",
+			"requestAnimationFrame",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedSelect"],
+		"loc": 1091,
+		"testFiles": ["SmokedSelect.test.ts", "smoked-select-core.test.ts"],
+		"svelteFiles": 1,
+		"bindables": ["value"],
+		"exposesRef": true,
+		"slotsWithParams": [],
+		"restSpread": true,
+		"multiRoot": false,
+		"usesUntrack": false,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": [
+			"glass-engine.ts",
+			"glass-shader.ts",
+			"glass-spring.ts",
+			"smoked-select-core.ts"
+		],
+		"attempts": 1,
+		"divergences": [
+			"`value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.",
+			"There is no bindable `ref` prop: the button is exposed through `defineExpose({ ref })`.",
+			"Extra attributes reach the button through `inheritAttrs: false` and `v-bind`; `class` stays on the root, and the props type holds only the component's own props."
+		],
+		"minors": [],
+		"lastFailure": null
+	},
+	{
+		"slug": "smoked-dialog",
+		"sveltePath": "src/lib/fancy-ui/smoked-dialog",
+		"reactPath": "react/src/components/smoked-dialog",
+		"vuePath": "vue/src/components/smoked-dialog",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "compound",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"Portal",
+				"call-listener",
+				"use-dismissable",
+				"use-focus-trap",
+				"use-id",
+				"use-scroll-lock"
+			],
+			"motion": ["tokens", "media-query"],
+			"sound": false,
+			"components": ["smoked-button"]
+		},
+		"browserAPIs": [
+			"WebGL",
+			"ResizeObserver",
+			"requestAnimationFrame",
+			"matchMedia",
+			"pointer-events",
+			"focus-management",
+			"portal-dom",
+			"getBoundingClientRect",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": true,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": [
+			"SmokedDialog",
+			"SmokedDialogTrigger",
+			"SmokedDialogContent",
+			"SmokedDialogTitle",
+			"SmokedDialogDescription",
+			"SmokedDialogClose"
+		],
+		"loc": 707,
+		"testFiles": ["SmokedDialog.test.ts", "smoked-dialog-core.test.ts"],
+		"svelteFiles": 6,
+		"bindables": ["open"],
+		"exposesRef": true,
+		"slotsWithParams": [],
+		"restSpread": false,
+		"multiRoot": true,
+		"usesUntrack": false,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": [
+			"glass-engine.ts",
+			"glass-shader.ts",
+			"glass-spring.ts",
+			"smoked-dialog-core.ts"
+		],
+		"attempts": 1,
+		"divergences": [
+			"`open` is a `defineModel`, so it works as `v-model:open`; `onOpenChange` stays a prop.",
+			"There is no bindable `ref` prop: the dialog element is exposed through `defineExpose({ ref })`.",
+			"Trigger and Close take the button's props as attributes, drop `href`, and call the consumer's `onClick` first; the dialog stays open when it calls `preventDefault()`.",
+			"Context goes through `provide` and `inject` with a named error outside a SmokedDialog; Title and Description register in `onMounted` and `onBeforeUnmount`.",
+			"The scrim and the panel are portalled through the package's `Portal`; the focus trap, dismiss layer and scroll lock are composables on the portalled panel."
+		],
+		"minors": [],
+		"lastFailure": null
 	}
 ]

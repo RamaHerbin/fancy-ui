@@ -135,6 +135,8 @@
 	"smoked-input": false,
 	"smoked-search": false,
 	"smoked-tabs": false,
+	"smoked-select": false,
+	"smoked-dialog": false,
 	"smooth-cursor": true,
 	"snowfall": true,
 	"sound": true,
