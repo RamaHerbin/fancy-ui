@@ -6234,5 +6234,159 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-glass",
+		"sveltePath": "src/lib/fancy-ui/smoked-glass",
+		"reactPath": "react/src/components/smoked-glass",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query", "use-live-ref", "use-composed-refs", "glass-engine"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedGlass"],
+		"loc": 133,
+		"testFiles": ["SmokedGlass.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `ref` becomes a forwarded ref to the root element, composed with the internal host ref.",
+			"`children` is a `ReactNode` instead of a `Snippet`; the styles live in a sibling `smoked-glass.css` imported by the component, with the Svelte scoped rules anchored under the root class.",
+			"The engine view and shape are held in state rather than in raw runes, so the update effects run again once the glass is attached; the engine and its shader are byte-identical to the Svelte copies."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-button",
+		"sveltePath": "src/lib/fancy-ui/smoked-button",
+		"reactPath": "react/src/components/smoked-button",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"media-query",
+				"use-live-ref",
+				"use-composed-refs",
+				"use-element-ref",
+				"glass-engine"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedButton"],
+		"loc": 205,
+		"testFiles": ["SmokedButton.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` and `onclick` → `onClick` (PORTING.md).",
+			"The bindable `ref` becomes a forwarded ref composed with the internal ref; its type is `HTMLButtonElement | HTMLAnchorElement`.",
+			"The host element is tracked as state, so the glass re-attaches when the button becomes a link through `href`.",
+			"A disabled or loading click calls `preventDefault` and `stopPropagation` on the synthetic event, which stops React ancestors' `onClick` but not other native listeners on the same node.",
+			"The styles live in a sibling `smoked-button.css` imported by the component, with the Svelte scoped rules anchored under the root class."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-group",
+		"sveltePath": "src/lib/fancy-ui/smoked-group",
+		"reactPath": "react/src/components/smoked-group",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"media-query",
+				"use-live-ref",
+				"use-composed-refs",
+				"use-element-ref",
+				"glass-engine",
+				"use-event-callback",
+				"smoked-group-core"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect",
+			"keyboard"
+		],
+		"runtimeDeps": [],
+		"setContext": true,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedGroup", "SmokedGroupItem"],
+		"loc": 420,
+		"testFiles": ["smoked-group-core.test.ts", "SmokedGroup.test.tsx"],
+		"svelteFiles": 2,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` and `tabindex` → `tabIndex` (PORTING.md).",
+			"The bindable `ref` becomes a forwarded ref composed with the internal ref, on the group and on the item.",
+			"The item re-registers with the group whenever its `disabled` prop changes, since a getter cannot be read reactively; the group keys shapes by element, so no shape is rebuilt.",
+			"The group reads its members, orientation and reduced motion through a live ref, so the glass view is not rebuilt when props change.",
+			"The group context is an internal React context; an item outside a group renders as a plain button.",
+			"The development overflow warning (more than eight items) fires once, using the same local `process.env.NODE_ENV` check as Tooltip.",
+			"The styles live in a sibling `smoked-group.css` imported by the group and the item, with the Svelte scoped rules anchored under the root classes."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

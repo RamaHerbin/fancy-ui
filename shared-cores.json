@@ -1211,5 +1211,55 @@
 			"react": "react/src/components/gift-reveal/gift-reveal-core.ts",
 			"vue": "vue/src/components/gift-reveal/gift-reveal-core.ts"
 		}
+	},
+	{
+		"id": "_internals/glass/glass-engine.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-engine.ts",
+			"react": "react/src/internals/glass/glass-engine.ts",
+			"vue": "vue/src/internals/glass/glass-engine.ts"
+		}
+	},
+	{
+		"id": "_internals/glass/glass-capture.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-capture.ts",
+			"react": "react/src/internals/glass/glass-capture.ts",
+			"vue": "vue/src/internals/glass/glass-capture.ts"
+		}
+	},
+	{
+		"id": "_internals/glass/glass-shader.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-shader.ts",
+			"react": "react/src/internals/glass/glass-shader.ts",
+			"vue": "vue/src/internals/glass/glass-shader.ts"
+		}
+	},
+	{
+		"id": "_internals/glass/glass-spring.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-spring.ts",
+			"react": "react/src/internals/glass/glass-spring.ts",
+			"vue": "vue/src/internals/glass/glass-spring.ts"
+		}
+	},
+	{
+		"id": "smoked-group/smoked-group-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-group/smoked-group-core.ts",
+			"react": "react/src/components/smoked-group/smoked-group-core.ts",
+			"vue": "vue/src/components/smoked-group/smoked-group-core.ts"
+		}
 	}
 ]
