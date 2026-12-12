@@ -4365,6 +4365,263 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	"smoked-switch": {
+		name: "SmokedSwitch",
+		slug: "smoked-switch",
+		description:
+			"A smoked-glass switch built on a native checkbox: the glass knob swells into a lens as it crosses the track, then settles, and the track lights from inside while on",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "switch", "toggle", "form", "settings", "dark"],
+		props: [
+			{
+				name: "checked",
+				type: "boolean",
+				default: "false",
+				description: "Whether the switch is on; bindable",
+			},
+			{
+				name: "onCheckedChange",
+				type: "(checked: boolean) => void",
+				description: "Called with the new value whenever the switch is activated",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Track and knob size: 40 × 22, 52 × 28 or 64 × 34 px",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour the track lights with while on: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks interaction; excluded from form submission. Overridden by a surrounding FormField",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description: "Native required. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Element id. Overridden by a surrounding FormField's own controlId",
+			},
+			{
+				name: "name",
+				type: "string",
+				description: "Native name, read on form submission",
+			},
+			{
+				name: "value",
+				type: "string",
+				description: "Form value submitted while on",
+			},
+			{
+				name: "label",
+				type: "string",
+				description:
+					"Accessible name, rendered as aria-label; skip it when children already supplies the visible label text",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes, merged onto the wrapping label",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable element reference to the native input",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description: "Visible label text, rendered beside the track",
+			},
+		],
+	},
+
+	"smoked-checkbox": {
+		name: "SmokedCheckbox",
+		slug: "smoked-checkbox",
+		description:
+			"A native checkbox under a smoked-glass cap: the cap swells while pressed, lights from inside once checked, and the check mark draws itself under it",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "checkbox", "form", "indeterminate", "dark"],
+		props: [
+			{
+				name: "checked",
+				type: "boolean",
+				default: "false",
+				description:
+					"Whether the box is checked; bindable. The real state underneath even while indeterminate",
+			},
+			{
+				name: "indeterminate",
+				type: "boolean",
+				default: "false",
+				description:
+					"Mixed state, drawn as a dash; bindable. Any interaction that changes checked clears it",
+			},
+			{
+				name: "onCheckedChange",
+				type: "(checked: boolean) => void",
+				description: "Called with the new checked value whenever the box is activated",
+			},
+			{
+				name: "invalid",
+				type: "boolean",
+				default: "false",
+				description:
+					"aria-invalid and a destructive ring outside the cap. Overridden by a surrounding FormField",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour the cap lights with while checked: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks interaction; excluded from form submission. Overridden by a surrounding FormField",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description: "Native required. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Element id. Overridden by a surrounding FormField's own controlId",
+			},
+			{
+				name: "name",
+				type: "string",
+				description: "Native name, read on form submission",
+			},
+			{
+				name: "value",
+				type: "string",
+				description: "Form value submitted while checked",
+			},
+			{
+				name: "label",
+				type: "string",
+				description:
+					"Accessible name, rendered as aria-label; skip it when children already supplies the visible label text",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes, merged onto the wrapping label",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable element reference to the native input",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description: "Visible label text, rendered beside the box",
+			},
+		],
+	},
+
+	"smoked-slider": {
+		name: "SmokedSlider",
+		slug: "smoked-slider",
+		description:
+			"A native range input under smoked glass: a glass pill thumb opens into a lens while held and bends the track and the lit fill beneath it",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "slider", "range", "lens", "form", "dark"],
+		props: [
+			{ name: "value", type: "number", default: "0", description: "Current value; bindable" },
+			{
+				name: "onValueChange",
+				type: "(value: number) => void",
+				description: "Called with the new value on every input event",
+			},
+			{ name: "min", type: "number", default: "0", description: "Lower bound" },
+			{ name: "max", type: "number", default: "100", description: "Upper bound" },
+			{
+				name: "step",
+				type: "number",
+				default: "1",
+				description: "Increment size, including fractional steps",
+			},
+			{
+				name: "showValue",
+				type: "boolean",
+				default: "false",
+				description: "Shows the current value above the thumb, following it",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour of the fill under the glass: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks dragging and keyboard interaction. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Element id. Overridden by a surrounding FormField's own controlId",
+			},
+			{ name: "name", type: "string", description: "Native name, read on form submission" },
+			{
+				name: "label",
+				type: "string",
+				description: "Accessible name, for a slider with no visible label next to it",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes on the outer wrapper; set the width here",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable reference to the native range input",
+			},
+		],
+	},
+
 	"smoked-input": {
 		name: "SmokedInput",
 		slug: "smoked-input",

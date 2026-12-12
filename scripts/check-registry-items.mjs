@@ -41,9 +41,9 @@
  *     must not depend on the package it replaces;
  *   - an item lacks `author`, or its `meta` does not say MIT, the stack's
  *     package name and that package's current version;
- *   - the item count is not the stack's (React 174 = 167 components + 7
- *     shared modules; Svelte 171 = 167 components + 4 shared modules; Vue 173
- *     = 167 components + 6 shared modules), or (Svelte, Vue) the total file
+ *   - the item count is not the stack's (React 177 = 170 components + 7
+ *     shared modules; Svelte 174 = 170 components + 4 shared modules; Vue 176
+ *     = 170 components + 6 shared modules), or (Svelte, Vue) the total file
  *     count drifts from the pinned one.
  *
  * Usage:
@@ -83,8 +83,8 @@ const BRAND_WORDS = [
 /** Files that belong to the package's own test rig, never to an item. */
 const EXCLUDED = [/\.test\.tsx?$/, /Harness\.tsx$/, /(^|\/)README\.md$/, /web-audio-mock/];
 
-/** Vue files over all 173 items; the generator's real-tree test reports the same. */
-const VUE_EXPECTED_FILES = 573;
+/** Vue files over all 176 items; the generator's real-tree test reports the same. */
+const VUE_EXPECTED_FILES = 581;
 
 /** The one placeholder Svelte items may import: the consumer's `cn` module. */
 const SVELTE_UTILS_SPECIFIER = "$UTILS$.js";
@@ -98,7 +98,7 @@ const STACKS = {
 		id: "react",
 		dir: PAGES_R,
 		urlPath: "/r",
-		expectedCount: 174,
+		expectedCount: 177,
 		targetPrefix: "@ui/fancy/",
 		pathPrefix: "react/src/",
 		excluded: EXCLUDED,
@@ -113,9 +113,9 @@ const STACKS = {
 		id: "svelte",
 		dir: join(PAGES_R, "svelte"),
 		urlPath: "/r/svelte",
-		expectedCount: 171,
+		expectedCount: 174,
 		/** Files over all items, pinned so a stray helper or a lost file shows up. */
-		expectedFiles: 544,
+		expectedFiles: 552,
 		targetPrefix: "fancy/",
 		pathPrefix: "src/lib/fancy-ui/",
 		excluded: [...EXCLUDED, /\.test\.(ts|svelte)$/, /Harness/, /(^|\/)_template\//],
@@ -132,7 +132,7 @@ const STACKS = {
 		id: "vue",
 		dir: join(PAGES_R, "vue"),
 		urlPath: "/r/vue",
-		expectedCount: 173,
+		expectedCount: 176,
 		/** Files over all items, pinned so a stray helper or a lost file shows up. */
 		expectedFiles: VUE_EXPECTED_FILES,
 		/** No `target`: the Vue CLI places a file from its `path` (see the header). */
