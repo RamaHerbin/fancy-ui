@@ -880,10 +880,10 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **smoked-select**: `inert` on the closing list goes through `useInertAttribute`, so the server markup carries no `inert` attribute.
 - **smoked-dialog**: `class` → `className` (PORTING.md).
 - **smoked-dialog**: The bindable `open` becomes a controlled `open`, an uncontrolled `defaultOpen` and `onOpenChange`; the bindable `ref` is a forwarded ref to the dialog element (Content) or the button (Trigger and Close).
-- **smoked-dialog**: `initialFocus` also accepts a ref object (`{ current }`) in addition to an element or a selector.
+- **smoked-dialog**: `initialFocus` also accepts a ref object (`{ current }`) in addition to an element.
 - **smoked-dialog**: Context is a React context instead of `setContext`; Title and Description register through identity-stable callbacks, so registering cannot re-trigger itself.
 - **smoked-dialog**: The scrim and the panel are portalled through the internal `Portal`, so on the client they appear one render after mount; the rise effect is keyed on the panel node, so the entrance still runs.
-- **smoked-dialog**: The styles live in a sibling `smoked-dialog.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-dialog**: The styles live in a sibling `smoked-dialog.css` imported by the component: the Svelte rules copied unchanged, since their class names are already unique.
 
 ## Tech Stack
 
