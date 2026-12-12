@@ -118,8 +118,10 @@ jobs:
     # here could be read as "about the previews" — the failure classes in the
     # summary say that on their own, and the wait cost seven minutes of wall.
     runs-on: ubuntu-24.04
-    # A shard is 6 to 9 minutes; twice that is a hung preview server, not a slow run.
-    timeout-minutes: 20
+    # A shard was 6 to 9 minutes at 160 components and reached 20 at 180 on a slow
+    # runner (all pages healthy, the job cancelled at the limit). 30 leaves room;
+    # beyond that it is a hung preview server, not a slow run.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
