@@ -34,7 +34,7 @@
 			Behind the glass
 		</p>
 		<p
-			class="absolute bottom-6 left-[22%] text-[8.5rem] leading-none font-semibold tracking-tighter text-[#1b1a17]/80 dark:text-[#f2f1ec]/70"
+			class="absolute bottom-6 left-[8%] text-[5.5rem] leading-none font-semibold tracking-tighter text-[#1b1a17]/80 sm:left-[22%] sm:text-[8.5rem] dark:text-[#f2f1ec]/70"
 		>
 			night
 		</p>
