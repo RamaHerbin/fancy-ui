@@ -1283,6 +1283,46 @@
 		}
 	},
 	{
+		"id": "smoked-switch/smoked-switch-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-switch/smoked-switch-core.ts",
+			"react": "react/src/components/smoked-switch/smoked-switch-core.ts",
+			"vue": "vue/src/components/smoked-switch/smoked-switch-core.ts"
+		}
+	},
+	{
+		"id": "smoked-slider/smoked-slider-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-slider/smoked-slider-core.ts",
+			"react": "react/src/components/smoked-slider/smoked-slider-core.ts",
+			"vue": "vue/src/components/smoked-slider/smoked-slider-core.ts"
+		}
+	},
+	{
+		"id": "smoked-input/smoked-input-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-input/smoked-input-core.ts",
+			"react": "react/src/components/smoked-input/smoked-input-core.ts",
+			"vue": "vue/src/components/smoked-input/smoked-input-core.ts"
+		}
+	},
+	{
+		"id": "smoked-search/smoked-search-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-search/smoked-search-core.ts",
+			"react": "react/src/components/smoked-search/smoked-search-core.ts",
+			"vue": "vue/src/components/smoked-search/smoked-search-core.ts"
+		}
+	},
+	{
 		"id": "smoked-badge/smoked-badge-core.ts",
 		"kind": "pure-helper",
 		"shared": true,
