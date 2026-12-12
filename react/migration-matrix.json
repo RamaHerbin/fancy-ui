@@ -6496,7 +6496,7 @@
 		"effort": "high",
 		"complexity": "webgl",
 		"deps": {
-			"internals": ["media-query", "use-live-ref", "glass-engine", "use-composed-refs", "field"],
+			"internals": ["media-query", "use-live-ref", "glass-engine", "glass-spring", "field"],
 			"motion": [],
 			"sound": false,
 			"components": []
@@ -6541,7 +6541,15 @@
 		"effort": "high",
 		"complexity": "webgl",
 		"deps": {
-			"internals": ["media-query", "use-live-ref", "glass-engine", "use-composed-refs", "field"],
+			"internals": [
+				"media-query",
+				"use-live-ref",
+				"glass-engine",
+				"use-composed-refs",
+				"use-element-ref",
+				"ssr",
+				"field"
+			],
 			"motion": [],
 			"sound": false,
 			"components": []
@@ -6585,7 +6593,7 @@
 		"effort": "high",
 		"complexity": "webgl",
 		"deps": {
-			"internals": ["media-query", "use-live-ref", "glass-engine", "use-composed-refs", "field"],
+			"internals": ["media-query", "use-live-ref", "glass-engine", "glass-spring", "field"],
 			"motion": [],
 			"sound": false,
 			"components": []
