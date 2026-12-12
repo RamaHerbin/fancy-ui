@@ -171,4 +171,6 @@ export const NEEDS_PROPS = [
 	// sweep's single `children` prop is what it rejects, not the component.
 	"Input",
 	"Slider",
+	"SmokedInput",
+	"SmokedSearch",
 ] as const;
