@@ -1343,6 +1343,66 @@
 		}
 	},
 	{
+		"id": "smoked-popover/smoked-popover-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-popover/smoked-popover-core.ts",
+			"react": "react/src/components/smoked-popover/smoked-popover-core.ts",
+			"vue": "vue/src/components/smoked-popover/smoked-popover-core.ts"
+		}
+	},
+	{
+		"id": "smoked-menu/smoked-menu-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-menu/smoked-menu-core.ts",
+			"react": "react/src/components/smoked-menu/smoked-menu-core.ts",
+			"vue": "vue/src/components/smoked-menu/smoked-menu-core.ts"
+		}
+	},
+	{
+		"id": "smoked-select/smoked-select-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-select/smoked-select-core.ts",
+			"react": "react/src/components/smoked-select/smoked-select-core.ts",
+			"vue": "vue/src/components/smoked-select/smoked-select-core.ts"
+		}
+	},
+	{
+		"id": "smoked-dialog/smoked-dialog-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-dialog/smoked-dialog-core.ts",
+			"react": "react/src/components/smoked-dialog/smoked-dialog-core.ts",
+			"vue": "vue/src/components/smoked-dialog/smoked-dialog-core.ts"
+		}
+	},
+	{
+		"id": "smoked-accordion/smoked-accordion-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-accordion/smoked-accordion-core.ts",
+			"react": "react/src/components/smoked-accordion/smoked-accordion-core.ts",
+			"vue": "vue/src/components/smoked-accordion/smoked-accordion-core.ts"
+		}
+	},
+	{
+		"id": "smoked-toast/smoked-toast-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-toast/smoked-toast-core.ts",
+			"react": "react/src/components/smoked-toast/smoked-toast-core.ts",
+			"vue": "vue/src/components/smoked-toast/smoked-toast-core.ts"
+		}
+	},
+	{
 		"id": "smoked-date-reel/smoked-date-reel-core.ts",
 		"kind": "pure-helper",
 		"shared": true,

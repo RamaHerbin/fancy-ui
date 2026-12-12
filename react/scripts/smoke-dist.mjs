@@ -37,9 +37,9 @@ import { SERVER_MODULES } from "./client-boundary.mjs";
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
 
-/** Ceilings, not targets. Today: 654.8 kB of JS (174 components), CSS printed below. */
-const BUDGET_GZIP_JS = 670 * 1024;
-const BUDGET_GZIP_CSS = 110 * 1024;
+/** Ceilings, not targets. Today: 708.4 kB of JS, 114.3 kB of CSS (both printed below). */
+const BUDGET_GZIP_JS = 720 * 1024;
+const BUDGET_GZIP_CSS = 130 * 1024;
 
 const RENDERED_FLOOR = 150;
 
