@@ -10,7 +10,7 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 ![React](https://img.shields.io/badge/React-18_%7C_19-149ECA?logo=react&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-160-8B5CF6)
+![Components](https://img.shields.io/badge/Components-172-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,11 +40,11 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 
 ## Features
 
-- **160 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **172 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic React** &mdash; function components and hooks, `forwardRef` wherever the Svelte source exposes a `ref`, `className` instead of `class`, snippets as `ReactNode` or render props; every other prop keeps its Svelte name
 - **Server Components ready** &mdash; components ship as client modules, so a Server Component imports the barrel and crosses the boundary without a wrapper; `cn` and the constant tables stay callable on the server
-- **Same components, three frameworks** &mdash; All 160 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 172 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` hooks; silent until the user turns it on
@@ -617,6 +617,22 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **gift-reveal**: `onopen` and `onclose` are named `onOpen` and `onClose`, following the package-wide camelCase convention for callbacks; they fire when the box starts to open or close, whoever changed the state.
 - **gift-reveal**: `class` → `className` (PORTING.md).
 - **gift-reveal**: The component forwards a ref to its root element, which the Svelte source does not expose; the styles live in a sibling `gift-reveal.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-glass**: `class` → `className` (PORTING.md).
+- **smoked-glass**: The bindable `ref` becomes a forwarded ref to the root element, composed with the internal host ref.
+- **smoked-glass**: `children` is a `ReactNode` instead of a `Snippet`; the styles live in a sibling `smoked-glass.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-glass**: The engine view and shape are held in state rather than in raw runes, so the update effects run again once the glass is attached; the engine and its shader are byte-identical to the Svelte copies.
+- **smoked-button**: `class` → `className` and `onclick` → `onClick` (PORTING.md).
+- **smoked-button**: The bindable `ref` becomes a forwarded ref composed with the internal ref; its type is `HTMLButtonElement | HTMLAnchorElement`.
+- **smoked-button**: The host element is tracked as state, so the glass re-attaches when the button becomes a link through `href`.
+- **smoked-button**: A disabled or loading click calls `preventDefault` and `stopPropagation` on the synthetic event, which stops React ancestors' `onClick` but not other native listeners on the same node.
+- **smoked-button**: The styles live in a sibling `smoked-button.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-group**: `class` → `className` and `tabindex` → `tabIndex` (PORTING.md).
+- **smoked-group**: The bindable `ref` becomes a forwarded ref composed with the internal ref, on the group and on the item.
+- **smoked-group**: The item re-registers with the group whenever its `disabled` prop changes, since a getter cannot be read reactively; the group keys shapes by element, so no shape is rebuilt.
+- **smoked-group**: The group reads its members, orientation and reduced motion through a live ref, so the glass view is not rebuilt when props change.
+- **smoked-group**: The group context is an internal React context; an item outside a group renders as a plain button.
+- **smoked-group**: The development overflow warning (more than eight items) fires once, using the same local `process.env.NODE_ENV` check as Tooltip.
+- **smoked-group**: The styles live in a sibling `smoked-group.css` imported by the group and the item, with the Svelte scoped rules anchored under the root classes.
 - **navigation-menu**: D-12: `useElementRef` costs one extra render when the panel mounts (pre-paint, not visible).
 - **navigation-menu**: D-1: `createPortal` renders the panel into `document.body` instead of relocating an already-rendered node; synthetic events still bubble through the React tree, which nothing here relies on.
 - **navigation-menu**: D-2: `markSurfaceState` is not ported — `data-state` is an ordinary React attribute fed by `presence.surfaceState`, same two values (`"open"` / `"closing"`).
@@ -818,6 +834,45 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **tracing-beam**: Per-frame spring values are written straight to the root as --tb-progress from the rAF loop instead of round-tripping through state, so the component and its children never re-render while the lamp moves; marker lit flags are re-derived per frame and committed only when one actually flips.
 - **tracing-beam**: A markers, readingLine or reduced-motion change after mount re-measures synchronously in the layout effect; the Svelte $effect defers the same re-measure with queueMicrotask. Same result, one tick earlier.
 - **typing-indicator**: TypingIndicatorProps extends HTMLAttributes<HTMLDivElement> and spreads ...rest onto the root div, like the Svelte and Vue components. `role="status"` and `aria-live="polite"` are no longer overridable, and the component's own `--ft-typing-*` styles win over a consumer `style`.
+- **smoked-tabs**: `class` → `className` (PORTING.md).
+- **smoked-tabs**: The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`.
+- **smoked-tabs**: The forwarded `ref` is the root `div`; a consumer `onKeyDown` runs before the internal handler, where the Svelte component's own handler overrides a consumer `onkeydown`.
+- **smoked-tabs**: The styles live in a sibling `smoked-tabs.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-switch**: `class` → `className` (PORTING.md).
+- **smoked-switch**: `bind:checked` becomes `checked`, `defaultChecked` and `onCheckedChange`, controlled or uncontrolled.
+- **smoked-switch**: The bindable `ref` becomes a forwarded ref to the native input.
+- **smoked-switch**: A consumer `onKeyDown`, `onKeyUp`, `onBlur` and `onPointerDown` run alongside the internal handlers; the Svelte component's own handlers override them.
+- **smoked-switch**: The springs, the frame loop and the shape handles live in one mount effect that exposes an API ref to the prop effects; the styles live in a sibling `smoked-switch.css` imported by the component.
+- **smoked-checkbox**: `class` → `className` (PORTING.md).
+- **smoked-checkbox**: `bind:checked` becomes `checked`, `defaultChecked` and `onCheckedChange`; `indeterminate` seeds local state, a prop change resyncs it and any interaction clears it.
+- **smoked-checkbox**: The bindable `ref` becomes a forwarded ref to the native input.
+- **smoked-checkbox**: A consumer `onKeyDown`, `onKeyUp`, `onBlur` and `onPointerDown` run alongside the internal handlers; the Svelte component's own handlers override them.
+- **smoked-checkbox**: The styles live in a sibling `smoked-checkbox.css` imported by the component.
+- **smoked-slider**: `class` → `className` (PORTING.md).
+- **smoked-slider**: `value` seeds local state and a new prop value resyncs it, as in the React Slider; there is no `defaultValue`.
+- **smoked-slider**: The bindable `ref` becomes a forwarded ref to the native range input.
+- **smoked-slider**: The thumb position is written to `--fancy-smoked-slider-at` straight from the frame loop instead of through state; the server markup carries the initial value.
+- **smoked-slider**: The styles live in a sibling `smoked-slider.css` imported by the component.
+- **slide-to-confirm**: `class` → `className` (PORTING.md).
+- **slide-to-confirm**: The bindable `ref` becomes a `SlideToConfirmHandle` (`reset()` and a read-only `element`) exposed through `useImperativeHandle`; the type is exported.
+- **slide-to-confirm**: The styles live in a sibling `slide-to-confirm.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **slide-to-confirm**: `requestSubmit` runs from an effect once the hidden input has committed, where Svelte awaits `tick()`; the drag phase is kept in a ref for the synchronous state machine and mirrored in state for rendering.
+- **smoked-input**: `class` → `className` (PORTING.md); `autocomplete` and `readonly` also accept their React spellings `autoComplete` and `readOnly`.
+- **smoked-input**: The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`; the bindable `ref` is a forwarded ref to the native input.
+- **smoked-input**: The styles live in a sibling `smoked-input.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-input**: The pointer listeners that keep the rim lit while the field is focused are registered after the shape is added, as the engine drops the hover on `pointerleave`; the invalid shake is armed by a ref so a mount never shakes, Strict Mode included.
+- **smoked-search**: `class` → `className` (PORTING.md).
+- **smoked-search**: The bindable `query` and `value` become controlled props, uncontrolled `defaultQuery` and `defaultValue`, and `onQueryChange` and `onValueChange`; the bindable `ref` is a forwarded ref to the input.
+- **smoked-search**: The styles live in a sibling `smoked-search.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-search**: The debounced query is derived instead of synced by an effect, and the active row resets when the list of result values changes rather than when the `items` array identity changes.
+- **smoked-search**: The glass layout is measured inside the effects (field, panel and active row) and re-run on width, panel height, side and scroll changes, where Svelte derives it from live DOM measurements; `inert` is written on the listbox through `useInertAttribute`.
+- **smoked-badge**: `class` → `className` (PORTING.md).
+- **smoked-badge**: The forwarded `ref` is the root `span`, through `forwardRef`, where Svelte binds `ref`.
+- **smoked-badge**: The styles live in a sibling `smoked-badge.css` imported by the component, with the Svelte scoped rules anchored under the root class; the fallback band's hue and period go through `style` on the band span, never on the host.
+- **smoked-action-button**: `class` → `className` and `onclick` → `onClick` (PORTING.md); `icon` is a `ReactNode` instead of a snippet.
+- **smoked-action-button**: The forwarded `ref` is the `button`, through `forwardRef`, where Svelte binds `ref`.
+- **smoked-action-button**: The styles live in a sibling `smoked-action-button.css` imported by the component, with the Svelte scoped rules anchored under the root class.
+- **smoked-action-button**: The state snapshot lives in `useState` and is mirrored in a ref so click handlers, timers and promise callbacks read the latest state; the droplet runtime is one mutable ref object, and `alive` is set again on every effect setup so Strict Mode's simulated unmount does not leave the button dead.
 
 ## Tech Stack
 
