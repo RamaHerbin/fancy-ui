@@ -161,6 +161,54 @@ describe("SmokedCheckbox", () => {
 		expect(host(container).getAttribute("data-state")).toBe("checked");
 	});
 
+	it("follows a form reset back to the authored state", async () => {
+		const onCheckedChange = vi.fn();
+		const { container } = render(
+			<form>
+				<SmokedCheckbox
+					label="A"
+					name="terms"
+					value="yes"
+					indeterminate
+					onCheckedChange={onCheckedChange}
+				/>
+			</form>
+		);
+		const form = container.querySelector("form")!;
+		const el = input(container);
+		fireEvent.click(el);
+		expect(host(container).getAttribute("data-state")).toBe("checked");
+		await act(async () => {
+			form.reset();
+			await new Promise((r) => setTimeout(r, 0));
+		});
+		expect(el.checked).toBe(false);
+		expect(new FormData(form).get("terms")).toBeNull();
+		expect(el.indeterminate).toBe(true);
+		expect(el.getAttribute("aria-checked")).toBe("mixed");
+		expect(onCheckedChange).toHaveBeenLastCalledWith(false);
+		fireEvent.click(el);
+		expect(el.checked).toBe(true);
+		expect(host(container).getAttribute("data-state")).toBe("checked");
+	});
+
+	it("resets to a box authored as checked", async () => {
+		const { container } = render(
+			<form>
+				<SmokedCheckbox label="A" defaultChecked />
+			</form>
+		);
+		const el = input(container);
+		expect(el.defaultChecked).toBe(true);
+		fireEvent.click(el);
+		await act(async () => {
+			container.querySelector("form")!.reset();
+			await new Promise((r) => setTimeout(r, 0));
+		});
+		expect(el.checked).toBe(true);
+		expect(host(container).getAttribute("data-state")).toBe("checked");
+	});
+
 	it("marks itself invalid", () => {
 		const { container } = render(<SmokedCheckbox label="A" invalid />);
 		expect(input(container).getAttribute("aria-invalid")).toBe("true");

@@ -129,6 +129,37 @@ function syncIndeterminate() {
 onMounted(syncIndeterminate);
 watch([inputRef, indeterminate], syncIndeterminate, { flush: "post" });
 
+/** The state a form reset returns to: the one the box was created with. */
+const initialChecked = checked.value;
+const initialIndeterminate = indeterminate.value;
+
+// A form reset puts the native box back on its default state and fires no
+// change event. The default is set to the authored state, and once the
+// reset has run the box returns to it, mixed state included.
+let resetForm: HTMLFormElement | null = null;
+let resetTimer = 0;
+function onFormReset() {
+	clearTimeout(resetTimer);
+	resetTimer = window.setTimeout(() => {
+		indeterminate.value = initialIndeterminate;
+		if (checked.value === initialChecked) return;
+		checked.value = initialChecked;
+		onCheckedChange?.(initialChecked);
+	}, 0);
+}
+onMounted(() => {
+	const input = inputRef.value;
+	if (!input) return;
+	input.defaultChecked = initialChecked;
+	resetForm = input.form;
+	resetForm?.addEventListener("reset", onFormReset);
+});
+onBeforeUnmount(() => {
+	clearTimeout(resetTimer);
+	resetForm?.removeEventListener("reset", onFormReset);
+	resetForm = null;
+});
+
 // One view, one body shape: the cap. It is anchored on the decorative
 // canvas, which takes no pointer events, so the engine's own listeners
 // never fire: the wrapper swells it on press and lights it from the state.

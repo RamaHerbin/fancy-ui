@@ -326,6 +326,34 @@
 
 	$effect(() => () => stopLoop());
 
+	/** The state a form reset returns to: the one the switch was created with. */
+	const initialChecked = untrack(() => checked);
+
+	// A form reset puts the native box back on its default state and fires no
+	// change event. The default is set to the authored state, and once the
+	// reset has run the switch returns to it.
+	$effect(() => {
+		const input = ref;
+		if (!input) return;
+		input.defaultChecked = initialChecked;
+		const form = input.form;
+		if (!form) return;
+		let timer = 0;
+		const onReset = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				if (untrack(() => checked) === initialChecked) return;
+				checked = initialChecked;
+				onCheckedChange?.(initialChecked);
+			}, 0);
+		};
+		form.addEventListener("reset", onReset);
+		return () => {
+			clearTimeout(timer);
+			form.removeEventListener("reset", onReset);
+		};
+	});
+
 	function handleChange(event: Event & { currentTarget: HTMLInputElement }) {
 		// A synthetic event can walk past the native disabled guard: put the
 		// box back so the visible state never drifts from the model.

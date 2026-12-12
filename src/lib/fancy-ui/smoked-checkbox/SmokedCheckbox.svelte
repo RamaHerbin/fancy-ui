@@ -114,6 +114,36 @@
 		if (ref) ref.indeterminate = indeterminate;
 	});
 
+	/** The state a form reset returns to: the one the box was created with. */
+	const initialChecked = untrack(() => checked);
+	const initialIndeterminate = untrack(() => indeterminate);
+
+	// A form reset puts the native box back on its default state and fires no
+	// change event. The default is set to the authored state, and once the
+	// reset has run the box returns to it, mixed state included.
+	$effect(() => {
+		const input = ref;
+		if (!input) return;
+		input.defaultChecked = initialChecked;
+		const form = input.form;
+		if (!form) return;
+		let timer = 0;
+		const onReset = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => {
+				indeterminate = initialIndeterminate;
+				if (untrack(() => checked) === initialChecked) return;
+				checked = initialChecked;
+				onCheckedChange?.(initialChecked);
+			}, 0);
+		};
+		form.addEventListener("reset", onReset);
+		return () => {
+			clearTimeout(timer);
+			form.removeEventListener("reset", onReset);
+		};
+	});
+
 	// One view, one body shape: the cap. It is anchored on the decorative
 	// canvas, which takes no pointer events, so the engine's own listeners
 	// never fire: the wrapper swells it on press and lights it from the state.

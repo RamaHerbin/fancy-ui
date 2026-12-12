@@ -344,6 +344,35 @@ watch(
 // The state drives the glass, whoever changed it (a click, a key, a binding).
 watch(checked, (on) => moveTo(on), { flush: "post" });
 
+/** The state a form reset returns to: the one the switch was created with. */
+const initialChecked = checked.value;
+
+// A form reset puts the native box back on its default state and fires no
+// change event. The default is set to the authored state, and once the
+// reset has run the switch returns to it.
+let resetForm: HTMLFormElement | null = null;
+let resetTimer = 0;
+function onFormReset() {
+	clearTimeout(resetTimer);
+	resetTimer = window.setTimeout(() => {
+		if (checked.value === initialChecked) return;
+		checked.value = initialChecked;
+		onCheckedChange?.(initialChecked);
+	}, 0);
+}
+onMounted(() => {
+	const input = inputRef.value;
+	if (!input) return;
+	input.defaultChecked = initialChecked;
+	resetForm = input.form;
+	resetForm?.addEventListener("reset", onFormReset);
+});
+onBeforeUnmount(() => {
+	clearTimeout(resetTimer);
+	resetForm?.removeEventListener("reset", onFormReset);
+	resetForm = null;
+});
+
 function handleChange(event: Event) {
 	const input = event.currentTarget as HTMLInputElement;
 	// A synthetic event can walk past the native disabled guard: put the

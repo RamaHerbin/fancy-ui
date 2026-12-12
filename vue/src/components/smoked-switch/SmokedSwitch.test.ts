@@ -147,6 +147,30 @@ describe("SmokedSwitch", () => {
 		expect(container.querySelector("output")!.textContent).toBe("true");
 	});
 
+	it("follows a form reset back to the authored state", async () => {
+		const form = document.body.appendChild(document.createElement("form"));
+		const onCheckedChange = vi.fn();
+		const { container } = render(SmokedSwitch, {
+			container: form,
+			props: { label: "Sync", name: "sync", checked: true, onCheckedChange },
+		});
+		const el = input(container);
+		const host = container.querySelector("[data-glass-host]")!;
+		expect(el.defaultChecked).toBe(true);
+		await fireEvent.click(el);
+		await nextTick();
+		expect(host.getAttribute("data-state")).toBe("unchecked");
+		form.reset();
+		await new Promise((r) => setTimeout(r, 0));
+		await nextTick();
+		expect(el.checked).toBe(true);
+		expect(new FormData(form).get("sync")).toBe("on");
+		expect(el.getAttribute("aria-checked")).toBe("true");
+		expect(host.getAttribute("data-state")).toBe("checked");
+		expect(onCheckedChange).toHaveBeenLastCalledWith(true);
+		form.remove();
+	});
+
 	it("moves the knob to the end and lights the glass while on; the light fades when off", async () => {
 		const { container } = render(SmokedSwitch, { props: { label: "Wi-Fi" } });
 		const [track, knob] = shapes;

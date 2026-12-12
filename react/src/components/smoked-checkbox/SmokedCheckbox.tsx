@@ -152,6 +152,34 @@ export const SmokedCheckbox = forwardRef<HTMLInputElement, SmokedCheckboxProps>(
 			if (input) input.indeterminate = indeterminate;
 		}, [input, indeterminate]);
 
+		// A form reset puts the native box back on its default state and fires no
+		// change event. The default is set to the authored state, and once the
+		// reset has run the box returns to it, mixed state included.
+		const [initial] = useState(() => ({ checked, indeterminate: indeterminateProp }));
+		const resetRef = useLiveRef({ checked, isControlled, onCheckedChange });
+		useEffect(() => {
+			if (!input) return;
+			input.defaultChecked = initial.checked;
+			const form = input.form;
+			if (!form) return;
+			let timer = 0;
+			const onReset = () => {
+				clearTimeout(timer);
+				timer = window.setTimeout(() => {
+					const live = resetRef.current;
+					setIndeterminate(initial.indeterminate);
+					if (live.checked === initial.checked) return;
+					if (!live.isControlled) setUncontrolledChecked(initial.checked);
+					live.onCheckedChange?.(initial.checked);
+				}, 0);
+			};
+			form.addEventListener("reset", onReset);
+			return () => {
+				clearTimeout(timer);
+				form.removeEventListener("reset", onReset);
+			};
+		}, [input, initial, resetRef]);
+
 		// One view, one body shape: the cap. It is anchored on the decorative
 		// canvas, which takes no pointer events, so the engine's own listeners
 		// never fire: the wrapper swells it on press and lights it from the state.
