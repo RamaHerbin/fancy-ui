@@ -29,8 +29,8 @@ export const ASTRO_VERSIONS = {
 export const ASTRO_ISLAND_COST = {
 	wrappedKB: 96,
 	wrappedGzipKB: 36,
-	barrelMB: 1.89,
-	barrelGzipKB: 563,
+	barrelMB: 2.14,
+	barrelGzipKB: 640,
 } as const;
 
 export const ASTRO_COST_TOLERANCE = 0.15;
