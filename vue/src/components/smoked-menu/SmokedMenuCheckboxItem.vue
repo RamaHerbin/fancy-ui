@@ -42,8 +42,11 @@ defineSlots<{
 const attrs = useAttrs();
 
 function toggle(): void {
-	checked.value = !checked.value;
-	onCheckedChange?.(checked.value);
+	// Under v-model the local value only follows the parent on its next render, so the
+	// callback gets the value computed here, not a read back of the model.
+	const next = !checked.value;
+	checked.value = next;
+	onCheckedChange?.(next);
 }
 </script>
 

@@ -16,12 +16,17 @@ import {
 	SmokedMenuSubTrigger,
 	SmokedMenuSubContent,
 } from "./index.js";
+import { SMOKED_MENU_CLOSE_INTENT_MS, SMOKED_MENU_OPEN_INTENT_MS } from "./smoked-menu-core.js";
 
 /** Test-only rig: a menu with every item kind. */
 const Harness = defineComponent({
 	props: {
 		onSelect: { type: Function as PropType<(label: string) => void>, default: undefined },
 		dir: { type: String as PropType<"ltr" | "rtl">, default: undefined },
+		onCheckedChange: {
+			type: Function as PropType<(checked: boolean) => void>,
+			default: undefined,
+		},
 	},
 	setup(props) {
 		const open = ref(false);
@@ -65,6 +70,7 @@ const Harness = defineComponent({
 									{
 										checked: checked.value,
 										"onUpdate:checked": (v: boolean) => (checked.value = v),
+										onCheckedChange: props.onCheckedChange,
 									},
 									() => "Grid"
 								),
@@ -142,6 +148,7 @@ async function settle() {
 	await nextTick();
 }
 
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const active = () => document.activeElement as HTMLElement;
 const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, " ").trim();
 
@@ -274,6 +281,55 @@ describe("SmokedMenu", () => {
 		expect(item("Large").getAttribute("aria-checked")).toBe("true");
 		expect(item("Small").getAttribute("aria-checked")).toBe("false");
 		expect(menus()).toHaveLength(1);
+	});
+
+	it("reports the new value to onCheckedChange under v-model:checked", async () => {
+		const onCheckedChange = vi.fn();
+		const { container } = render(Harness, { props: { onCheckedChange } });
+		const { trigger, item } = q(container);
+		await openWith(trigger);
+		await fireEvent.click(item("Grid"));
+		await settle();
+		expect(onCheckedChange).toHaveBeenLastCalledWith(true);
+		expect(item("Grid").getAttribute("aria-checked")).toBe("true");
+		await fireEvent.click(item("Grid"));
+		await settle();
+		expect(onCheckedChange).toHaveBeenLastCalledWith(false);
+	});
+
+	it("hands focus back to the row when the pointer leaves a submenu that holds it", async () => {
+		const { container } = render(Harness);
+		const { trigger, menus, item } = q(container);
+		await openWith(trigger);
+		item("More").focus();
+		await fireEvent.keyDown(item("More"), { key: "ArrowRight" });
+		await settle();
+		expect(active()).toBe(item("Deep"));
+		await fireEvent.mouseLeave(menus()[1]!);
+		await wait(SMOKED_MENU_CLOSE_INTENT_MS + 50);
+		await settle();
+		expect(menus()).toHaveLength(1);
+		expect(active()).toBe(item("More"));
+		await fireEvent.keyDown(active(), { key: "Home" });
+		expect(active()).toBe(item("New"));
+	});
+
+	it("does not pull focus into a submenu opened by hover after a keyboard opening", async () => {
+		const { container } = render(Harness);
+		const { trigger, menus, item } = q(container);
+		await openWith(trigger);
+		item("More").focus();
+		await fireEvent.keyDown(item("More"), { key: "ArrowRight" });
+		await settle();
+		await fireEvent.keyDown(active(), { key: "Escape" });
+		await settle();
+		expect(active()).toBe(item("More"));
+		await fireEvent.keyDown(active(), { key: "Home" });
+		await fireEvent.mouseEnter(item("More"));
+		await wait(SMOKED_MENU_OPEN_INTENT_MS + 50);
+		await settle();
+		expect(menus()).toHaveLength(2);
+		expect(active()).toBe(item("More"));
 	});
 
 	it("opens a submenu with ArrowRight and closes it with ArrowLeft", async () => {
