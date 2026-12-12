@@ -33,8 +33,8 @@ describe("InstallationPage", () => {
 		const { container } = render(InstallationPage);
 		expect(document.querySelector("h2#astro")).toHaveTextContent("Astro");
 		expect(container.textContent).toContain("npx astro add svelte");
-		expect(container.textContent).toContain("about 101 KB of JavaScript (37 KB gzipped");
-		expect(container.textContent).toContain("about 1.66 MB (481 KB gzipped)");
+		expect(container.textContent).toContain("about 96 KB of JavaScript (36 KB gzipped");
+		expect(container.textContent).toContain("about 1.89 MB (563 KB gzipped)");
 		expect(container.querySelector("section[lang='en'] code.chip")).toHaveTextContent("client:*");
 		expect(container.textContent).toContain("transition:persist");
 	});

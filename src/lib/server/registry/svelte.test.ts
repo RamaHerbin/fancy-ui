@@ -239,19 +239,19 @@ describe("buildRegistry with the svelte stack on the real src/lib/fancy-ui tree"
 	const base = "https://fancy-ui.rama.app/r/svelte";
 	const all = Object.values(out.items).flatMap((i) => i.files);
 
-	it("emits 163 items (160 components + 3 shared)", () => {
-		expect(Object.keys(out.items)).toHaveLength(163);
-		expect(out.index.items).toHaveLength(163);
+	it("emits 178 items (174 components + 4 shared)", () => {
+		expect(Object.keys(out.items)).toHaveLength(178);
+		expect(out.index.items).toHaveLength(178);
 		expect(
 			Object.values(out.items)
 				.filter((i) => i.type === "registry:lib")
 				.map((i) => i.name)
-		).toEqual(["internals", "internals-motion", "sound"]);
+		).toEqual(["internals", "internals-glass", "internals-motion", "sound"]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal: 519 shipped files. The gate pins the exact number.
-	it("ships 519 files, every one registry:ui under fancy/<rel>", () => {
-		expect(all).toHaveLength(519);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu: 582 shipped files. The gate pins the exact number.
+	it("ships 582 files, every one registry:ui under fancy/<rel>", () => {
+		expect(all).toHaveLength(582);
 		for (const f of all) {
 			expect(f.type).toBe("registry:ui");
 			expect(f.path.startsWith("src/lib/fancy-ui/"), f.path).toBe(true);

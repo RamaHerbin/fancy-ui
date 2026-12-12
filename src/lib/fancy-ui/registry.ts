@@ -3982,6 +3982,1225 @@ export const registry: Record<string, ComponentMeta> = {
 		slots: [{ name: "children", description: "The pane's content" }],
 	},
 
+	"smoked-glass": {
+		name: "SmokedGlass",
+		slug: "smoked-glass",
+		description:
+			"A slab of smoked night glass with a thin ivory rim that bends what is behind it and lights up from the press point",
+		category: "cards",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "shader", "card", "surface", "dark", "interactive"],
+		props: [
+			{
+				name: "smoke",
+				type: "number",
+				default: "0.62",
+				description:
+					"Smoke over what is behind the glass, 0..1. Never below 0.44; under text the 4.5:1 contrast floor wins",
+			},
+			{
+				name: "frost",
+				type: "number",
+				default: "0.5",
+				description: "How much the backdrop is frosted (blurred), 0..1",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, captured and frosted), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object { paint(target, rect, scale, view), subscribe?(invalidate) } that paints the backdrop itself',
+			},
+			{
+				name: "refresh",
+				type: '"settle" | "live" | "manual"',
+				default: '"settle"',
+				description:
+					'With backdrop="page": repaint once the page has been quiet for 150 ms, follow it live at most 8 times a second, or only when refreshBackdrop() is called',
+			},
+			{
+				name: "interactive",
+				type: "boolean",
+				default: "false",
+				description:
+					"Swell on hover and light up from the press point. Space / Enter light it from the centre only when the root itself has focus: give it a role and tabindex if it acts as a control",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root; set the corner radius here (rounded-*), read once on mount",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element",
+			},
+		],
+		slots: [{ name: "children", description: "The surface's content" }],
+	},
+
+	"smoked-button": {
+		name: "SmokedButton",
+		slug: "smoked-button",
+		description:
+			"A smoked-glass button with an ivory rim that swells on hover, leans a little toward the pointer and lights up from the press point. Other native attributes are forwarded to the rendered element",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "button", "webgl", "shader", "dark", "press", "interactive"],
+		props: [
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height, padding and type size",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "pull",
+				type: "boolean",
+				default: "true",
+				description: "Lean a few pixels toward the pointer while hovered",
+			},
+			{
+				name: "href",
+				type: "string",
+				description: "Render an <a> instead of a <button>",
+			},
+			{
+				name: "loading",
+				type: "boolean",
+				default: "false",
+				description:
+					"Busy: aria-busy, a spinner over the label, and clicks refused until it clears. The button keeps focus",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"No activation and no glass motion; on a link, href is dropped and it leaves the tab order",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes; set the corner radius here (rounded-*, a pill by default), read once on mount",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | HTMLAnchorElement | null",
+				default: "null",
+				description: "Bindable rendered element",
+			},
+		],
+		slots: [{ name: "children", description: "The label" }],
+	},
+
+	"smoked-group": {
+		name: "SmokedGroup",
+		slug: "smoked-group",
+		description:
+			"Buttons joined on one piece of smoked glass: the body swells as a whole and a press light runs from the pressed button across the others. Use with SmokedGroupItem",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "button", "group", "toolbar", "segmented", "webgl", "shader"],
+		props: [
+			{
+				name: "orientation",
+				type: '"horizontal" | "vertical"',
+				default: '"horizontal"',
+				description: "Stacking axis of the items",
+			},
+			{
+				name: "label",
+				type: "string",
+				description: "Accessible name for the group, exposed as aria-label",
+			},
+			{
+				name: "toolbar",
+				type: "boolean",
+				default: "false",
+				description:
+					'role="toolbar" with one tab stop: arrow keys along the orientation move between enabled items (wrapping), Home / End jump to the ends. Off: role="group" and every item is a tab stop',
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height, padding and type size of every item",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description: "Additional CSS classes on the root; set the corner radius here (rounded-*)",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"SmokedGroupItem buttons (each takes disabled, class, ref and native button attributes). Up to 8 share the glass; more draw a CSS glass of their own",
+			},
+		],
+	},
+
+	"smoked-tabs": {
+		name: "SmokedTabs",
+		slug: "smoked-tabs",
+		description:
+			"A smoked-glass segmented control whose selection is a raised glass lens that slides between options with a slight overshoot",
+		category: "navigation",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "tabs", "segmented", "lens", "navigation", "dark"],
+		props: [
+			{
+				name: "value",
+				type: "string",
+				default: "undefined",
+				description: "The selected option's value. Bindable",
+			},
+			{
+				name: "options",
+				type: "{ value: string; label: string; disabled?: boolean; id?: string; controls?: string }[]",
+				default: "[]",
+				description:
+					"The options, in order. id is given to the tab and controls is written to aria-controls, to tie a tab to its panel",
+			},
+			{
+				name: "onValueChange",
+				type: "(value: string) => void",
+				description: "Called with the new value whenever the selection changes",
+			},
+			{
+				name: "activation",
+				type: '"automatic" | "manual"',
+				default: '"automatic"',
+				description:
+					"automatic: the arrow keys select as they move focus. manual: they only move focus, Enter or Space selects",
+			},
+			{
+				name: "label",
+				type: "string",
+				default: "undefined",
+				description: "Accessible name of the tablist",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the tablist; set the corner radius here (rounded-*), read once on mount",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable tablist element",
+			},
+		],
+	},
+
+	"slide-to-confirm": {
+		name: "SlideToConfirm",
+		slug: "slide-to-confirm",
+		description:
+			"Drag a smoked-glass thumb to the end of its track to confirm, or press it twice; it springs back when released early",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "slider", "confirm", "drag", "button", "form", "dark"],
+		props: [
+			{
+				name: "label",
+				type: "string",
+				default: '"Slide to confirm"',
+				description: "Shown on the track and used as the thumb's accessible name",
+			},
+			{
+				name: "armedLabel",
+				type: "string",
+				default: '"Press again to confirm"',
+				description:
+					"Shown and announced after a first press of the thumb; the thumb stays armed while it has focus and disarms about 4 s after focus leaves it, or on Escape",
+			},
+			{
+				name: "confirmLabel",
+				type: "string",
+				default: '"Confirmed"',
+				description: "Shown and announced once confirmed",
+			},
+			{
+				name: "onConfirm",
+				type: "() => void",
+				description: "Called once, when the control confirms",
+			},
+			{
+				name: "threshold",
+				type: "number",
+				default: "0.9",
+				description:
+					"Fraction of the travel past which a released drag confirms, 0.5..1; anything else falls back to 0.9",
+			},
+			{
+				name: "name",
+				type: "string",
+				default: "undefined",
+				description: "Form field name; a hidden input is rendered only once confirmed",
+			},
+			{
+				name: "value",
+				type: "string",
+				default: '"on"',
+				description: "Value of the hidden input",
+			},
+			{
+				name: "submitOnConfirm",
+				type: "boolean",
+				default: "false",
+				description:
+					"Submit the enclosing form once confirmed (requestSubmit); while the form is invalid the control does not confirm and the browser shows why",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Disables the thumb; an armed or dragged thumb returns to the start",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the track; set the width and the corner radius here (rounded-*)",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description:
+					"Bindable track element (the labelled group). The component itself exposes reset() through bind:this: it returns the thumb to the start and clears the confirmation",
+			},
+		],
+	},
+
+	"smoked-switch": {
+		name: "SmokedSwitch",
+		slug: "smoked-switch",
+		description:
+			"A smoked-glass switch built on a native checkbox: the glass knob swells into a lens as it crosses the track, then settles, and the track lights from inside while on",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "switch", "toggle", "form", "settings", "dark"],
+		props: [
+			{
+				name: "checked",
+				type: "boolean",
+				default: "false",
+				description: "Whether the switch is on; bindable",
+			},
+			{
+				name: "onCheckedChange",
+				type: "(checked: boolean) => void",
+				description: "Called with the new value whenever the switch is activated",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Track and knob size: 40 × 22, 52 × 28 or 64 × 34 px",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour the track lights with while on: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks interaction; excluded from form submission. Overridden by a surrounding FormField",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description: "Native required. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Element id. Overridden by a surrounding FormField's own controlId",
+			},
+			{
+				name: "name",
+				type: "string",
+				description: "Native name, read on form submission",
+			},
+			{
+				name: "value",
+				type: "string",
+				description: "Form value submitted while on",
+			},
+			{
+				name: "label",
+				type: "string",
+				description:
+					"Accessible name, rendered as aria-label; skip it when children already supplies the visible label text",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes, merged onto the wrapping label",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable element reference to the native input",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description: "Visible label text, rendered beside the track",
+			},
+		],
+	},
+
+	"smoked-checkbox": {
+		name: "SmokedCheckbox",
+		slug: "smoked-checkbox",
+		description:
+			"A native checkbox under a smoked-glass cap: the cap swells while pressed, lights from inside once checked, and the check mark draws itself under it",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "checkbox", "form", "indeterminate", "dark"],
+		props: [
+			{
+				name: "checked",
+				type: "boolean",
+				default: "false",
+				description:
+					"Whether the box is checked; bindable. The real state underneath even while indeterminate",
+			},
+			{
+				name: "indeterminate",
+				type: "boolean",
+				default: "false",
+				description:
+					"Mixed state, drawn as a dash; bindable. Any interaction that changes checked clears it",
+			},
+			{
+				name: "onCheckedChange",
+				type: "(checked: boolean) => void",
+				description: "Called with the new checked value whenever the box is activated",
+			},
+			{
+				name: "invalid",
+				type: "boolean",
+				default: "false",
+				description:
+					"aria-invalid and a destructive ring outside the cap. Overridden by a surrounding FormField",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour the cap lights with while checked: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks interaction; excluded from form submission. Overridden by a surrounding FormField",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description: "Native required. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Element id. Overridden by a surrounding FormField's own controlId",
+			},
+			{
+				name: "name",
+				type: "string",
+				description: "Native name, read on form submission",
+			},
+			{
+				name: "value",
+				type: "string",
+				description: "Form value submitted while checked",
+			},
+			{
+				name: "label",
+				type: "string",
+				description:
+					"Accessible name, rendered as aria-label; skip it when children already supplies the visible label text",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes, merged onto the wrapping label",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable element reference to the native input",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description: "Visible label text, rendered beside the box",
+			},
+		],
+	},
+
+	"smoked-slider": {
+		name: "SmokedSlider",
+		slug: "smoked-slider",
+		description:
+			"A native range input under smoked glass: a glass pill thumb opens into a lens while held and bends the track and the lit fill beneath it",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "slider", "range", "lens", "form", "dark"],
+		props: [
+			{ name: "value", type: "number", default: "0", description: "Current value; bindable" },
+			{
+				name: "onValueChange",
+				type: "(value: number) => void",
+				description: "Called with the new value on every input event",
+			},
+			{ name: "min", type: "number", default: "0", description: "Lower bound" },
+			{ name: "max", type: "number", default: "100", description: "Upper bound" },
+			{
+				name: "step",
+				type: "number",
+				default: "1",
+				description: "Increment size, including fractional steps",
+			},
+			{
+				name: "showValue",
+				type: "boolean",
+				default: "false",
+				description: "Shows the current value above the thumb, following it",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour of the fill under the glass: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks dragging and keyboard interaction. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Element id. Overridden by a surrounding FormField's own controlId",
+			},
+			{ name: "name", type: "string", description: "Native name, read on form submission" },
+			{
+				name: "label",
+				type: "string",
+				description: "Accessible name, for a slider with no visible label next to it",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Additional CSS classes on the outer wrapper; set the width here",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable reference to the native range input",
+			},
+		],
+	},
+
+	"smoked-input": {
+		name: "SmokedInput",
+		slug: "smoked-input",
+		description:
+			"A frosted smoked-glass text field around a native input: focus brightens its rim, a clear droplet buds from its end, and an invalid value shakes it once",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "input", "text field", "form", "clear", "dark"],
+		props: [
+			{
+				name: "value",
+				type: "string",
+				default: '""',
+				description: "Current value. Bindable",
+			},
+			{
+				name: "onValueChange",
+				type: "(value: string) => void",
+				description:
+					"Called with the new value on every input event, and with an empty string when cleared",
+			},
+			{
+				name: "type",
+				type: '"text" | "email" | "url" | "tel" | "password" | "search" | "number"',
+				default: '"text"',
+				description: "Native input type",
+			},
+			{
+				name: "placeholder",
+				type: "string",
+				default: "undefined",
+				description: "Shown while the field is empty",
+			},
+			{
+				name: "clearable",
+				type: "boolean",
+				default: "true",
+				description: "Shows the clear droplet, a real button, while there is something to clear",
+			},
+			{
+				name: "clearLabel",
+				type: "string",
+				default: '"Clear"',
+				description: "Accessible name of the clear button",
+			},
+			{
+				name: "invalid",
+				type: "boolean",
+				default: "false",
+				description:
+					"Sets aria-invalid and a rose line inside the rim; turning it on shakes the field once (no shake under reduced motion). Overridden by a surrounding FormField",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Blocks focus and typing; excluded from form submission. Overridden by a surrounding FormField",
+			},
+			{
+				name: "readonly",
+				type: "boolean",
+				default: "false",
+				description: "Blocks typing and clearing but stays focusable and is still submitted",
+			},
+			{
+				name: "required",
+				type: "boolean",
+				default: "false",
+				description: "Native required. Overridden by a surrounding FormField",
+			},
+			{
+				name: "id",
+				type: "string",
+				default: "undefined",
+				description: "Id of the input. Overridden by a surrounding FormField",
+			},
+			{
+				name: "name",
+				type: "string",
+				default: "undefined",
+				description: "Native name, read on form submission",
+			},
+			{
+				name: "autocomplete",
+				type: "string",
+				default: "undefined",
+				description: "Native autocomplete hint",
+			},
+			{
+				name: "label",
+				type: "string",
+				default: "undefined",
+				description: "Accessible name, for a field with no visible label next to it",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Light of the clear droplet: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the glass field (not the bare input); the default is h-11 w-full rounded-full",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description:
+					"Bindable native input. Other native input attributes and listeners go to it too",
+			},
+		],
+	},
+
+	"smoked-search": {
+		name: "SmokedSearch",
+		slug: "smoked-search",
+		description:
+			"A smoked-glass search field that grows into its results: the panel pours out of the field as one piece of glass, and the active result is a sliding lens",
+		category: "forms",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: [
+			"glass",
+			"smoked",
+			"webgl",
+			"search",
+			"combobox",
+			"autocomplete",
+			"listbox",
+			"form",
+			"dark",
+		],
+		props: [
+			{
+				name: "items",
+				type: "{ value: string; label: string; description?: string; disabled?: boolean }[]",
+				default: "[]",
+				description: "Everything that can be found",
+			},
+			{
+				name: "query",
+				type: "string",
+				default: '""',
+				description: "The text in the field. Bindable",
+			},
+			{
+				name: "value",
+				type: "string",
+				default: "undefined",
+				description: "Value of the last item picked. Bindable",
+			},
+			{
+				name: "onSelect",
+				type: "(item: SmokedSearchItem) => void",
+				description: "Called with the item picked, by Enter on the active row or a click",
+			},
+			{
+				name: "filter",
+				type: "(item: SmokedSearchItem, query: string) => boolean",
+				default: "label contains query, ignoring case",
+				description:
+					"Which items match a non-blank query. Pass () => true when items already holds the results of a remote search",
+			},
+			{
+				name: "placeholder",
+				type: "string",
+				default: '"Search"',
+				description: "Shown while the field is empty",
+			},
+			{
+				name: "emptyText",
+				type: "string",
+				default: '"No results"',
+				description:
+					"Shown in the field and announced when a query matches nothing; the panel retracts",
+			},
+			{
+				name: "loading",
+				type: "boolean",
+				default: "false",
+				description:
+					"Results are on their way: a quiet pulse in the field, aria-busy on the field and the list",
+			},
+			{
+				name: "debounceMs",
+				type: "number",
+				default: "0",
+				description: "Delay before typing filters the results, ms; 0 filters on every keystroke",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "label",
+				type: "string",
+				default: "undefined",
+				description: "Accessible name of the field and the list, for a field with no visible label",
+			},
+			{
+				name: "name",
+				type: "string",
+				default: "undefined",
+				description: "Native name of the text field: the query is submitted with the form",
+			},
+			{
+				name: "id",
+				type: "string",
+				default: "undefined",
+				description: "Id of the text field. Overridden by a surrounding FormField",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Blocks focus and typing. Overridden by a surrounding FormField",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root, which reserves the field's height (set the width here). The panel overlays what follows",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description:
+					"Bindable native input (role combobox). Other native input attributes and listeners go to it too",
+			},
+		],
+	},
+
+	"smoked-popover": {
+		name: "SmokedPopover",
+		slug: "smoked-popover",
+		description:
+			"A smoked-glass popover that unfolds from its trigger in place: trigger and panel are one piece of glass, the panel pours out through a neck that thickens and draws back into the trigger on close",
+		category: "overlays",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "popover", "overlay", "dialog", "compound", "dark"],
+		props: [
+			{
+				name: "open",
+				type: "boolean",
+				default: "false",
+				description: "Whether the panel is open. Bindable",
+			},
+			{
+				name: "onOpenChange",
+				type: "(open: boolean) => void",
+				description: "Called whenever the panel opens or closes, however it happened",
+			},
+			{
+				name: "side",
+				type: '"top" | "bottom" | "left" | "right"',
+				default: '"bottom"',
+				description:
+					"Side of the trigger the panel opens on. Flips when only the opposite side has room",
+			},
+			{
+				name: "align",
+				type: '"start" | "center" | "end"',
+				default: '"center"',
+				description:
+					"Alignment along the trigger's cross axis. Changes when the panel would leave the viewport",
+			},
+			{
+				name: "offset",
+				type: "number",
+				default: "8",
+				description: "Gap between the trigger and the panel in pixels; the glass neck crosses it",
+			},
+			{
+				name: "dismissible",
+				type: "boolean",
+				default: "true",
+				description: "Whether Escape and a press outside close the panel",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root, which holds the trigger's place. The panel is not portalled: raise the root's z-index if a later sibling paints over it",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element. Other native div attributes go to it too",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"A SmokedPopoverTrigger (the button; class, ref and native button attributes) and a SmokedPopoverContent (the role=dialog panel; label, class, ref)",
+			},
+		],
+	},
+
+	"smoked-menu": {
+		name: "SmokedMenu",
+		slug: "smoked-menu",
+		description:
+			"A smoked-glass menu that grows from its trigger on any side, with submenus that pour from their rows, checkbox and radio items, groups and shortcut text; the active item is a lens holding a soft light",
+		category: "navigation",
+		group: "fancy",
+		status: "done",
+		dependencies: ["smoked-popover"],
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: [
+			"glass",
+			"smoked",
+			"webgl",
+			"menu",
+			"dropdown",
+			"submenu",
+			"compound",
+			"accessibility",
+			"dark",
+		],
+		props: [
+			{
+				name: "open",
+				type: "boolean",
+				default: "false",
+				description: "Whether the menu is open. Bindable",
+			},
+			{
+				name: "onOpenChange",
+				type: "(open: boolean) => void",
+				description: "Called whenever the menu opens or closes, however it happened",
+			},
+			{
+				name: "side",
+				type: '"top" | "bottom" | "left" | "right"',
+				default: '"bottom"',
+				description:
+					"Side of the trigger the menu grows on. Flips when only the opposite side has room",
+			},
+			{
+				name: "align",
+				type: '"start" | "center" | "end"',
+				default: '"start"',
+				description:
+					"Alignment along the trigger's cross axis. Changes when the menu would leave the viewport",
+			},
+			{
+				name: "offset",
+				type: "number",
+				default: "8",
+				description: "Gap between the trigger and the menu in pixels; the glass neck crosses it",
+			},
+			{
+				name: "loop",
+				type: "boolean",
+				default: "true",
+				description: "Whether arrow-key navigation wraps at the ends",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour of the light under the active item and of a press: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb. Destructive items light rose",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root, which holds the trigger's place. The menu is not portalled: raise the root's z-index if a later sibling paints over it",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element. Other native div attributes go to it too",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"A SmokedMenuTrigger and a SmokedMenuContent holding SmokedMenuItem (onSelect, disabled, variant, shortcut, closeOnSelect, icon), SmokedMenuCheckboxItem (checked bindable), SmokedMenuRadioGroup (value bindable) with SmokedMenuRadioItem, SmokedMenuGroup, SmokedMenuLabel, SmokedMenuSeparator and SmokedMenuSub (SmokedMenuSubTrigger + SmokedMenuSubContent)",
+			},
+		],
+	},
+
+	"smoked-badge": {
+		name: "SmokedBadge",
+		slug: "smoked-badge",
+		description:
+			"A short smoked-glass pill for one or two words; a soft band of light in a house hue drifts slowly through the thickness of the glass behind the label. Other native attributes are forwarded to the span",
+		category: "data-display",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "badge", "label", "status", "webgl", "shader", "dark"],
+		props: [
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Colour of the band of light: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md"',
+				default: '"md"',
+				description: "Height (20 / 24 px), padding and type size",
+			},
+			{
+				name: "flow",
+				type: "boolean",
+				default: "true",
+				description:
+					"Let the band drift through the glass; false holds it still, left of centre (as reduced motion does)",
+			},
+			{
+				name: "speed",
+				type: "number",
+				default: "1",
+				description: "Drift speed multiplier; 1 is one glide across and back in about 9 s",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description: "Additional CSS classes",
+			},
+			{
+				name: "ref",
+				type: "HTMLSpanElement | null",
+				default: "null",
+				description: "Bindable rendered span",
+			},
+		],
+		slots: [{ name: "children", description: "The label: one or two words" }],
+	},
+
+	"smoked-action-button": {
+		name: "SmokedActionButton",
+		slug: "smoked-action-button",
+		description:
+			"A smoked-glass button for an async action: its icon leaves the body as a droplet while the action runs, melts back when it settles, then the outcome shows and is announced. Other native attributes are forwarded to the button",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "button", "async", "loading", "status", "webgl", "shader"],
+		props: [
+			{
+				name: "onAction",
+				type: "() => unknown",
+				description:
+					"The action. Return a promise to keep the button busy until it settles: resolve shows successLabel, reject (or a throw) shows errorLabel. Anything else counts as done at once",
+			},
+			{
+				name: "pendingLabel",
+				type: "string",
+				description: "Shown and announced while the action runs; unset keeps the label",
+			},
+			{
+				name: "successLabel",
+				type: "string",
+				default: '"Done"',
+				description: "Shown and announced after the action resolves",
+			},
+			{
+				name: "errorLabel",
+				type: "string",
+				default: '"Failed"',
+				description: "Shown and announced (assertively) after the action rejects",
+			},
+			{
+				name: "resetAfter",
+				type: "number",
+				default: "1800",
+				description: "How long the outcome shows before the button returns to idle, in ms",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb. The outcome answers in green or amber",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height (36 / 44 / 56 px), padding and type size",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Native disabled",
+			},
+			{
+				name: "icon",
+				type: "Snippet",
+				description:
+					"The trailing icon that leaves as the droplet; an arrow by default. Decorative (aria-hidden)",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the outer element (margins, width); the droplet docks in the room it reserves beside the button",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | null",
+				default: "null",
+				description: "Bindable rendered button",
+			},
+		],
+		slots: [
+			{ name: "children", description: "The label" },
+			{ name: "icon", description: "The trailing icon (Svelte snippet)" },
+		],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",

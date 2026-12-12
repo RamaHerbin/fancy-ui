@@ -1211,5 +1211,155 @@
 			"react": "react/src/components/gift-reveal/gift-reveal-core.ts",
 			"vue": "vue/src/components/gift-reveal/gift-reveal-core.ts"
 		}
+	},
+	{
+		"id": "_internals/glass/glass-engine.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-engine.ts",
+			"react": "react/src/internals/glass/glass-engine.ts",
+			"vue": "vue/src/internals/glass/glass-engine.ts"
+		}
+	},
+	{
+		"id": "_internals/glass/glass-capture.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-capture.ts",
+			"react": "react/src/internals/glass/glass-capture.ts",
+			"vue": "vue/src/internals/glass/glass-capture.ts"
+		}
+	},
+	{
+		"id": "_internals/glass/glass-shader.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-shader.ts",
+			"react": "react/src/internals/glass/glass-shader.ts",
+			"vue": "vue/src/internals/glass/glass-shader.ts"
+		}
+	},
+	{
+		"id": "_internals/glass/glass-spring.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/glass/glass-spring.ts",
+			"react": "react/src/internals/glass/glass-spring.ts",
+			"vue": "vue/src/internals/glass/glass-spring.ts"
+		}
+	},
+	{
+		"id": "smoked-group/smoked-group-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-group/smoked-group-core.ts",
+			"react": "react/src/components/smoked-group/smoked-group-core.ts",
+			"vue": "vue/src/components/smoked-group/smoked-group-core.ts"
+		}
+	},
+	{
+		"id": "smoked-tabs/smoked-tabs-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-tabs/smoked-tabs-core.ts",
+			"react": "react/src/components/smoked-tabs/smoked-tabs-core.ts",
+			"vue": "vue/src/components/smoked-tabs/smoked-tabs-core.ts"
+		}
+	},
+	{
+		"id": "slide-to-confirm/slide-to-confirm-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/slide-to-confirm/slide-to-confirm-core.ts",
+			"react": "react/src/components/slide-to-confirm/slide-to-confirm-core.ts",
+			"vue": "vue/src/components/slide-to-confirm/slide-to-confirm-core.ts"
+		}
+	},
+	{
+		"id": "smoked-switch/smoked-switch-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-switch/smoked-switch-core.ts",
+			"react": "react/src/components/smoked-switch/smoked-switch-core.ts",
+			"vue": "vue/src/components/smoked-switch/smoked-switch-core.ts"
+		}
+	},
+	{
+		"id": "smoked-slider/smoked-slider-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-slider/smoked-slider-core.ts",
+			"react": "react/src/components/smoked-slider/smoked-slider-core.ts",
+			"vue": "vue/src/components/smoked-slider/smoked-slider-core.ts"
+		}
+	},
+	{
+		"id": "smoked-input/smoked-input-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-input/smoked-input-core.ts",
+			"react": "react/src/components/smoked-input/smoked-input-core.ts",
+			"vue": "vue/src/components/smoked-input/smoked-input-core.ts"
+		}
+	},
+	{
+		"id": "smoked-search/smoked-search-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-search/smoked-search-core.ts",
+			"react": "react/src/components/smoked-search/smoked-search-core.ts",
+			"vue": "vue/src/components/smoked-search/smoked-search-core.ts"
+		}
+	},
+	{
+		"id": "smoked-badge/smoked-badge-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-badge/smoked-badge-core.ts",
+			"react": "react/src/components/smoked-badge/smoked-badge-core.ts",
+			"vue": "vue/src/components/smoked-badge/smoked-badge-core.ts"
+		}
+	},
+	{
+		"id": "smoked-action-button/smoked-action-button-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-action-button/smoked-action-button-core.ts",
+			"react": "react/src/components/smoked-action-button/smoked-action-button-core.ts",
+			"vue": "vue/src/components/smoked-action-button/smoked-action-button-core.ts"
+		}
+	},
+	{
+		"id": "smoked-popover/smoked-popover-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-popover/smoked-popover-core.ts",
+			"react": "react/src/components/smoked-popover/smoked-popover-core.ts",
+			"vue": "vue/src/components/smoked-popover/smoked-popover-core.ts"
+		}
+	},
+	{
+		"id": "smoked-menu/smoked-menu-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-menu/smoked-menu-core.ts",
+			"react": "react/src/components/smoked-menu/smoked-menu-core.ts",
+			"vue": "vue/src/components/smoked-menu/smoked-menu-core.ts"
+		}
 	}
 ]
