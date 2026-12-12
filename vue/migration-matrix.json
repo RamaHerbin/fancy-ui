@@ -8001,5 +8001,135 @@
 		],
 		"minors": [],
 		"lastFailure": null
+	},
+	{
+		"slug": "smoked-accordion",
+		"sveltePath": "src/lib/fancy-ui/smoked-accordion",
+		"reactPath": "react/src/components/smoked-accordion",
+		"vuePath": "vue/src/components/smoked-accordion",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [],
+			"motion": ["media-query"],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": true,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": [
+			"SmokedAccordion",
+			"SmokedAccordionItem",
+			"SmokedAccordionTrigger",
+			"SmokedAccordionContent"
+		],
+		"loc": 939,
+		"testFiles": ["SmokedAccordion.test.ts", "smoked-accordion-core.test.ts"],
+		"svelteFiles": 4,
+		"bindables": ["value"],
+		"exposesRef": true,
+		"slotsWithParams": [],
+		"restSpread": true,
+		"multiRoot": false,
+		"usesUntrack": false,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": [
+			"glass-engine.ts",
+			"glass-shader.ts",
+			"glass-spring.ts",
+			"smoked-accordion-core.ts"
+		],
+		"attempts": 1,
+		"divergences": [
+			"`value` is a `defineModel`, so it works as `v-model:value`; `onValueChange` stays a prop.",
+			"There is no bindable `ref` prop: the root element is exposed through `defineExpose({ ref })`.",
+			"Context goes through `createInternalContext` (provide and inject); the trigger declares `onClick` and `onKeydown` as props, and the item and content forward other attributes with `v-bind=\"$attrs\"`.",
+			"Vue writes a bare `hidden` for `hidden=\"until-found\"` on the server, so the closed region gets `until-found` on mount and on every change of its state."
+		],
+		"minors": [],
+		"lastFailure": null
+	},
+	{
+		"slug": "smoked-toast",
+		"sveltePath": "src/lib/fancy-ui/smoked-toast",
+		"reactPath": "react/src/components/smoked-toast",
+		"vuePath": "vue/src/components/smoked-toast",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [],
+			"motion": ["media-query"],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedToaster", "SMOKED_TOAST_GLOWS", "smokedToast"],
+		"loc": 1060,
+		"testFiles": [
+			"SmokedToaster.test.ts",
+			"SmokedToaster.ssr.test.ts",
+			"smoked-toast-core.test.ts"
+		],
+		"svelteFiles": 1,
+		"bindables": [],
+		"exposesRef": true,
+		"slotsWithParams": [],
+		"restSpread": false,
+		"multiRoot": false,
+		"usesUntrack": false,
+		"usesEffectPre": false,
+		"usesTick": false,
+		"styleHazard": null,
+		"sharedCores": [
+			"glass-engine.ts",
+			"glass-shader.ts",
+			"glass-spring.ts",
+			"smoked-toast-core.ts"
+		],
+		"attempts": 1,
+		"divergences": [
+			"There is no bindable `ref` prop: the toaster host is exposed through `defineExpose({ ref })`; the toaster sets `inheritAttrs: false` and forwards no attributes.",
+			"The rune store becomes `shallowRef` mirrors in `smoked-toast.ts`; `smokedToast` returns an empty string without a `window`.",
+			"The toaster renders through `Portal.vue`, which renders nothing on the server and teleports after mount.",
+			"The toast list watcher runs with `flush: \"post\"`, and per-toast registration uses a function ref on the list item."
+		],
+		"minors": [],
+		"lastFailure": null
 	}
 ]

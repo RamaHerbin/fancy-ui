@@ -6819,5 +6819,117 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-accordion",
+		"sveltePath": "src/lib/fancy-ui/smoked-accordion",
+		"reactPath": "react/src/components/smoked-accordion",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"media-query",
+				"use-live-ref",
+				"use-composed-refs",
+				"glass-engine",
+				"use-event-callback",
+				"ssr",
+				"use-id"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": true,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": [
+			"SmokedAccordion",
+			"SmokedAccordionItem",
+			"SmokedAccordionTrigger",
+			"SmokedAccordionContent"
+		],
+		"loc": 738,
+		"testFiles": ["SmokedAccordion.test.tsx", "smoked-accordion-core.test.ts"],
+		"svelteFiles": 4,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `value` becomes `value`, an uncontrolled `defaultValue` and `onValueChange`; the bindable `ref` becomes a forwarded ref on the root, item, trigger and content.",
+			"React renders `hidden=\"until-found\"` as a plain `hidden`, so the closed region carries the plain attribute in the server markup and a layout effect sets `until-found` before paint; the `beforematch` listener is attached natively.",
+			"Items register in an effect, and a change to an item's disabled state registers it again; the context is memoised.",
+			"The styles live in a sibling `smoked-accordion.css` imported by the component, with the Svelte scoped rules anchored under the root class."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-toast",
+		"sveltePath": "src/lib/fancy-ui/smoked-toast",
+		"reactPath": "react/src/components/smoked-toast",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": [
+				"media-query",
+				"use-live-ref",
+				"use-composed-refs",
+				"glass-engine",
+				"use-event-callback",
+				"ssr",
+				"portal"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect",
+			"setTimeout"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["SmokedToaster", "SMOKED_TOAST_GLOWS", "smokedToast"],
+		"loc": 971,
+		"testFiles": ["SmokedToaster.test.tsx", "smoked-toast-core.test.ts"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The rune store becomes a module-level store in `smoked-toast.ts` read through `useSyncExternalStore`, with empty server snapshots; `smokedToast` returns an empty string without a `window`.",
+			"The forwarded `ref` is the fixed toaster host, which exists only while that toaster is the active one; the toaster renders through the library's `Portal`, so the server markup is empty.",
+			"Springs, motions and timers live in one constant bag of refs, and the toast list is kept in state and mirrored in a ref updated at the same moment; the pointer and focus handlers use `onPointerOver`, `onPointerOut`, `onFocus` and `onBlur`.",
+			"The styles live in a sibling `smoked-toast.css` imported by the component, with the Svelte scoped rules anchored under the toaster class."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

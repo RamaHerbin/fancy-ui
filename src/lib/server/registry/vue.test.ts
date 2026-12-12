@@ -275,10 +275,10 @@ describe("buildRegistry with the vue stack on the real vue/src tree", () => {
 	const base = "https://fancy-ui.rama.app/r/vue";
 	const all = Object.values(out.items).flatMap((i) => i.files);
 
-	it("emits 178 items (172 components + 6 shared)", () => {
-		expect(Object.keys(out.items)).toHaveLength(178);
-		expect(out.index.items).toHaveLength(178);
-		expect(Object.values(out.items).filter((i) => i.type === "registry:ui")).toHaveLength(172);
+	it("emits 180 items (174 components + 6 shared)", () => {
+		expect(Object.keys(out.items)).toHaveLength(180);
+		expect(out.index.items).toHaveLength(180);
+		expect(Object.values(out.items).filter((i) => i.type === "registry:ui")).toHaveLength(174);
 		expect(
 			Object.values(out.items)
 				.filter((i) => i.type === "registry:lib")
@@ -293,9 +293,9 @@ describe("buildRegistry with the vue stack on the real vue/src tree", () => {
 		]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button: 587 shipped files. The gate pins the exact number.
-	it("ships 587 files, every one registry:ui under the steering path, no target", () => {
-		expect(all).toHaveLength(587);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button: 598 shipped files. The gate pins the exact number.
+	it("ships 598 files, every one registry:ui under the steering path, no target", () => {
+		expect(all).toHaveLength(598);
 		for (const f of all) {
 			expect(f.type, f.path).toBe("registry:ui");
 			expect(f.path.startsWith(VUE_PATH_PREFIX), f.path).toBe(true);

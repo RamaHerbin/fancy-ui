@@ -51,7 +51,7 @@ const dist = new URL("dist/", root);
  * growth; re-measure and move both numbers again the next time the build's
  * actual size approaches either ceiling.
  */
-const BUDGET_GZIP_JS = 760 * 1024;
+const BUDGET_GZIP_JS = 780 * 1024;
 const BUDGET_GZIP_CSS = 110 * 1024;
 
 /**
