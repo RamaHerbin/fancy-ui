@@ -1,0 +1,373 @@
+<script lang="ts" module>
+	import type { HTMLAttributes } from "svelte/elements";
+	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
+	import type { SmokedTabsOption } from "./smoked-tabs-core.js";
+
+	export type { SmokedTabsOption };
+
+	export interface SmokedTabsProps extends Omit<
+		HTMLAttributes<HTMLDivElement>,
+		"class" | "role" | "children"
+	> {
+		/** The selected option's value. Bindable. */
+		value?: string;
+		/** The options, in order. `id` and `controls` wire a tab to the panel it shows. */
+		options?: SmokedTabsOption[];
+		/** Called with the new value whenever the selection changes. */
+		onValueChange?: (value: string) => void;
+		/**
+		 * `"automatic"`: the arrow keys select as they move focus. `"manual"`: they only move
+		 * focus; Enter or Space selects.
+		 */
+		activation?: "automatic" | "manual";
+		/** Accessible name of the tablist. */
+		label?: string;
+		/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
+		glow?: string;
+		/**
+		 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` on the
+		 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
+		 */
+		backdrop?: GlassBackdrop;
+		/** Additional CSS classes on the tablist. Set the corner radius here (`rounded-*`). */
+		class?: string;
+		/** The tablist element. */
+		ref?: HTMLDivElement | null;
+	}
+</script>
+
+<script lang="ts">
+	import { untrack } from "svelte";
+	import { cn } from "$lib/utils.js";
+	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
+	import {
+		attachGlass,
+		type GlassShape,
+		type GlassView,
+	} from "../_internals/glass/glass-engine.js";
+	import {
+		SMOKED_TABS_LENS_DAMPING,
+		SMOKED_TABS_LENS_FREQUENCY,
+		SMOKED_TABS_LENS_INSET,
+		smokedTabsIndexOf,
+		smokedTabsLensRect,
+		smokedTabsMove,
+		smokedTabsTabStop,
+	} from "./smoked-tabs-core.js";
+
+	let {
+		value = $bindable(),
+		options = [],
+		onValueChange,
+		activation = "automatic",
+		label,
+		glow = "violet",
+		backdrop = "none",
+		class: className = "",
+		ref = $bindable(null),
+		...rest
+	}: SmokedTabsProps = $props();
+
+	/** How long a keyboard selection keeps the lens lit, ms. */
+	const KEY_LIGHT_MS = 160;
+
+	/** A touch more smoke than a card: the labels sit on it edge to edge. */
+	const GLASS_SMOKE = 0.66;
+	const GLASS_FROST = 0.5;
+
+	let canvas: HTMLCanvasElement;
+	let view: GlassView | null = $state.raw(null);
+	let track: GlassShape | null = null;
+	let lens: GlassShape | null = null;
+	let resize: ResizeObserver | null = null;
+	let layoutTick = $state(0);
+	let focusIndex = $state(-1);
+	let lightTimer: ReturnType<typeof setTimeout> | undefined;
+
+	const selectedIndex = $derived(smokedTabsIndexOf(options, value));
+	// The roving tab stop: the option focus last landed on while it is still
+	// enabled, otherwise the selected one, otherwise the first enabled one.
+	const tabStop = $derived(
+		focusIndex >= 0 && focusIndex < options.length && !options[focusIndex]!.disabled
+			? focusIndex
+			: smokedTabsTabStop(options, value)
+	);
+
+	const reduced = createReducedMotion();
+	$effect(() => reduced.start());
+
+	function tabs(): HTMLButtonElement[] {
+		return ref ? [...ref.querySelectorAll<HTMLButtonElement>(":scope > [role='tab']")] : [];
+	}
+
+	function radiusOf(el: Element): number {
+		return parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
+	}
+
+	// One view per mount: the track body. The lens is added by the effect below.
+	$effect(() => {
+		const host = ref;
+		if (!host || !canvas) return;
+		const v = untrack(() =>
+			attachGlass({
+				host,
+				canvas,
+				backdrop,
+				reducedMotion: reduced.current,
+				smoke: GLASS_SMOKE,
+				frost: GLASS_FROST,
+			})
+		);
+		if (!v) return;
+		track = untrack(() =>
+			v.addShape(null, { kind: "body", radius: radiusOf(host), swell: true, press: false, glow })
+		);
+		// Option boxes move without the tablist resizing (a label that changes,
+		// a web font that loads): watch the tabs too.
+		const ro =
+			typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layoutTick++);
+		ro?.observe(host);
+		resize = ro;
+		view = v;
+		return () => {
+			ro?.disconnect();
+			resize = null;
+			clearTimeout(lightTimer);
+			view = null;
+			track = null;
+			lens = null;
+			v.detach();
+		};
+	});
+
+	$effect(() => {
+		view?.update({ backdrop, reducedMotion: reduced.current });
+	});
+
+	$effect(() => {
+		track?.update({ glow });
+	});
+
+	// The lens: the selected option's box, clamped inside the track. A change of
+	// selection slides it with the layout spring (a slight overshoot); the engine
+	// squashes it against an end rather than letting it leave the track.
+	$effect(() => {
+		const v = view;
+		const host = ref;
+		const i = selectedIndex;
+		void layoutTick;
+		void options.length;
+		const g = glow;
+		if (!v || !host) return;
+		const tab = i >= 0 ? tabs()[i] : undefined;
+		untrack(() => {
+			if (!tab) {
+				lens?.remove();
+				lens = null;
+				return;
+			}
+			const rect = smokedTabsLensRect(
+				{ x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight },
+				{ width: host.offsetWidth, height: host.offsetHeight }
+			);
+			const spec = {
+				kind: "lens" as const,
+				rect,
+				radius: Math.max(radiusOf(host) - SMOKED_TABS_LENS_INSET, 0),
+				glow: g,
+				swell: false,
+				press: true,
+				layoutFrequency: SMOKED_TABS_LENS_FREQUENCY,
+				layoutDamping: SMOKED_TABS_LENS_DAMPING,
+			};
+			if (lens) lens.update(spec);
+			else lens = v.addShape(null, spec);
+		});
+	});
+
+	// Observe every tab, including ones that arrive after mount (observing an
+	// element twice is a no-op).
+	$effect(() => {
+		void options.length;
+		if (!view) return;
+		for (const tab of tabs()) resize?.observe(tab);
+		untrack(() => layoutTick++);
+	});
+
+	/** Light the lens from a tab's centre: the keyboard twin of a pointer press. */
+	function lightFrom(tab: HTMLElement | undefined): void {
+		if (!lens || !tab) return;
+		const r = tab.getBoundingClientRect();
+		lens.press(r.left + r.width / 2, r.top + r.height / 2);
+		clearTimeout(lightTimer);
+		lightTimer = setTimeout(() => lens?.release(), KEY_LIGHT_MS);
+	}
+
+	function select(i: number): void {
+		const option = options[i];
+		if (!option || option.disabled) return;
+		focusIndex = i;
+		if (value === option.value) return;
+		value = option.value;
+		onValueChange?.(option.value);
+	}
+
+	function handleClick(i: number, event: MouseEvent): void {
+		select(i);
+		// A click with no pointer behind it (Enter / Space) lights from the centre.
+		if (event.detail === 0) lightFrom(event.currentTarget as HTMLElement);
+	}
+
+	function handleKeydown(event: KeyboardEvent): void {
+		const all = tabs();
+		const from = all.indexOf(event.target as HTMLButtonElement);
+		if (from < 0) return;
+		const rtl = !!ref && getComputedStyle(ref).direction === "rtl";
+		const to = smokedTabsMove(options, from, event.key, rtl);
+		if (to < 0) return;
+		event.preventDefault();
+		focusIndex = to;
+		all[to]?.focus();
+		if (activation === "automatic" && to !== selectedIndex) {
+			select(to);
+			lightFrom(all[to]);
+		}
+	}
+</script>
+
+<div
+	bind:this={ref}
+	{...rest}
+	role="tablist"
+	aria-label={label}
+	aria-orientation="horizontal"
+	class={cn(
+		"fancy-smoked-tabs relative isolate inline-flex items-center gap-1 rounded-full p-1",
+		className
+	)}
+	data-glass-host=""
+	data-activation={activation}
+	onkeydown={handleKeydown}
+>
+	<canvas
+		bind:this={canvas}
+		class="fancy-smoked-tabs-canvas"
+		aria-hidden="true"
+		data-glass-canvas=""
+	></canvas>
+	{#each options as option, i (option.value)}
+		{@const selected = i === selectedIndex}
+		<button
+			type="button"
+			role="tab"
+			id={option.id}
+			aria-controls={option.controls}
+			aria-selected={selected}
+			tabindex={i === tabStop ? 0 : -1}
+			disabled={option.disabled}
+			data-state={selected ? "active" : "inactive"}
+			data-value={option.value}
+			class="fancy-smoked-tabs-tab relative inline-flex h-9 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-sm font-medium whitespace-nowrap select-none"
+			onclick={(event) => handleClick(i, event)}
+			onfocus={() => (focusIndex = i)}
+		>
+			{option.label}
+		</button>
+	{/each}
+</div>
+
+<style>
+	.fancy-smoked-tabs {
+		color: #f2f1ec;
+		outline: none;
+	}
+
+	/* The engine draws into a canvas larger than the host by the shadow bleed
+	   (24 px each side), behind the tabs. */
+	.fancy-smoked-tabs-canvas {
+		position: absolute;
+		inset: -24px;
+		width: calc(100% + 48px);
+		height: calc(100% + 48px);
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.fancy-smoked-tabs-tab {
+		color: rgb(242 241 236 / 0.62);
+		transition: color 180ms cubic-bezier(0.2, 0, 0, 1);
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	.fancy-smoked-tabs-tab:hover {
+		color: rgb(242 241 236 / 0.86);
+	}
+
+	.fancy-smoked-tabs-tab[aria-selected="true"] {
+		color: #f2f1ec;
+	}
+
+	.fancy-smoked-tabs-tab:disabled {
+		cursor: default;
+		color: rgb(242 241 236 / 0.3);
+	}
+
+	.fancy-smoked-tabs-tab:focus-visible {
+		outline: 2px solid #f2f1ec;
+		outline-offset: 3px;
+	}
+
+	/* CSS glass: on the server, before the first frame, and without WebGL2. */
+	.fancy-smoked-tabs:not([data-glass="on"]) {
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 38%), rgb(16 16 20 / 0.82);
+		box-shadow:
+			inset 0 1px 0 rgb(242 241 236 / 0.16),
+			inset 0 0 0 1px rgb(242 241 236 / 0.14),
+			0 8px 24px -8px rgb(0 0 0 / 0.45);
+		-webkit-backdrop-filter: blur(12px) saturate(140%);
+		backdrop-filter: blur(12px) saturate(140%);
+	}
+
+	.fancy-smoked-tabs:not([data-glass="on"]) .fancy-smoked-tabs-tab[aria-selected="true"] {
+		background: rgb(242 241 236 / 0.1);
+		box-shadow:
+			inset 0 1px 0 rgb(242 241 236 / 0.22),
+			inset 0 0 0 1px rgb(242 241 236 / 0.18);
+	}
+
+	.fancy-smoked-tabs:not([data-glass="on"]) .fancy-smoked-tabs-canvas {
+		visibility: hidden;
+	}
+
+	@media (forced-colors: active) {
+		.fancy-smoked-tabs-canvas {
+			display: none;
+		}
+
+		.fancy-smoked-tabs,
+		.fancy-smoked-tabs:not([data-glass="on"]) {
+			background: Canvas;
+			color: CanvasText;
+			border: 1px solid CanvasText;
+			box-shadow: none;
+			backdrop-filter: none;
+		}
+
+		.fancy-smoked-tabs-tab,
+		.fancy-smoked-tabs-tab:hover {
+			color: CanvasText;
+		}
+
+		.fancy-smoked-tabs-tab[aria-selected="true"],
+		.fancy-smoked-tabs:not([data-glass="on"]) .fancy-smoked-tabs-tab[aria-selected="true"] {
+			background: Highlight;
+			color: HighlightText;
+			box-shadow: none;
+		}
+
+		.fancy-smoked-tabs-tab:disabled {
+			color: GrayText;
+		}
+	}
+</style>
