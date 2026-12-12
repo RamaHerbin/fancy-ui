@@ -1341,5 +1341,25 @@
 			"react": "react/src/components/smoked-action-button/smoked-action-button-core.ts",
 			"vue": "vue/src/components/smoked-action-button/smoked-action-button-core.ts"
 		}
+	},
+	{
+		"id": "smoked-popover/smoked-popover-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-popover/smoked-popover-core.ts",
+			"react": "react/src/components/smoked-popover/smoked-popover-core.ts",
+			"vue": "vue/src/components/smoked-popover/smoked-popover-core.ts"
+		}
+	},
+	{
+		"id": "smoked-menu/smoked-menu-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-menu/smoked-menu-core.ts",
+			"react": "react/src/components/smoked-menu/smoked-menu-core.ts",
+			"vue": "vue/src/components/smoked-menu/smoked-menu-core.ts"
+		}
 	}
 ]

@@ -51,8 +51,8 @@ const dist = new URL("dist/", root);
  * growth; re-measure and move both numbers again the next time the build's
  * actual size approaches either ceiling.
  */
-const BUDGET_GZIP_JS = 760 * 1024;
-const BUDGET_GZIP_CSS = 110 * 1024;
+const BUDGET_GZIP_JS = 790 * 1024;
+const BUDGET_GZIP_CSS = 120 * 1024;
 
 /**
  * Raised by every porting wave. It starts at zero so the gate is green on the
