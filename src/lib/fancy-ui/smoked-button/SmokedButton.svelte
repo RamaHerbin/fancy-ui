@@ -282,9 +282,12 @@
 		backdrop-filter: blur(12px) saturate(140%);
 	}
 
-	.fancy-smoked-button:not([data-glass="on"]):not([data-disabled]):not([data-loading]):hover {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%), rgb(22 22 27 / 0.86);
+	/* Pointer hover only: a tap leaves :hover stuck on touch screens. */
+	@media (hover: hover) and (pointer: fine) {
+		.fancy-smoked-button:not([data-glass="on"]):not([data-disabled]):not([data-loading]):hover {
+			background:
+				linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%), rgb(22 22 27 / 0.86);
+		}
 	}
 
 	.fancy-smoked-button:not([data-glass="on"]):focus-visible {
