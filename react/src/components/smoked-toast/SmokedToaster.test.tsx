@@ -46,7 +46,7 @@ async function call<T>(fn: () => T): Promise<T> {
 
 const toasts = () => Array.from(document.querySelectorAll<HTMLElement>("[data-smoked-toast]"));
 const live = (kind: "polite" | "assertive") =>
-	document.querySelector(`[aria-live="${kind}"]`)?.textContent ?? "";
+	document.querySelector(`[aria-live="${kind}"]`)?.textContent?.trim() ?? "";
 
 describe("SmokedToaster", () => {
 	beforeEach(() => {
@@ -124,6 +124,84 @@ describe("SmokedToaster", () => {
 			"Close"
 		);
 		expect(view.addShape.mock.calls[0]![1]).toMatchObject({ glow: "amber" });
+	});
+
+	it("glasses a toast that was already showing when the toaster mounted", async () => {
+		await act(async () => {
+			smokedToast("Welcome");
+		});
+		render(<SmokedToaster />);
+		await settle();
+		expect(toasts()).toHaveLength(1);
+		expect(view.addShape).toHaveBeenCalledTimes(1);
+		expect(toasts()[0]!.hasAttribute("data-glass-overflow")).toBe(false);
+	});
+
+	it("glasses the stack when a second toaster takes over", async () => {
+		render(<SmokedToaster />);
+		const last = render(<SmokedToaster />);
+		await settle();
+		await call(() => smokedToast("Once"));
+		view.addShape.mockClear();
+		last.unmount();
+		await settle();
+		expect(toasts()).toHaveLength(1);
+		expect(view.addShape).toHaveBeenCalledTimes(1);
+		expect(toasts()[0]!.hasAttribute("data-glass-overflow")).toBe(false);
+	});
+
+	it("announces a toast whose text matches the previous one", async () => {
+		render(<SmokedToaster />);
+		await settle();
+		await call(() => smokedToast("Copied"));
+		const first = document.querySelector('[aria-live="polite"] span');
+		expect(live("polite")).toBe("Copied");
+		await call(() => smokedToast("Copied"));
+		expect(live("polite")).toBe("Copied");
+		// A new node: the region changes, so it is read again.
+		expect(document.querySelector('[aria-live="polite"] span')).not.toBe(first);
+	});
+
+	it("does not announce again what a previous toaster read", async () => {
+		const first = render(<SmokedToaster />);
+		await settle();
+		await call(() => smokedToast("Published"));
+		expect(live("polite")).toBe("Published");
+		first.unmount();
+		await settle();
+		render(<SmokedToaster />);
+		await settle();
+		expect(toasts()).toHaveLength(1);
+		expect(live("polite")).toBe("");
+	});
+
+	it("a mouse close leaves focus alone; a keyboard close of the last toast returns focus", async () => {
+		const outside = document.createElement("button");
+		document.body.append(outside);
+		render(<SmokedToaster />);
+		await settle();
+		await call(() => {
+			smokedToast("One");
+			smokedToast("Two");
+		});
+		outside.focus();
+		await act(async () => {
+			fireEvent.click(toasts()[1]!.querySelector("[data-smoked-toast-close]")!, { detail: 1 });
+		});
+		await settle();
+		expect(smokedToastStore.items.map((x) => x.title)).toEqual(["One"]);
+		expect(document.activeElement).toBe(outside);
+		const close = toasts()[0]!.querySelector<HTMLButtonElement>("[data-smoked-toast-close]")!;
+		await act(async () => {
+			close.focus();
+		});
+		await act(async () => {
+			fireEvent.keyDown(close, { key: "Escape" });
+		});
+		await settle();
+		expect(smokedToastStore.items).toHaveLength(0);
+		expect(document.activeElement).toBe(outside);
+		outside.remove();
 	});
 
 	it("the close button and Escape dismiss; focus moves to the next toast, never stolen on arrival", async () => {

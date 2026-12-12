@@ -6,6 +6,7 @@ import {
 	SMOKED_TOAST_PEEK,
 	SMOKED_TOAST_SCALE_STEP,
 	SMOKED_TOAST_SWIPE_DISTANCE,
+	createSmokedToastAnnouncer,
 	createSmokedToastStore,
 	smokedToastBox,
 	smokedToastDrag,
@@ -208,5 +209,24 @@ describe("smoked-toast-core: stack", () => {
 			{ depth: 1, delay: 70 },
 			{ depth: 2, delay: 140 },
 		]);
+	});
+});
+
+describe("smoked-toast-core: announcer", () => {
+	it("returns each toast version once, across callers, and forgets toasts that left", () => {
+		const store = createSmokedToastStore();
+		const announcer = createSmokedToastAnnouncer();
+		const a = store.add({ title: "Saved" });
+		expect(announcer.fresh(store.items).map((i) => i.id)).toEqual([a]);
+		// A second toaster taking over sees nothing new.
+		expect(announcer.fresh(store.items)).toEqual([]);
+		// The same text in a new toast is a new announcement.
+		const b = store.add({ title: "Saved" });
+		expect(announcer.fresh(store.items).map((i) => i.id)).toEqual([b]);
+		// An update in place is a new version.
+		store.add({ id: a, title: "Saved again" });
+		expect(announcer.fresh(store.items).map((i) => i.id)).toEqual([a]);
+		store.dismiss();
+		expect(announcer.fresh(store.items)).toEqual([]);
 	});
 });

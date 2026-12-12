@@ -474,3 +474,29 @@ export function smokedToastAnnouncement(
 ): string {
 	return item.description ? `${item.title}. ${item.description}` : item.title;
 }
+
+/** Picks out the toasts a live region has not read yet. */
+export interface SmokedToastAnnouncer {
+	/**
+	 * Returns the toasts of `items` (the whole live list) whose current version
+	 * was not announced yet, marks them announced, and forgets toasts that left.
+	 */
+	fresh(items: readonly SmokedToastItem[]): SmokedToastItem[];
+}
+
+/**
+ * One announcer sits next to the store, so a toaster that takes over (after a
+ * remount, or when the toaster mounted last goes away) does not read again
+ * what another toaster already read.
+ */
+export function createSmokedToastAnnouncer(): SmokedToastAnnouncer {
+	const key = (item: SmokedToastItem) => `${item.id}:${item.version}`;
+	let seen = new Set<string>();
+	return {
+		fresh(items) {
+			const out = items.filter((item) => !seen.has(key(item)));
+			seen = new Set(items.map(key));
+			return out;
+		},
+	};
+}

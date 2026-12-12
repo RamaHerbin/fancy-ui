@@ -66,7 +66,12 @@
 		type SmokedToastItem,
 		type SmokedToastSlot,
 	} from "./smoked-toast-core.js";
-	import { claimSmokedToaster, smokedToastState, smokedToastStore } from "./smoked-toast.svelte.js";
+	import {
+		claimSmokedToaster,
+		smokedToastAnnouncer,
+		smokedToastState,
+		smokedToastStore,
+	} from "./smoked-toast.svelte.js";
 
 	let {
 		position = "bottom-right",
@@ -106,19 +111,19 @@
 
 	// ---- live regions (same contract as Toaster) ---------------------------------
 
-	let politeAnnouncement = $state("");
-	let assertiveAnnouncement = $state("");
-	let announced = new Set<string>();
+	// Each announcement is a new node (keyed by `n`), so the same text twice is read twice.
+	let politeAnnouncement = $state({ text: "", n: 0 });
+	let assertiveAnnouncement = $state({ text: "", n: 0 });
+	let said = 0;
 
 	$effect(() => {
-		const current = shown;
-		for (const item of current) {
-			const key = `${item.id}:${item.version}`;
-			if (announced.has(key)) continue;
-			if (item.variant === "error") assertiveAnnouncement = smokedToastAnnouncement(item);
-			else politeAnnouncement = smokedToastAnnouncement(item);
+		if (!active) return;
+		// The announcer is shared, so a toaster that takes over skips what was read already.
+		for (const item of smokedToastAnnouncer.fresh(shown)) {
+			const next = { text: smokedToastAnnouncement(item), n: ++said };
+			if (item.variant === "error") assertiveAnnouncement = next;
+			else politeAnnouncement = next;
 		}
-		announced = new Set(current.map((item) => `${item.id}:${item.version}`));
 	});
 
 	// ---- entries: the store's toasts plus the ones on their way out ------------
@@ -588,12 +593,25 @@
 		layout();
 	}
 
-	function dismiss(id: string, focusNext: boolean) {
-		if (focusNext && ref) {
+	/** Where focus was before it entered the stack: it goes back there when the last toast closes. */
+	let focusOrigin: HTMLElement | null = null;
+
+	/** `keyboard`: the toast was closed from the keyboard, so focus moves on with it. */
+	function dismiss(id: string, keyboard: boolean) {
+		if (keyboard && ref) {
 			const live = entries.filter((e) => !e.leaving && e.id !== id);
 			const nextId = live[live.length - 1]?.id;
 			const el = nextId ? motions.get(nextId)?.el : null;
-			el?.querySelector<HTMLElement>("[data-smoked-toast-close]")?.focus();
+			const next = el?.querySelector<HTMLElement>("[data-smoked-toast-close]");
+			if (next) next.focus();
+			else if (focusOrigin?.isConnected) focusOrigin.focus();
+			else if (
+				document.activeElement instanceof HTMLElement &&
+				ref.contains(document.activeElement)
+			) {
+				document.activeElement.blur();
+				focusWithin = false;
+			}
 		}
 		smokedToastStore.dismiss(id);
 	}
@@ -622,8 +640,22 @@
 		hovered = false;
 	}
 
-	function onFocusIn() {
-		focusWithin = true;
+	/** Focus a pointer put on a button does not hold the stack open; keyboard focus does. */
+	function focusVisible(el: EventTarget | null): boolean {
+		if (!(el instanceof Element)) return false;
+		try {
+			return el.matches(":focus-visible");
+		} catch {
+			return true;
+		}
+	}
+
+	function onFocusIn(e: FocusEvent) {
+		const from = e.relatedTarget;
+		if (!(from instanceof Node && ref?.contains(from))) {
+			focusOrigin = from instanceof HTMLElement ? from : null;
+		}
+		focusWithin = focusVisible(e.target);
 	}
 
 	function onFocusOut(e: FocusEvent) {
@@ -645,8 +677,12 @@
 <div class="contents" use:portal>
 	<!-- Only the toaster mounted last shows the stack (and owns the live regions). -->
 	{#if active}
-		<div aria-live="polite" aria-atomic="true" class="sr-only">{politeAnnouncement}</div>
-		<div aria-live="assertive" aria-atomic="true" class="sr-only">{assertiveAnnouncement}</div>
+		<div aria-live="polite" aria-atomic="true" class="sr-only">
+			{#key politeAnnouncement.n}<span>{politeAnnouncement.text}</span>{/key}
+		</div>
+		<div aria-live="assertive" aria-atomic="true" class="sr-only">
+			{#key assertiveAnnouncement.n}<span>{assertiveAnnouncement.text}</span>{/key}
+		</div>
 
 		<!-- svelte-ignore a11y_no_static_element_interactions -->
 		<div
@@ -735,7 +771,7 @@
 								class="fancy-smoked-toast-close"
 								aria-label={closeLabel}
 								data-smoked-toast-close=""
-								onclick={() => dismiss(entry.id, true)}
+								onclick={(e) => dismiss(entry.id, e.detail === 0)}
 							>
 								<svg
 									viewBox="0 0 16 16"

@@ -9,6 +9,7 @@
  */
 
 import {
+	createSmokedToastAnnouncer,
 	createSmokedToastStore,
 	type SmokedToastItem,
 	type SmokedToastOptions,
@@ -16,6 +17,9 @@ import {
 } from "./smoked-toast-core.js";
 
 export const smokedToastStore = createSmokedToastStore();
+
+/** What the live regions already read, shared by every toaster (see createSmokedToastAnnouncer). */
+export const smokedToastAnnouncer = createSmokedToastAnnouncer();
 
 let items = $state.raw<readonly SmokedToastItem[]>(smokedToastStore.items);
 smokedToastStore.subscribe((next) => {

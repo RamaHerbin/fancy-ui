@@ -34,7 +34,7 @@ async function settle() {
 
 const toasts = () => Array.from(document.querySelectorAll<HTMLElement>("[data-smoked-toast]"));
 const live = (kind: "polite" | "assertive") =>
-	document.querySelector(`[aria-live="${kind}"]`)?.textContent ?? "";
+	document.querySelector(`[aria-live="${kind}"]`)?.textContent?.trim() ?? "";
 
 describe("SmokedToaster", () => {
 	beforeEach(() => {
@@ -95,6 +95,59 @@ describe("SmokedToaster", () => {
 		expect(document.activeElement).toBe(toasts()[0]!.querySelector("[data-smoked-toast-close]"));
 		await fireEvent.click(toasts()[0]!.querySelector("[data-smoked-toast-close]")!);
 		expect(smokedToastStore.items).toHaveLength(0);
+	});
+
+	it("announces a toast whose text matches the previous one", async () => {
+		render(SmokedToaster);
+		await settle();
+		smokedToast("Copied");
+		await settle();
+		const first = document.querySelector('[aria-live="polite"] span');
+		expect(live("polite")).toBe("Copied");
+		smokedToast("Copied");
+		await settle();
+		const second = document.querySelector('[aria-live="polite"] span');
+		expect(live("polite")).toBe("Copied");
+		// A new node: the region changes, so it is read again.
+		expect(second).not.toBe(first);
+	});
+
+	it("does not announce again what a previous toaster read", async () => {
+		const first = render(SmokedToaster);
+		await settle();
+		smokedToast("Published");
+		await settle();
+		expect(live("polite")).toBe("Published");
+		first.unmount();
+		await settle();
+		render(SmokedToaster);
+		await settle();
+		expect(toasts()).toHaveLength(1);
+		expect(live("polite")).toBe("");
+	});
+
+	it("a mouse close leaves focus alone; a keyboard close of the last toast returns focus", async () => {
+		const outside = document.createElement("button");
+		document.body.append(outside);
+		render(SmokedToaster);
+		await settle();
+		smokedToast("One");
+		smokedToast("Two");
+		await settle();
+		// Mouse: a click (detail 1) does not pull focus into the stack.
+		outside.focus();
+		await fireEvent.click(toasts()[1]!.querySelector("[data-smoked-toast-close]")!, { detail: 1 });
+		await settle();
+		expect(smokedToastStore.items.map((x) => x.title)).toEqual(["One"]);
+		expect(document.activeElement).toBe(outside);
+		// Keyboard: focus comes back to where it was before it entered the stack.
+		const close = toasts()[0]!.querySelector<HTMLButtonElement>("[data-smoked-toast-close]")!;
+		close.focus();
+		await fireEvent.keyDown(close, { key: "Escape" });
+		await settle();
+		expect(smokedToastStore.items).toHaveLength(0);
+		expect(document.activeElement).toBe(outside);
+		outside.remove();
 	});
 
 	it("pauses the countdown while hovered or focused", async () => {

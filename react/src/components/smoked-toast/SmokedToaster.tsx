@@ -5,6 +5,7 @@ import {
 	useRef,
 	useState,
 	useSyncExternalStore,
+	type FocusEvent as ReactFocusEvent,
 	type KeyboardEvent as ReactKeyboardEvent,
 	type PointerEvent as ReactPointerEvent,
 } from "react";
@@ -46,6 +47,7 @@ import {
 import {
 	activeSmokedToaster,
 	claimSmokedToaster,
+	smokedToastAnnouncer,
 	smokedToastStore,
 	subscribeSmokedToasters,
 } from "./smoked-toast.js";
@@ -150,6 +152,16 @@ interface Press {
 	moved: boolean;
 }
 
+/** Focus a pointer put on a button is not `:focus-visible`; keyboard focus is. */
+function focusVisible(el: EventTarget | null): boolean {
+	if (!(el instanceof Element)) return false;
+	try {
+		return el.matches(":focus-visible");
+	} catch {
+		return true;
+	}
+}
+
 function subscribeItems(fn: () => void): () => void {
 	return smokedToastStore.subscribe(fn);
 }
@@ -203,8 +215,9 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 
 	const [entries, setEntries] = useState<Entry[]>([]);
 	const [extent, setExtent] = useState<{ top: number; bottom: number } | null>(null);
-	const [politeAnnouncement, setPolite] = useState("");
-	const [assertiveAnnouncement, setAssertive] = useState("");
+	// Each announcement is a new node (keyed by `n`), so the same text twice is read twice.
+	const [politeAnnouncement, setPolite] = useState({ text: "", n: 0 });
+	const [assertiveAnnouncement, setAssertive] = useState({ text: "", n: 0 });
 
 	const st = useConstant(() => ({
 		entries: [] as Entry[],
@@ -213,7 +226,11 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 		exits: new Map<string, ReturnType<typeof setTimeout>>(),
 		/** Ids that left by swipe, with their direction, until their entry notices. */
 		swiped: new Map<string, number>(),
-		announced: new Set<string>(),
+		said: 0,
+		/** The live view, read by `layout` in the same commit that attaches it. */
+		view: null as GlassView | null,
+		/** Where focus was before it entered the stack: it goes back there when the last toast closes. */
+		focusOrigin: null as HTMLElement | null,
 		press: null as Press | null,
 		frame: 0,
 		last: 0,
@@ -226,14 +243,14 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 	// ---- live regions (same contract as Toaster) ---------------------------------
 
 	useEffect(() => {
-		for (const item of shown) {
-			const key = `${item.id}:${item.version}`;
-			if (st.announced.has(key)) continue;
-			if (item.variant === "error") setAssertive(smokedToastAnnouncement(item));
-			else setPolite(smokedToastAnnouncement(item));
+		if (!active) return;
+		// The announcer is shared, so a toaster that takes over skips what was read already.
+		for (const item of smokedToastAnnouncer.fresh(shown)) {
+			const next = { text: smokedToastAnnouncement(item), n: ++st.said };
+			if (item.variant === "error") setAssertive(next);
+			else setPolite(next);
 		}
-		st.announced = new Set(shown.map((item) => `${item.id}:${item.version}`));
-	}, [shown, st]);
+	}, [active, shown, st]);
 
 	// ---- entries: the store's toasts plus the ones on their way out ------------
 
@@ -405,6 +422,25 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 
 	const glassRect = smokedToastBox;
 
+	function shapeCount(): number {
+		let n = 0;
+		for (const m of st.motions.values()) if (m.shape) n++;
+		return n;
+	}
+
+	function shapeSpec(variant: SmokedToastVariant, rect: ReturnType<typeof smokedToastBox>) {
+		return {
+			kind: "body" as const,
+			radius: RADIUS,
+			glow: glowOf(variant),
+			swell: false,
+			press: true,
+			layoutFrequency: SMOKED_TOAST_FREQUENCY,
+			layoutDamping: SMOKED_TOAST_DAMPING,
+			rect,
+		};
+	}
+
 	/** Light one toast: from its visible strip while collapsed, its centre otherwise. */
 	function light(m: Motion, delay: number) {
 		if (!m.shape || !live.current.host || live.current.reduced) return;
@@ -440,6 +476,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 	/** Lay the stack out and send text and glass to it with the same springs. */
 	const layout = useEventCallback(() => {
 		if (!host) return;
+		const view = st.view;
 		const H = host.clientHeight;
 		const w = width();
 		const x0 = SMOKED_TOAST_INSET;
@@ -465,6 +502,11 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 			m.el.toggleAttribute("data-glass-overflow", !!view && m.entered && !m.shape);
 			m.el.dataset.visible = slot.opacity > 0 ? "true" : "false";
 			m.height = slot.height;
+			if (m.entered && !m.shape && view && shapeCount() < SHAPE_CAP) {
+				// Entered before the view was there (or across a re-attach): glass it where it stands.
+				m.shape = view.addShape(m.el, shapeSpec(e.item.variant, glassRect(slot, x0 + m.drag, w)));
+				m.el.removeAttribute("data-glass-overflow");
+			}
 			if (!m.entered) {
 				m.entered = true;
 				const from = smokedToastEnterSlot(slot, position, H);
@@ -472,16 +514,10 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 				m.y.value = snap ? slot.y : from.y;
 				m.s.value = snap ? slot.scale : from.scale;
 				if (view && st.motions.size <= SHAPE_CAP) {
-					m.shape = view.addShape(m.el, {
-						kind: "body",
-						radius: RADIUS,
-						glow: glowOf(e.item.variant),
-						swell: false,
-						press: true,
-						layoutFrequency: SMOKED_TOAST_FREQUENCY,
-						layoutDamping: SMOKED_TOAST_DAMPING,
-						rect: glassRect(snap ? slot : from, x0, w),
-					});
+					m.shape = view.addShape(
+						m.el,
+						shapeSpec(e.item.variant, glassRect(snap ? slot : from, x0, w))
+					);
 				}
 				m.version = e.item.version;
 				arrived.push(e.id);
@@ -548,9 +584,11 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 			reducedMotion: init.reduced,
 		});
 		if (!v) return;
+		st.view = v;
 		setView(v);
 		return () => {
 			for (const m of st.motions.values()) m.shape = null;
+			st.view = null;
 			setView(null);
 			v.detach();
 		};
@@ -667,14 +705,33 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 		layout();
 	}
 
-	function dismiss(id: string, focusNext: boolean) {
-		if (focusNext && host) {
+	/** `keyboard`: the toast was closed from the keyboard, so focus moves on with it. */
+	function dismiss(id: string, keyboard: boolean) {
+		if (keyboard && host) {
 			const rest = st.entries.filter((e) => !e.leaving && e.id !== id);
 			const nextId = rest[rest.length - 1]?.id;
 			const el = nextId ? st.motions.get(nextId)?.el : null;
-			el?.querySelector<HTMLElement>("[data-smoked-toast-close]")?.focus();
+			const next = el?.querySelector<HTMLElement>("[data-smoked-toast-close]");
+			if (next) next.focus();
+			else if (st.focusOrigin?.isConnected) st.focusOrigin.focus();
+			else if (
+				document.activeElement instanceof HTMLElement &&
+				host.contains(document.activeElement)
+			) {
+				document.activeElement.blur();
+				setFocusWithin(false);
+			}
 		}
 		smokedToastStore.dismiss(id);
+	}
+
+	function onFocus(e: ReactFocusEvent<HTMLDivElement>) {
+		const from = e.relatedTarget;
+		if (!(from instanceof Node && host?.contains(from))) {
+			st.focusOrigin = from instanceof HTMLElement ? from : null;
+		}
+		// Focus a pointer put on a button does not hold the stack open; keyboard focus does.
+		setFocusWithin(focusVisible(e.target));
 	}
 
 	function onKeyDown(e: ReactKeyboardEvent<HTMLDivElement>) {
@@ -698,10 +755,10 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 				{active && (
 					<>
 						<div aria-live="polite" aria-atomic="true" className="sr-only">
-							{politeAnnouncement}
+							<span key={politeAnnouncement.n}>{politeAnnouncement.text}</span>
 						</div>
 						<div aria-live="assertive" aria-atomic="true" className="sr-only">
-							{assertiveAnnouncement}
+							<span key={assertiveAnnouncement.n}>{assertiveAnnouncement.text}</span>
 						</div>
 
 						<div
@@ -720,7 +777,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 								if (to instanceof Node && host?.contains(to)) return;
 								setHovered(false);
 							}}
-							onFocus={() => setFocusWithin(true)}
+							onFocus={onFocus}
 							onBlur={(e) => {
 								const to = e.relatedTarget;
 								if (to instanceof Node && host?.contains(to)) return;
@@ -803,7 +860,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 													className="fancy-smoked-toast-close"
 													aria-label={closeLabel}
 													data-smoked-toast-close=""
-													onClick={() => dismiss(entry.id, true)}
+													onClick={(e) => dismiss(entry.id, e.detail === 0)}
 												>
 													<svg
 														viewBox="0 0 16 16"

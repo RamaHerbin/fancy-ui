@@ -74,7 +74,12 @@ import {
 	type SmokedToastItem,
 	type SmokedToastSlot,
 } from "./smoked-toast-core.js";
-import { claimSmokedToaster, smokedToastState, smokedToastStore } from "./smoked-toast.js";
+import {
+	claimSmokedToaster,
+	smokedToastAnnouncer,
+	smokedToastState,
+	smokedToastStore,
+} from "./smoked-toast.js";
 
 defineOptions({ name: "SmokedToaster", inheritAttrs: false });
 
@@ -120,20 +125,21 @@ const shown = computed(() => (active.value ? smokedToastState.items : []));
 
 // ---- live regions (same contract as Toaster) ---------------------------------
 
-const politeAnnouncement = ref("");
-const assertiveAnnouncement = ref("");
-let announced = new Set<string>();
+// Each announcement is a new node (keyed by `n`), so the same text twice is read twice.
+const politeAnnouncement = shallowRef({ text: "", n: 0 });
+const assertiveAnnouncement = shallowRef({ text: "", n: 0 });
+let said = 0;
 
 watch(
 	shown,
 	(current) => {
-		for (const item of current) {
-			const key = `${item.id}:${item.version}`;
-			if (announced.has(key)) continue;
-			if (item.variant === "error") assertiveAnnouncement.value = smokedToastAnnouncement(item);
-			else politeAnnouncement.value = smokedToastAnnouncement(item);
+		if (!active.value) return;
+		// The announcer is shared, so a toaster that takes over skips what was read already.
+		for (const item of smokedToastAnnouncer.fresh(current)) {
+			const next = { text: smokedToastAnnouncement(item), n: ++said };
+			if (item.variant === "error") assertiveAnnouncement.value = next;
+			else politeAnnouncement.value = next;
 		}
-		announced = new Set(current.map((item) => `${item.id}:${item.version}`));
 	},
 	{ flush: "post" }
 );
@@ -636,12 +642,26 @@ function onPointerUp(e: PointerEvent) {
 	layout();
 }
 
-function dismiss(id: string, focusNext: boolean) {
-	if (focusNext && rootRef.value) {
+/** Where focus was before it entered the stack: it goes back there when the last toast closes. */
+let focusOrigin: HTMLElement | null = null;
+
+/** `keyboard`: the toast was closed from the keyboard, so focus moves on with it. */
+function dismiss(id: string, keyboard: boolean) {
+	const root = rootRef.value;
+	if (keyboard && root) {
 		const liveEntries = entries.value.filter((e) => !e.leaving && e.id !== id);
 		const nextId = liveEntries[liveEntries.length - 1]?.id;
 		const el = nextId ? motions.get(nextId)?.el : null;
-		el?.querySelector<HTMLElement>("[data-smoked-toast-close]")?.focus();
+		const next = el?.querySelector<HTMLElement>("[data-smoked-toast-close]");
+		if (next) next.focus();
+		else if (focusOrigin?.isConnected) focusOrigin.focus();
+		else if (
+			document.activeElement instanceof HTMLElement &&
+			root.contains(document.activeElement)
+		) {
+			document.activeElement.blur();
+			focusWithin.value = false;
+		}
 	}
 	smokedToastStore.dismiss(id);
 }
@@ -670,8 +690,22 @@ function onPointerOut(e: PointerEvent) {
 	hovered.value = false;
 }
 
-function onFocusIn() {
-	focusWithin.value = true;
+/** Focus a pointer put on a button does not hold the stack open; keyboard focus does. */
+function focusVisible(el: EventTarget | null): boolean {
+	if (!(el instanceof Element)) return false;
+	try {
+		return el.matches(":focus-visible");
+	} catch {
+		return true;
+	}
+}
+
+function onFocusIn(e: FocusEvent) {
+	const from = e.relatedTarget;
+	if (!(from instanceof Node && rootRef.value?.contains(from))) {
+		focusOrigin = from instanceof HTMLElement ? from : null;
+	}
+	focusWithin.value = focusVisible(e.target);
 }
 
 function onFocusOut(e: FocusEvent) {
@@ -695,9 +729,11 @@ const POSITIONS: Record<SmokedToastPosition, string> = {
 		<div class="contents">
 			<!-- Only the toaster mounted last shows the stack (and owns the live regions). -->
 			<template v-if="active">
-				<div aria-live="polite" aria-atomic="true" class="sr-only">{{ politeAnnouncement }}</div>
+				<div aria-live="polite" aria-atomic="true" class="sr-only">
+					<span :key="politeAnnouncement.n">{{ politeAnnouncement.text }}</span>
+				</div>
 				<div aria-live="assertive" aria-atomic="true" class="sr-only">
-					{{ assertiveAnnouncement }}
+					<span :key="assertiveAnnouncement.n">{{ assertiveAnnouncement.text }}</span>
 				</div>
 
 				<div
@@ -785,7 +821,7 @@ const POSITIONS: Record<SmokedToastPosition, string> = {
 									class="fancy-smoked-toast-close"
 									:aria-label="closeLabel"
 									data-smoked-toast-close=""
-									@click="dismiss(entry.id, true)"
+									@click="dismiss(entry.id, $event.detail === 0)"
 								>
 									<svg
 										viewBox="0 0 16 16"

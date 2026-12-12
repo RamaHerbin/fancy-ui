@@ -10,12 +10,16 @@
  */
 
 import {
+	createSmokedToastAnnouncer,
 	createSmokedToastStore,
 	type SmokedToastOptions,
 	type SmokedToastVariant,
 } from "./smoked-toast-core.js";
 
 export const smokedToastStore = createSmokedToastStore();
+
+/** What the live regions already read, shared by every toaster (see createSmokedToastAnnouncer). */
+export const smokedToastAnnouncer = createSmokedToastAnnouncer();
 
 // Several toasters may be mounted (a page of examples); the stack is shown by
 // the one mounted last, so a toast never appears twice.
