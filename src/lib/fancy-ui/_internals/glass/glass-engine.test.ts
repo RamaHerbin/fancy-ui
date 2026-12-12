@@ -588,6 +588,79 @@ describe("glass engine", () => {
 		expect(() => view.addShape(null)).toThrow();
 	});
 
+	it("keeps a drifting band awake only while its view is on screen", async () => {
+		const observers: { cb: IntersectionObserverCallback }[] = [];
+		vi.stubGlobal(
+			"IntersectionObserver",
+			class {
+				constructor(cb: IntersectionObserverCallback) {
+					observers.push({ cb });
+				}
+				observe() {}
+				disconnect() {}
+			}
+		);
+		const { attachGlass } = await load();
+		const h = host();
+		const shape = attachGlass(h)!.addShape(null, { band: 0.5, drift: 0.2 });
+		expect(flush(40)).toBe(40); // still running: the band travels
+		ledger.calls = [];
+		const entry = (isIntersecting: boolean) =>
+			[{ isIntersecting } as IntersectionObserverEntry] as IntersectionObserverEntry[];
+		observers[0]!.cb(entry(false), {} as IntersectionObserver);
+		flush();
+		expect(frames.length).toBe(0); // off screen: the loop sleeps
+		observers[0]!.cb(entry(true), {} as IntersectionObserver);
+		expect(flush(10)).toBe(10); // back on screen: it travels again
+		shape.update({ drift: 0 });
+		flush();
+		expect(frames.length).toBe(0); // still band: nothing moves
+		vi.unstubAllGlobals();
+	});
+
+	it("rests a band off centre under reduced motion and draws it once", async () => {
+		const { attachGlass, GLASS_BAND_REST } = await load();
+		const view = attachGlass({ ...host(), reducedMotion: true })!;
+		view.addShape(null, {
+			rect: { x: 0, y: 0, width: 100, height: 24 },
+			band: 0.4,
+			drift: 0.3,
+		});
+		ledger.calls = [];
+		expect(flush()).toBe(1);
+		const band = argsOf("uniform2fv").find((a) => (a[0] as { name: string }).name === "uBand")!;
+		const data = band[1] as Float32Array;
+		expect(data[1]).toBeCloseTo(0.4, 5); // the band level
+		const param = argsOf("uniform4fv").find((a) => (a[0] as { name: string }).name === "uParam")!;
+		expect((param[1] as Float32Array)[2]).toBe(0); // no press light borrowed
+		const x = data[0]!;
+		const centre = 50 + 24; // rect centre + GLASS_PAD
+		expect(Math.sign(Math.sin(2 * Math.PI * GLASS_BAND_REST))).toBe(-1);
+		expect(x).toBeLessThan(centre - 10); // off centre, to the left
+	});
+
+	it("draws the view's shadow strength, 1 by default, clamped", async () => {
+		const { attachGlass } = await load();
+		const view = attachGlass({ ...host(), reducedMotion: true })!;
+		view.addShape(null);
+		const shadowOf = () =>
+			argsOf("uniform1f")
+				.filter((a) => (a[0] as { name: string }).name === "uShadow")
+				.map((a) => a[1] as number)
+				.at(-1);
+		ledger.calls = [];
+		flush();
+		expect(shadowOf()).toBe(1);
+		ledger.calls = [];
+		view.update({ shadow: 0.4 });
+		flush();
+		expect(shadowOf()).toBeCloseTo(0.4, 5);
+		ledger.calls = [];
+		view.update({ shadow: 7 });
+		flush();
+		expect(shadowOf()).toBe(1);
+	});
+
 	it("resolves house hue names and hex colours", async () => {
 		const { resolveGlassHue } = await load();
 		expect(resolveGlassHue("#fff")).toEqual([1, 1, 1]);

@@ -18,7 +18,8 @@
  * away from text and on the bevel it relaxes so a light page reads through.
  * A press injects a hue at the press point that spreads with time, lingers in
  * the bevel (light trapped in the thickness) and fades; under the text it is
- * held below the same TEXT_LUM_CAP. Output is
+ * held below the same TEXT_LUM_CAP. A held band (a badge's drifting light) is
+ * the same light as a slanted vertical stripe, under the same cap. Output is
  * premultiplied and hash-dithered (±0.5/255) so gradients never band.
  *
  * Framework-free and DOM-free.
@@ -38,6 +39,7 @@ export const GLASS_UNIFORMS = [
 	"uRect",
 	"uParam",
 	"uPress",
+	"uBand",
 	"uHue",
 	"uKind",
 	"uUnionK",
@@ -46,6 +48,7 @@ export const GLASS_UNIFORMS = [
 	"uBackTexel",
 	"uHasBack",
 	"uSmoke",
+	"uShadow",
 	"uTime",
 	"uTextRect",
 ] as const;
@@ -72,6 +75,7 @@ uniform int uCount;
 uniform vec4 uRect[N];       // cx, cy, hw, hh  (css px, view-local)
 uniform vec4 uParam[N];      // radius, swell 0..1, press energy 0..1, press spread 0..1
 uniform vec2 uPress[N];      // press point (css px, view-local)
+uniform vec2 uBand[N];       // held band: centre x (css px, view-local), level 0..1
 uniform vec3 uHue[N];        // press hue
 uniform float uKind[N];      // 0 body, 1 lens
 uniform float uUnionK;       // smooth-union radius, css px
@@ -80,6 +84,7 @@ uniform vec4 uBackRect;      // backdrop texture placement, view css px
 uniform vec2 uBackTexel;
 uniform float uHasBack;
 uniform float uSmoke;
+uniform float uShadow;       // drop-shadow strength, 0..1
 uniform float uTime;
 uniform vec4 uTextRect;      // text-safe box (css px, view-local); w = 0 → no text
 out vec4 frag;
@@ -95,6 +100,8 @@ const float TEXT_LUM_CAP = 0.15;          // post-smoke luminance ceiling (ivory
 const vec3  IVORY = vec3(0.949, 0.945, 0.925);   // #f2f1ec
 const float RIM_W = 1.0;
 const vec2  LIGHT = vec2(-0.42, -0.91);   // upper-left key light (y down)
+const float BAND_W = 5.0;                 // band half-width, plus a share of the shape height
+const float BAND_TILT = 0.35;             // slant: the band leans right toward its top
 const float SHADOW_R = ${(GLASS_PAD - 7).toFixed(1)};  // reaches 0 before the canvas bleed ends
 
 float sdBox(vec2 p, vec2 b, float r) {
@@ -241,7 +248,7 @@ void main() {
 	float ds = min(bodyD(p - vec2(0.0, 6.0)), lensD(p - vec2(0.0, 6.0)));
 	// falls to exactly 0 before the canvas pad ends (no visible canvas edge)
 	float sf = 1.0 - smoothstep(0.0, SHADOW_R, max(ds, 0.0));
-	float shadow = 0.32 * sf * sf;
+	float shadow = 0.32 * sf * sf * uShadow;
 	shadow *= (1.0 - cover);
 
 	if (cover <= 0.0) {
@@ -288,6 +295,15 @@ void main() {
 		float halo = exp(-dist / (R * 2.2));
 		float fade = 1.0 - 0.45 * spread;            // energy thins as it spreads
 		glow += uHue[i] * e * fade * (core * 0.32 + halo * (0.03 + 0.55 * bevel));
+	}
+	// held bands: light passing through the thickness, brighter in the bevel
+	for (int i = 0; i < N; i++) {
+		if (i >= uCount) break;
+		float b = uBand[i].y;
+		if (b <= 0.001) continue;
+		float w = BAND_W + 0.3 * uRect[i].w;
+		float dx = p.x - uBand[i].x + (p.y - uRect[i].y) * BAND_TILT;
+		glow += uHue[i] * b * exp(-(dx * dx) / (w * w)) * (0.3 + 0.35 * bevel);
 	}
 	// Under the text the light may only fill the room left below the contrast
 	// cap, so a held press never takes ivory text under 4.5:1.

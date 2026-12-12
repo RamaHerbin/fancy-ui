@@ -123,6 +123,11 @@ export interface GlassViewOptions {
 	 */
 	union?: number;
 	/**
+	 * Strength of the drop shadow under the glass, 0..1 (default 1). Small pieces
+	 * (a badge in running text) read lighter with less.
+	 */
+	shadow?: number;
+	/**
 	 * With `backdrop: "page"`: repaint once the page settles (default), follow it
 	 * live (at most 8 times a second), or only on `refresh()`.
 	 */
@@ -158,6 +163,18 @@ export interface GlassShapeSpec {
 	/** Layout spring for rect changes: frequency (Hz) and damping ratio. */
 	layoutFrequency?: number;
 	layoutDamping?: number;
+	/**
+	 * A held band of light in the glow hue, 0..1 (default 0: none): a soft,
+	 * slightly slanted vertical band in the thickness behind the content, under
+	 * the same contrast cap as a press.
+	 */
+	band?: number;
+	/**
+	 * Band travel, sweeps per second (default 0: still). The band glides across
+	 * the shape and back. It rests at GLASS_BAND_REST when still or under reduced
+	 * motion, and keeps the loop awake only while its view is on screen.
+	 */
+	drift?: number;
 }
 
 export interface GlassShape {
@@ -192,6 +209,12 @@ export const GLASS_DEFAULT_FROST = 0.5;
 export const GLASS_UNION_RADIUS = 22;
 /** Margin kept between a lens and the end of its body, CSS px. */
 export const GLASS_LENS_INSET = 4;
+/** Where a still band rests, as a phase of its sweep: left of centre. */
+export const GLASS_BAND_REST = 0.62;
+/** How far the band travels from the centre, as a share of the half-width. */
+const BAND_REACH = 0.82;
+/** Spaces out the sweeps of shapes added one after another (golden ratio). */
+let bandSeed = 0;
 /** The flat colour behind an empty backdrop, matching the shader's smoke. */
 const BACKDROP_FILL = "#101014";
 
@@ -224,6 +247,16 @@ function layoutSpring(spec: GlassShapeSpec): [number, number] {
 	return [
 		typeof f === "number" && Number.isFinite(f) ? f : LAYOUT[0],
 		typeof z === "number" && Number.isFinite(z) ? z : LAYOUT[1],
+	];
+}
+
+/** Band level and drift of a spec, clamped, non-finite values read as 0. */
+function bandOf(spec: GlassShapeSpec): [number, number] {
+	const b = spec.band;
+	const d = spec.drift;
+	return [
+		typeof b === "number" && Number.isFinite(b) ? Math.min(Math.max(b, 0), 1) : 0,
+		typeof d === "number" && Number.isFinite(d) ? Math.max(d, 0) : 0,
 	];
 }
 
@@ -261,6 +294,7 @@ interface Program {
 	rect: Float32Array;
 	param: Float32Array;
 	press: Float32Array;
+	band: Float32Array;
 	hue: Float32Array;
 	kind: Float32Array;
 }
@@ -280,6 +314,8 @@ interface Shape {
 	pressX: number;
 	pressY: number;
 	hue: [number, number, number];
+	/** Phase of the band's sweep, 0..1. */
+	band: number;
 	target: HTMLElement;
 	listeners: [string, EventListener][];
 	hostRect: DOMRect | null;
@@ -379,6 +415,7 @@ function compile(gl: WebGL2RenderingContext, n: number): Program {
 		rect: new Float32Array(n * 4),
 		param: new Float32Array(n * 4),
 		press: new Float32Array(n * 2),
+		band: new Float32Array(n * 2),
 		hue: new Float32Array(n * 3),
 		kind: new Float32Array(n),
 	};
@@ -536,6 +573,11 @@ function tick(s: Shared, now: number): void {
 				continue;
 			}
 			for (const sp of shapeSprings(sh)) if (stepSpring(sp, dt)) changed = true;
+			const [level, drift] = bandOf(sh.spec);
+			if (level > 0 && drift > 0) {
+				sh.band = (sh.band + dt * drift) % 1;
+				changed = true;
+			}
 			if (sh.energy.value > 1e-3 && sh.spread < 1) {
 				sh.spread = Math.min(1, sh.spread + dt / SPREAD_SECONDS);
 				changed = true;
@@ -661,17 +703,22 @@ function drawView(s: Shared, v: View, vy: number, now: number): void {
 			i * 4
 		);
 		P.press.set([sh.pressX, sh.pressY], i * 2);
+		const [level, drift] = bandOf(sh.spec);
+		const phase = drift > 0 && !v.options.reducedMotion ? sh.band : GLASS_BAND_REST;
+		P.band.set([cx + hw * BAND_REACH * Math.sin(2 * Math.PI * phase), level], i * 2);
 		P.hue.set(sh.hue, i * 3);
 		P.kind[i] = sh.spec.kind === "lens" ? 1 : 0;
 	}
 	gl.uniform4fv(L.uRect, P.rect);
 	gl.uniform4fv(L.uParam, P.param);
 	gl.uniform2fv(L.uPress, P.press);
+	gl.uniform2fv(L.uBand, P.band);
 	gl.uniform3fv(L.uHue, P.hue);
 	gl.uniform1fv(L.uKind, P.kind);
 	// The shader divides by the radius: a hard union is a vanishing one.
 	gl.uniform1f(L.uUnionK, Math.max(v.options.union, 1e-3));
 	gl.uniform1f(L.uSmoke, v.options.smoke);
+	gl.uniform1f(L.uShadow, v.options.shadow);
 	gl.uniform1f(L.uTime, (now % 1000) * 0.013);
 	gl.uniform4f(L.uTextRect, ...v.textRect);
 	gl.activeTexture(gl.TEXTURE0);
@@ -991,6 +1038,7 @@ function normalise(o: GlassViewOptions, prev?: View["options"]): View["options"]
 		frost: Math.min(Math.max(finite(o.frost, prev?.frost ?? GLASS_DEFAULT_FROST), 0), 1),
 		reducedMotion: o.reducedMotion ?? prev?.reducedMotion ?? false,
 		union: Math.max(finite(o.union, prev?.union ?? GLASS_UNION_RADIUS), 0),
+		shadow: Math.min(Math.max(finite(o.shadow, prev?.shadow ?? 1), 0), 1),
 		refresh: o.refresh ?? prev?.refresh ?? "settle",
 	};
 }
@@ -1146,6 +1194,7 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 				pressX: 0,
 				pressY: 0,
 				hue: resolveGlassHue(spec.glow),
+				band: (GLASS_BAND_REST + 0.618034 * bandSeed++) % 1,
 				target,
 				listeners: [],
 				hostRect: null,
@@ -1288,7 +1337,8 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 				!refreshChanged &&
 				merged.smoke === prev.smoke &&
 				merged.reducedMotion === prev.reducedMotion &&
-				merged.union === prev.union
+				merged.union === prev.union &&
+				merged.shadow === prev.shadow
 			) {
 				return;
 			}
