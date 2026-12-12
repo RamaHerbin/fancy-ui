@@ -5170,8 +5170,9 @@ export const registry: Record<string, ComponentMeta> = {
 			{
 				name: "backdrop",
 				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
-				default: '"none"',
-				description: "What the glass shows through; same values as SmokedGlass",
+				default: '"page"',
+				description:
+					'What the glass shows through; same values as SmokedGlass. The default `"page"` frosts the page behind the toasts',
 			},
 			{
 				name: "glows",
