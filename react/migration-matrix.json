@@ -6819,5 +6819,93 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "smoked-date-reel",
+		"sveltePath": "src/lib/fancy-ui/smoked-date-reel",
+		"reactPath": "react/src/components/smoked-date-reel",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"runtimeDeps": [],
+		"setContext": false,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"group": "forms",
+		"deps": {
+			"internals": [
+				"calendar-core",
+				"media-query",
+				"use-event-callback",
+				"use-live-ref",
+				"glass-engine"
+			],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"setTimeout",
+			"getBoundingClientRect",
+			"Intl"
+		],
+		"hasStyleBlock": true,
+		"exports": ["SmokedDateReel"],
+		"loc": 791,
+		"testFiles": ["SmokedDateReel.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`; a controlled `null` shows today and submits nothing, as in Svelte.",
+			"The forwarded `ref` is the outer `role=\"group\"` div, which is also where `className` lands; the glass host is the inner div, as in Svelte.",
+			"The wheel positions are React state, so the component re-renders on every animation frame while a wheel moves; the engine state lives in refs. The hidden form input has a no-op `onChange` so it stays validatable, and a form reset writes its value directly.",
+			"The styles live in a sibling `smoked-date-reel.css` imported by the component, with the Svelte scoped rules anchored under the root class; the forced-colors lens rule uses `!important` to beat the anchored glass-on rule."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "smoked-sweep",
+		"sveltePath": "src/lib/fancy-ui/smoked-sweep",
+		"reactPath": "react/src/components/smoked-sweep",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"runtimeDeps": [],
+		"setContext": false,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"group": "graphics",
+		"deps": {
+			"internals": ["use-live-ref"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": ["WebGL", "requestAnimationFrame", "matchMedia", "setTimeout"],
+		"hasStyleBlock": false,
+		"exports": ["SmokedSweep", "smokedSweep"],
+		"loc": 74,
+		"testFiles": ["SmokedSweep.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"The bindable `phase` becomes an `onPhaseChange` callback.",
+			"`sweep(onCovered?)` and `cancel()` are exposed through `useImperativeHandle` on a forwarded ref (`SmokedSweepHandle`); the component renders nothing, reads its options when `sweep()` is called, and aborts every pending sweep on unmount."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

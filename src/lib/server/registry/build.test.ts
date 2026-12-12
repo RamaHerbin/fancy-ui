@@ -473,9 +473,9 @@ describe("buildRegistry on the real react/src tree", () => {
 		expect(rb?.content).toContain('from "../../utils"');
 	});
 
-	it("emits 179 items (172 components + 7 shared)", () => {
-		expect(Object.keys(out.items)).toHaveLength(179);
-		expect(out.index.items).toHaveLength(179);
+	it("emits 181 items (174 components + 7 shared)", () => {
+		expect(Object.keys(out.items)).toHaveLength(181);
+		expect(out.index.items).toHaveLength(181);
 		const shared = Object.values(out.items).filter((i) => i.type === "registry:lib");
 		expect(shared.map((i) => i.name)).toEqual([
 			"internals",

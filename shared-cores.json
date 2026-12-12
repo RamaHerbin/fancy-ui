@@ -1341,5 +1341,35 @@
 			"react": "react/src/components/smoked-action-button/smoked-action-button-core.ts",
 			"vue": "vue/src/components/smoked-action-button/smoked-action-button-core.ts"
 		}
+	},
+	{
+		"id": "smoked-date-reel/smoked-date-reel-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-date-reel/smoked-date-reel-core.ts",
+			"react": "react/src/components/smoked-date-reel/smoked-date-reel-core.ts",
+			"vue": "vue/src/components/smoked-date-reel/smoked-date-reel-core.ts"
+		}
+	},
+	{
+		"id": "smoked-sweep/smoked-sweep-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-sweep/smoked-sweep-core.ts",
+			"react": "react/src/components/smoked-sweep/smoked-sweep-core.ts",
+			"vue": "vue/src/components/smoked-sweep/smoked-sweep-core.ts"
+		}
+	},
+	{
+		"id": "smoked-sweep/smoked-sweep.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/smoked-sweep/smoked-sweep.ts",
+			"react": "react/src/components/smoked-sweep/smoked-sweep.ts",
+			"vue": "vue/src/components/smoked-sweep/smoked-sweep.ts"
+		}
 	}
 ]

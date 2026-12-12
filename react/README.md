@@ -10,7 +10,7 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 ![React](https://img.shields.io/badge/React-18_%7C_19-149ECA?logo=react&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-172-8B5CF6)
+![Components](https://img.shields.io/badge/Components-174-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,11 +40,11 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 
 ## Features
 
-- **172 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **174 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic React** &mdash; function components and hooks, `forwardRef` wherever the Svelte source exposes a `ref`, `className` instead of `class`, snippets as `ReactNode` or render props; every other prop keeps its Svelte name
 - **Server Components ready** &mdash; components ship as client modules, so a Server Component imports the barrel and crosses the boundary without a wrapper; `cn` and the constant tables stay callable on the server
-- **Same components, three frameworks** &mdash; All 172 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 174 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` hooks; silent until the user turns it on
@@ -621,6 +621,13 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **smoked-glass**: The bindable `ref` becomes a forwarded ref to the root element, composed with the internal host ref.
 - **smoked-glass**: `children` is a `ReactNode` instead of a `Snippet`; the styles live in a sibling `smoked-glass.css` imported by the component, with the Svelte scoped rules anchored under the root class.
 - **smoked-glass**: The engine view and shape are held in state rather than in raw runes, so the update effects run again once the glass is attached; the engine and its shader are byte-identical to the Svelte copies.
+- **smoked-date-reel**: `class` → `className` (PORTING.md).
+- **smoked-date-reel**: The bindable `value` becomes a controlled `value`, an uncontrolled `defaultValue` and `onValueChange`; a controlled `null` shows today and submits nothing, as in Svelte.
+- **smoked-date-reel**: The forwarded `ref` is the outer `role="group"` div, which is also where `className` lands; the glass host is the inner div, as in Svelte.
+- **smoked-date-reel**: The wheel positions are React state, so the component re-renders on every animation frame while a wheel moves; the engine state lives in refs. The hidden form input has a no-op `onChange` so it stays validatable, and a form reset writes its value directly.
+- **smoked-date-reel**: The styles live in a sibling `smoked-date-reel.css` imported by the component, with the Svelte scoped rules anchored under the root class; the forced-colors lens rule uses `!important` to beat the anchored glass-on rule.
+- **smoked-sweep**: The bindable `phase` becomes an `onPhaseChange` callback.
+- **smoked-sweep**: `sweep(onCovered?)` and `cancel()` are exposed through `useImperativeHandle` on a forwarded ref (`SmokedSweepHandle`); the component renders nothing, reads its options when `sweep()` is called, and aborts every pending sweep on unmount.
 - **smoked-button**: `class` → `className` and `onclick` → `onClick` (PORTING.md).
 - **smoked-button**: The bindable `ref` becomes a forwarded ref composed with the internal ref; its type is `HTMLButtonElement | HTMLAnchorElement`.
 - **smoked-button**: The host element is tracked as state, so the glass re-attaches when the button becomes a link through `href`.
