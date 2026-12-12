@@ -5121,7 +5121,7 @@ export const registry: Record<string, ComponentMeta> = {
 		name: "SmokedSweep",
 		slug: "smoked-sweep",
 		description:
-			"A page-turn transition as a function: smokedSweep() sweeps a band of smoked glass with a lit ivory edge across the viewport, runs your page swap while the screen is covered, then carries the band off to reveal the new page. Promise-based for any router; the optional SmokedSweep component holds the options and exposes sweep()",
+			"A page-turn transition as a function: smokedSweep() sweeps a band of smoked glass with a lit ivory edge across the viewport, runs your page swap while the screen is covered, then carries the band off to reveal the new page. Promise-based for any router; the optional SmokedSweep component holds the options and exposes sweep(onCovered?), which returns the sweep's promise, and cancel(), which aborts every sweep it started",
 		category: "effects",
 		group: "fancy",
 		status: "done",
@@ -5167,6 +5167,23 @@ export const registry: Record<string, ComponentMeta> = {
 				type: '"idle" | "covering" | "covered" | "revealing"',
 				default: '"idle"',
 				description: "Current phase (read-only, bindable)",
+			},
+			{
+				name: "smokedSweep().onCovered",
+				type: "() => void | Promise<void>",
+				description:
+					"Called once the screen is covered: swap the page here. A returned promise is awaited before the reveal. An abort does not stop it, so check the signal after an await",
+			},
+			{
+				name: "smokedSweep().onPhase",
+				type: '(phase: "covering" | "covered" | "revealing" | "idle") => void',
+				description: "Called on every phase change",
+			},
+			{
+				name: "smokedSweep().signal",
+				type: "AbortSignal",
+				description:
+					"Cancels the sweep: the band is removed at once, a queued sweep does not wait its turn, and the promise rejects with the reason (an AbortError)",
 			},
 		],
 	},
