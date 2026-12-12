@@ -12,6 +12,8 @@
 	let busy = $state(false);
 
 	async function play(direction: SmokedSweepDirection, colors: string[]) {
+		// aria-disabled rather than disabled: the button keeps keyboard focus.
+		if (busy) return;
 		busy = true;
 		await smokedSweep({ direction, colors, onCovered: () => void (shade = (shade + 1) % 4) });
 		busy = false;
@@ -26,8 +28,8 @@
 	<div class="flex flex-wrap justify-center gap-2">
 		{#each looks as look (look.direction)}
 			<button
-				class="rounded-full border border-white/20 px-4 py-1.5 text-sm hover:bg-white/10 disabled:opacity-50"
-				disabled={busy}
+				class="rounded-full border border-white/20 px-4 py-1.5 text-sm hover:bg-white/10 aria-disabled:opacity-50"
+				aria-disabled={busy}
 				onclick={() => play(look.direction, look.colors)}
 			>
 				{look.label}

@@ -29,9 +29,14 @@
 		<p class="text-4xl font-semibold tabular-nums">Page {page}</p>
 		<p class="text-xs text-[#f2f1ec]/60">Phase: {phase}</p>
 		<button
-			class="rounded-full bg-[#f2f1ec] px-4 py-2 text-sm font-medium text-[#121018] disabled:opacity-60"
-			disabled={phase !== "idle"}
-			onclick={() => sweeper.sweep(() => void page++)}
+			class="rounded-full bg-[#f2f1ec] px-4 py-2 text-sm font-medium text-[#121018] aria-disabled:opacity-60"
+			aria-disabled={phase !== "idle"}
+			onclick={() => {
+				// aria-disabled rather than disabled: the button keeps keyboard focus.
+				if (phase !== "idle") return;
+				// Unmounting mid-sweep cancels it, which rejects with an AbortError.
+				sweeper.sweep(() => void page++).catch(() => {});
+			}}
 		>
 			Sweep
 		</button>

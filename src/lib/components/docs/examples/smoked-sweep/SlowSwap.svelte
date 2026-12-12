@@ -11,19 +11,25 @@
 	}
 
 	async function next() {
+		// aria-disabled rather than disabled: the button keeps keyboard focus.
+		if (busy) return;
 		busy = true;
-		controller = new AbortController();
+		const own = new AbortController();
+		controller = own;
 		try {
 			await smokedSweep({
 				direction: "left",
 				colors: ["cyan", "blue"],
-				signal: controller.signal,
+				signal: own.signal,
 				onCovered: async () => {
-					article = await loadArticle(article + 1);
+					const loaded = await loadArticle(article + 1);
+					// An abort does not stop this function: drop a load that comes in late.
+					if (own.signal.aborted) return;
+					article = loaded;
 				},
 			});
 		} catch {
-			// Cancelled: the band is gone and the page is as it was.
+			// Cancelled: the band is gone and the article was not swapped.
 		} finally {
 			busy = false;
 			controller = null;
@@ -40,9 +46,9 @@
 	</p>
 	<div class="flex gap-2">
 		<button
-			class="rounded-full bg-[#f2f1ec] px-4 py-2 text-sm font-medium text-[#101318] disabled:opacity-60"
+			class="rounded-full bg-[#f2f1ec] px-4 py-2 text-sm font-medium text-[#101318] aria-disabled:opacity-60"
 			onclick={next}
-			disabled={busy}
+			aria-disabled={busy}
 		>
 			Next article
 		</button>
