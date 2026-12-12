@@ -40,6 +40,16 @@ export const PROVIDER_ONLY: ReadonlySet<string> = new Set([
 	"root:ContextMenuSub",
 	"root:ContextMenuSubTrigger",
 	"root:ContextMenuSubContent",
+	"root:SmokedPopoverTrigger",
+	"root:SmokedPopoverContent",
+	"root:SmokedMenuTrigger",
+	"root:SmokedMenuContent",
+	"root:SmokedMenuItem",
+	"root:SmokedMenuCheckboxItem",
+	"root:SmokedMenuRadioItem",
+	"root:SmokedMenuSub",
+	"root:SmokedMenuSubTrigger",
+	"root:SmokedMenuSubContent",
 ]);
 /** The message `createInternalContext(...).useRequired()` throws outside a provider. */
 export const PROVIDER_ERROR = /is missing: this component must be rendered inside its provider/;
