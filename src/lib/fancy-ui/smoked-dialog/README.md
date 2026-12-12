@@ -18,6 +18,10 @@ It is part of the smoked-glass family (see [SmokedGlass](../smoked-glass/README.
 	} from "fancy-ui-svelte";
 
 	let open = $state(false);
+
+	function copyLink() {
+		navigator.clipboard.writeText(location.href);
+	}
 </script>
 
 <SmokedDialog bind:open>
