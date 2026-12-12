@@ -681,6 +681,46 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"smoked-accordion": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"Closed items sit joined as one glass slab; the open one parts from it with a gap, reaches a little past its height and settles.",
+		},
+		{
+			name: "Multiple",
+			title: "Several Open",
+			description:
+				'type="multiple": any number of tiles stand apart; the closed runs between them stay joined.',
+		},
+		{
+			name: "OverImage",
+			title: "Over an Image",
+			description: "The tiles read the photo behind them and bend it at the rim.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
+	"smoked-toast": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A toast springs in from the edge and one pass of light runs back through the stack. Hover to open the stack; swipe one away.",
+		},
+		{
+			name: "Promise",
+			title: "Promise",
+			description:
+				"A loading toast that turns into a success or an error when the promise settles.",
+		},
+		{
+			name: "WithAction",
+			title: "With an Action",
+			description: "An undo button in the toast; Escape or the close button dismisses it.",
+		},
+		{ name: "Playground", title: "Interactive Playground" },
+	],
 	"smoked-tabs": [
 		{
 			name: "BasicUsage",

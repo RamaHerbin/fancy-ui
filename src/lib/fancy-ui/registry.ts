@@ -5020,6 +5020,193 @@ export const registry: Record<string, ComponentMeta> = {
 		],
 	},
 
+	"smoked-accordion": {
+		name: "SmokedAccordion",
+		slug: "smoked-accordion",
+		description:
+			"Smoked-glass tiles that part to open one: closed items sit joined as one slab, and the open tile stands apart with a gap, reaches a little past its height and settles while its neighbours slide",
+		category: "navigation",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: ["glass", "smoked", "webgl", "accordion", "disclosure", "faq", "collapse", "compound"],
+		props: [
+			{
+				name: "type",
+				type: '"single" | "multiple"',
+				default: '"single"',
+				description: "single keeps one item open at a time, multiple lets any number be",
+			},
+			{
+				name: "value",
+				type: "string | string[]",
+				default: "undefined",
+				description:
+					'The open item, bindable: a string for type="single" ("" when none is open), a string array for type="multiple"',
+			},
+			{
+				name: "onValueChange",
+				type: "(value: string | string[]) => void",
+				description: "Called with the new value each time an item opens or closes",
+			},
+			{
+				name: "collapsible",
+				type: "boolean",
+				default: "false",
+				description: 'With type="single", lets the open item close again',
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Disables every item",
+			},
+			{
+				name: "headingLevel",
+				type: "1 | 2 | 3 | 4 | 5 | 6",
+				default: "3",
+				description: "Level of the heading that wraps each trigger",
+			},
+			{
+				name: "glow",
+				type: "string",
+				default: '"violet"',
+				description:
+					"Press-light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description:
+					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description:
+					"Additional CSS classes on the root; set the tile corner radius here (rounded-*)",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable root element",
+			},
+			{
+				name: "SmokedAccordionItem.value",
+				type: "string",
+				required: true,
+				description: "The item's value: what the accordion's value holds while it is open",
+			},
+			{
+				name: "SmokedAccordionItem.disabled",
+				type: "boolean",
+				default: "false",
+				description: "Disables this item; its trigger is skipped by the arrow keys",
+			},
+		],
+		slots: [
+			{
+				name: "children",
+				description:
+					"SmokedAccordionItem elements, each holding a SmokedAccordionTrigger and a SmokedAccordionContent. Up to 8 share the glass; more draw a CSS tile of their own",
+			},
+		],
+	},
+
+	"smoked-toast": {
+		name: "SmokedToast",
+		slug: "smoked-toast",
+		description:
+			"Smoked-glass toasts: call smokedToast() from anywhere and mount <SmokedToaster /> once. A new toast springs in from the edge while one pass of light runs back through the stack; older toasts step back, the stack opens on hover or focus, and a swipe dismisses",
+		category: "overlays",
+		group: "fancy",
+		status: "done",
+		credits: [{ source: "Liquid Glass UI", url: "https://liquidglass.onemorethink.dev/" }],
+		tags: [
+			"glass",
+			"smoked",
+			"webgl",
+			"toast",
+			"notification",
+			"snackbar",
+			"live-region",
+			"overlay",
+		],
+		props: [
+			{
+				name: "position",
+				type: '"top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"',
+				default: '"bottom-right"',
+				description: "Corner (or edge centre) the stack anchors to",
+			},
+			{
+				name: "duration",
+				type: "number",
+				default: "5000",
+				description:
+					"Default time on screen, ms, for toasts that do not set their own; loading toasts stay until updated",
+			},
+			{
+				name: "max",
+				type: "number",
+				default: "3",
+				description: "Toasts kept at once (1 to 5); a new one past it pushes out the oldest",
+			},
+			{
+				name: "label",
+				type: "string",
+				default: '"Notifications"',
+				description: "Accessible name of the list of toasts",
+			},
+			{
+				name: "closeLabel",
+				type: "string",
+				default: '"Dismiss"',
+				description: "Accessible name of each close button",
+			},
+			{
+				name: "backdrop",
+				type: '"none" | "page" | Element | HTMLImageElement | HTMLCanvasElement | ImageBitmap | OffscreenCanvas | GlassBackdropProvider',
+				default: '"none"',
+				description: "What the glass shows through; same values as SmokedGlass",
+			},
+			{
+				name: "glows",
+				type: "Partial<Record<SmokedToastVariant, string>>",
+				default: "undefined",
+				description:
+					"Glow hue per variant, over the defaults (default violet, info blue, success green, error red, loading violet)",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description: "Additional CSS classes on the toaster box",
+			},
+			{
+				name: "ref",
+				type: "HTMLDivElement | null",
+				default: "null",
+				description: "Bindable toaster box",
+			},
+			{
+				name: "smokedToast(message, options)",
+				type: "(message: string | SmokedToastOptions, options?: SmokedToastOptions) => string",
+				description:
+					"Shows a toast and returns its id; options.id updates an existing toast in place. Also smokedToast.success / error / info / loading / promise / dismiss",
+			},
+			{
+				name: "SmokedToastOptions",
+				type: '{ id?: string; title?: string; description?: string; variant?: "default" | "success" | "error" | "info" | "loading"; duration?: number; action?: { label: string; onClick: () => void }; onClose?: (reason) => void }',
+				description:
+					"Error toasts are announced in the assertive live region, everything else in the polite one",
+			},
+		],
+	},
+
 	ornament: {
 		name: "Ornament",
 		slug: "ornament",
