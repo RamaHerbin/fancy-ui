@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { Snippet } from "svelte";
 	import type { HTMLButtonAttributes } from "svelte/elements";
 	import type { ActionPhase, ActionSize } from "./smoked-action-button-core.js";
@@ -22,6 +23,11 @@
 		resetAfter?: number;
 		/** Light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/** Height (36 / 44 / 56 px), padding and type size. */
 		size?: SmokedActionButtonSize;
 		/** Native disabled. */
@@ -88,6 +94,7 @@
 		errorLabel = "Failed",
 		resetAfter = 1800,
 		glow = "violet",
+		tone = "auto",
 		size = "md",
 		disabled = false,
 		icon,
@@ -130,7 +137,7 @@
 		const button = ref;
 		if (!button || !host || !canvas || !inner) return;
 		const v = untrack(() =>
-			attachGlass({ host, canvas, inner, backdrop: "none", reducedMotion: reduced.current })
+			attachGlass({ tone, host, canvas, inner, backdrop: "none", reducedMotion: reduced.current })
 		);
 		if (!v) return;
 		const radius = parseFloat(getComputedStyle(button).borderTopLeftRadius) || 0;
@@ -155,7 +162,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ reducedMotion: reduced.current });
+		view?.update({ tone, reducedMotion: reduced.current });
 	});
 
 	// Under reduced motion there is no droplet: the glass holds a still light
@@ -370,6 +377,7 @@
 	bind:this={host}
 	class={cn("fancy-smoked-action relative isolate inline-flex align-middle", className)}
 	data-glass-host=""
+	data-glass-tone={tone === "auto" ? undefined : tone}
 	data-size={size}
 	data-state={core.phase}
 >
@@ -439,6 +447,28 @@
 </span>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-action {
+		--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+		--sg-edge-top-20: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.2));
+		--sg-halo-55: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.55));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-ring: light-dark(#17171c, #f2f1ec);
+		--sg-shadow-50: light-dark(rgb(22 24 36 / 0.16), rgb(0 0 0 / 0.5));
+		--sg-sheen-07: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.07));
+		--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
 	.fancy-smoked-action {
 		/* Room for the docked droplet (DROPLET in the core: gap + 2 × radius),
 		   given back by the margin so nothing around the button moves. */
@@ -473,7 +503,7 @@
 
 	.fancy-smoked-action-button {
 		flex: 1;
-		color: #f2f1ec;
+		color: var(--sg-ink);
 		border: 0;
 		background: transparent;
 		pointer-events: auto;
@@ -528,19 +558,18 @@
 
 	/* The focus ring sits on the real button: an ivory line with a dark halo. */
 	.fancy-smoked-action-button:focus-visible {
-		outline: 2px solid #f2f1ec;
+		outline: 2px solid var(--sg-ring);
 		outline-offset: 3px;
-		box-shadow: 0 0 0 6px rgb(16 16 20 / 0.55);
+		box-shadow: 0 0 0 6px var(--sg-halo-55);
 	}
 
 	/* CSS glass: on the server, before the first frame, and without WebGL2. */
 	.fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-button {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 45%), rgb(16 16 20 / 0.84);
+		background: linear-gradient(180deg, var(--sg-sheen-07), transparent 45%), var(--sg-surface-84);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.2),
-			inset 0 0 0 1px rgb(242 241 236 / 0.16),
-			0 8px 20px -8px rgb(0 0 0 / 0.5);
+			inset 0 1px 0 var(--sg-edge-top-20),
+			inset 0 0 0 1px var(--sg-edge-16),
+			0 8px 20px -8px var(--sg-shadow-50);
 		-webkit-backdrop-filter: blur(12px) saturate(140%);
 		backdrop-filter: blur(12px) saturate(140%);
 	}
@@ -548,9 +577,9 @@
 	/* The fallback shadow would replace the focus halo: put it back. */
 	.fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-button:focus-visible {
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.2),
-			inset 0 0 0 1px rgb(242 241 236 / 0.16),
-			0 0 0 6px rgb(16 16 20 / 0.55);
+			inset 0 1px 0 var(--sg-edge-top-20),
+			inset 0 0 0 1px var(--sg-edge-16),
+			0 0 0 6px var(--sg-halo-55);
 	}
 
 	.fancy-smoked-action:not([data-glass="on"]) .fancy-smoked-action-canvas {

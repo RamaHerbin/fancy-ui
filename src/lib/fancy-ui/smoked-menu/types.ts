@@ -1,4 +1,4 @@
-import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../_internals/glass/glass-engine.js";
 import type { MenuFocusState } from "../_internals/menu.svelte.js";
 import type { SmokedPopoverBox, SmokedPopoverSide } from "../smoked-popover/smoked-popover-core.js";
 import type { SmokedMenuSubSide } from "./smoked-menu-core.js";
@@ -21,6 +21,8 @@ export interface SmokedMenuRootContext {
 	readonly glow: string;
 	/** What every level's glass shows through. */
 	readonly backdrop: GlassBackdrop;
+	/** Every level's tone. */
+	readonly tone: GlassTone;
 	/** Which end to focus once the content mounts. */
 	readonly focusEdge: "first" | "last";
 	readonly triggerBox: SmokedPopoverBox | null;
@@ -44,6 +46,8 @@ export interface SmokedMenuLevel {
 	readonly glow: string;
 	/** What this level's glass shows through. */
 	readonly backdrop: GlassBackdrop;
+	/** This level's tone. */
+	readonly tone: GlassTone;
 	/** The panel element of this level. */
 	readonly panel: HTMLElement | null;
 	/** Closes the whole menu. */

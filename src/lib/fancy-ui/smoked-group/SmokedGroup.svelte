@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
@@ -23,6 +24,11 @@
 		size?: SmokedGroupSize;
 		/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/**
 		 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` on the
 		 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
@@ -64,6 +70,7 @@
 		toolbar = false,
 		size = "md",
 		glow = "violet",
+		tone = "auto",
 		backdrop = "none",
 		class: className = "",
 		ref = $bindable(null),
@@ -222,7 +229,7 @@
 		// Members overlap past their corners (memberRects), so a hard union
 		// joins them into one slab with straight joints and no swell at a seam.
 		const v = untrack(() =>
-			attachGlass({ host, canvas, inner, backdrop, union: 0, reducedMotion: reduced.current })
+			attachGlass({ tone, host, canvas, inner, backdrop, union: 0, reducedMotion: reduced.current })
 		);
 		if (!v) return;
 		readRadius();
@@ -315,7 +322,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, reducedMotion: reduced.current });
+		view?.update({ tone, backdrop, reducedMotion: reduced.current });
 	});
 
 	// ---- toolbar keys ------------------------------------------------------------
@@ -354,6 +361,7 @@
 	data-orientation={orientation}
 	data-size={size}
 	data-glass-host=""
+	data-glass-tone={tone === "auto" ? undefined : tone}
 	onkeydown={handleKeydown}
 >
 	<canvas
@@ -374,8 +382,29 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 	.fancy-smoked-group {
-		color: #f2f1ec;
+		--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+		--sg-edge-top-20: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.2));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-line-14: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.14));
+		--sg-shadow-50: light-dark(rgb(22 24 36 / 0.16), rgb(0 0 0 / 0.5));
+		--sg-sheen-07: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.07));
+		--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
+	.fancy-smoked-group {
+		color: var(--sg-ink);
 	}
 
 	.fancy-smoked-group-canvas {
@@ -396,7 +425,7 @@
 	.fancy-smoked-group-inner > :global([data-smoked-group-item] + [data-smoked-group-item])::before {
 		content: "";
 		position: absolute;
-		background: rgb(242 241 236 / 0.14);
+		background: var(--sg-line-14);
 		pointer-events: none;
 	}
 
@@ -420,12 +449,11 @@
 
 	/* CSS glass: on the server, before the first frame, and without WebGL2. */
 	.fancy-smoked-group:not([data-glass="on"]) {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 45%), rgb(16 16 20 / 0.84);
+		background: linear-gradient(180deg, var(--sg-sheen-07), transparent 45%), var(--sg-surface-84);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.2),
-			inset 0 0 0 1px rgb(242 241 236 / 0.16),
-			0 8px 20px -8px rgb(0 0 0 / 0.5);
+			inset 0 1px 0 var(--sg-edge-top-20),
+			inset 0 0 0 1px var(--sg-edge-16),
+			0 8px 20px -8px var(--sg-shadow-50);
 		-webkit-backdrop-filter: blur(12px) saturate(140%);
 		backdrop-filter: blur(12px) saturate(140%);
 	}

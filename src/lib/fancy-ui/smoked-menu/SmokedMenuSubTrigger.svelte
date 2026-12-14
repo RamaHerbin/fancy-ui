@@ -108,12 +108,19 @@
 </ItemShell>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-menu-caret {
+		--sg-ink-50: light-dark(rgb(23 23 28 / 0.68), rgb(242 241 236 / 0.5));
+	}
+
 	.fancy-smoked-menu-caret {
 		flex: none;
 		width: 14px;
 		height: 14px;
 		margin-inline-start: 12px;
-		color: rgb(242 241 236 / 0.5);
+		color: var(--sg-ink-50);
 	}
 
 	/* Points where the submenu opens: toward the reading end until it has

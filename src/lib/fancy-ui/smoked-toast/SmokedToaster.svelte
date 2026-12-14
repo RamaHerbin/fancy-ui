@@ -1,5 +1,5 @@
 <script lang="ts" module>
-	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
+	import type { GlassBackdrop, GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { SmokedToastPosition, SmokedToastVariant } from "./smoked-toast-core.js";
 
 	export interface SmokedToasterProps {
@@ -18,6 +18,11 @@
 		 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 		 */
 		backdrop?: GlassBackdrop;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the stack, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/** Glow hue per variant, merged over the defaults. */
 		glows?: Partial<Record<SmokedToastVariant, string>>;
 		/** Additional CSS classes on the toaster box. */
@@ -80,6 +85,7 @@
 		label = "Notifications",
 		closeLabel = "Dismiss",
 		backdrop = "page",
+		tone = "auto",
 		glows,
 		class: className = "",
 		ref = $bindable(null),
@@ -475,7 +481,14 @@
 		const surface = canvas;
 		if (!host || !surface) return;
 		const v = untrack(() =>
-			attachGlass({ host, canvas: surface, backdrop, union: UNION, reducedMotion: reduced.current })
+			attachGlass({
+				tone,
+				host,
+				canvas: surface,
+				backdrop,
+				union: UNION,
+				reducedMotion: reduced.current,
+			})
 		);
 		if (!v) return;
 		view = v;
@@ -487,7 +500,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, reducedMotion: reduced.current });
+		view?.update({ tone, backdrop, reducedMotion: reduced.current });
 	});
 
 	// Re-lay out on any change of the list, the expansion or the anchor.
@@ -689,6 +702,7 @@
 			bind:this={ref}
 			class={cn("fancy-smoked-toaster fixed isolate z-50", POSITIONS[position], className)}
 			data-glass-host=""
+			data-glass-tone={tone === "auto" ? undefined : tone}
 			data-position={position}
 			data-expanded={expanded ? "true" : "false"}
 			onpointerover={onPointerOver}
@@ -793,12 +807,42 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-toaster {
+		--sg-edge-12: light-dark(rgb(23 23 28 / 0.1), rgb(242 241 236 / 0.12));
+		--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+		--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+		--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-ink-55: light-dark(rgb(23 23 28 / 0.71), rgb(242 241 236 / 0.55));
+		--sg-ink-66: light-dark(rgb(23 23 28 / 0.79), rgb(242 241 236 / 0.66));
+		--sg-line-08: light-dark(rgb(23 23 28 / 0.08), rgb(242 241 236 / 0.08));
+		--sg-line-10: light-dark(rgb(23 23 28 / 0.1), rgb(242 241 236 / 0.1));
+		--sg-line-16: light-dark(rgb(23 23 28 / 0.16), rgb(242 241 236 / 0.16));
+		--sg-line-22: light-dark(rgb(23 23 28 / 0.22), rgb(242 241 236 / 0.22));
+		--sg-ring: light-dark(#17171c, #f2f1ec);
+		--sg-shadow-55: light-dark(rgb(22 24 36 / 0.18), rgb(0 0 0 / 0.55));
+		--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+		--sg-surface-70: light-dark(rgb(248 248 246 / 0.7), rgb(16 16 20 / 0.7));
+		--sg-surface-86: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.86));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
 	/* A fixed box at the anchored edge; only the toasts take the pointer. */
 	.fancy-smoked-toaster {
 		width: min(388px, 100vw);
 		height: min(100dvh, 560px);
 		pointer-events: none;
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 
 	.fancy-smoked-toaster-canvas {
@@ -875,8 +919,8 @@
 		height: 22px;
 		margin-top: -1px;
 		border-radius: 999px;
-		background: rgb(242 241 236 / 0.08);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.12);
+		background: var(--sg-line-08);
+		box-shadow: inset 0 0 0 1px var(--sg-edge-12);
 	}
 
 	.fancy-smoked-toast-icon svg {
@@ -885,23 +929,23 @@
 	}
 
 	.fancy-smoked-toast[data-variant="success"] .fancy-smoked-toast-icon {
-		color: #6ee7b7;
+		color: light-dark(#047857, #6ee7b7);
 	}
 
 	.fancy-smoked-toast[data-variant="error"] .fancy-smoked-toast-icon {
-		color: #fda4af;
+		color: light-dark(#be123c, #fda4af);
 	}
 
 	.fancy-smoked-toast[data-variant="info"] .fancy-smoked-toast-icon {
-		color: #a5b8ff;
+		color: light-dark(#3346c4, #a5b8ff);
 	}
 
 	.fancy-smoked-toast-spinner {
 		width: 12px;
 		height: 12px;
 		border-radius: 999px;
-		border: 1.5px solid rgb(242 241 236 / 0.22);
-		border-top-color: #f2f1ec;
+		border: 1.5px solid var(--sg-line-22);
+		border-top-color: var(--sg-ink);
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
@@ -936,7 +980,7 @@
 		margin: 0;
 		font-size: 13px;
 		line-height: 18px;
-		color: rgb(242 241 236 / 0.66);
+		color: var(--sg-ink-66);
 	}
 
 	.fancy-smoked-toast-action {
@@ -946,9 +990,9 @@
 		padding: 0 12px;
 		border: 0;
 		border-radius: 999px;
-		background: rgb(242 241 236 / 0.1);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.16);
-		color: #f2f1ec;
+		background: var(--sg-line-10);
+		box-shadow: inset 0 0 0 1px var(--sg-edge-16);
+		color: var(--sg-ink);
 		font-size: 13px;
 		font-weight: 500;
 		cursor: pointer;
@@ -967,7 +1011,7 @@
 		border: 0;
 		border-radius: 999px;
 		background: transparent;
-		color: rgb(242 241 236 / 0.55);
+		color: var(--sg-ink-55);
 		cursor: pointer;
 		transition: color var(--ft-duration-fast, 150ms)
 			var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
@@ -980,17 +1024,17 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.fancy-smoked-toast-action:hover {
-			background: rgb(242 241 236 / 0.16);
+			background: var(--sg-line-16);
 		}
 
 		.fancy-smoked-toast-close:hover {
-			color: #f2f1ec;
+			color: var(--sg-ink);
 		}
 	}
 
 	.fancy-smoked-toast-action:focus-visible,
 	.fancy-smoked-toast-close:focus-visible {
-		outline: 2px solid #f2f1ec;
+		outline: 2px solid var(--sg-ring);
 		outline-offset: 1px;
 	}
 
@@ -998,12 +1042,11 @@
 	   a toast past the glass cap. */
 	.fancy-smoked-toaster:not([data-glass="on"]) .fancy-smoked-toast,
 	.fancy-smoked-toast:global([data-glass-overflow]) {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%), rgb(16 16 20 / 0.86);
+		background: linear-gradient(180deg, var(--sg-sheen-06), transparent 40%), var(--sg-surface-86);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.16),
-			inset 0 0 0 1px rgb(242 241 236 / 0.14),
-			0 12px 32px -12px rgb(0 0 0 / 0.55);
+			inset 0 1px 0 var(--sg-edge-top-16),
+			inset 0 0 0 1px var(--sg-edge-14),
+			0 12px 32px -12px var(--sg-shadow-55);
 		-webkit-backdrop-filter: blur(14px) saturate(140%);
 		backdrop-filter: blur(14px) saturate(140%);
 	}
@@ -1014,7 +1057,7 @@
 
 	/* Without the glass, a collapsed older toast shows only its rim. */
 	.fancy-smoked-toaster:not([data-glass="on"]) .fancy-smoked-toast:global([data-visible="false"]) {
-		background: rgb(16 16 20 / 0.7);
+		background: var(--sg-surface-70);
 	}
 
 	@media (forced-colors: active) {

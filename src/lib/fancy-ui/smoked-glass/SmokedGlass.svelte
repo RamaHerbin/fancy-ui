@@ -1,13 +1,17 @@
 <script lang="ts" module>
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
-	import type { GlassBackdrop, GlassRefresh } from "../_internals/glass/glass-engine.js";
+	import type { GlassBackdrop, GlassRefresh, GlassTone } from "../_internals/glass/glass-engine.js";
 
 	export type SmokedGlassBackdrop = GlassBackdrop;
 	export type SmokedGlassRefresh = GlassRefresh;
+	export type SmokedGlassTone = GlassTone;
 
 	export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "class"> {
-		/** Smoke over what is behind the glass, 0..1. Ivory text keeps 4.5:1 whatever you set. */
+		/**
+		 * Smoke over what is behind the glass, 0..1 (by day, the frost). Text keeps 4.5:1 whatever
+		 * you set.
+		 */
 		smoke?: number;
 		/** How much the backdrop is frosted (blurred), 0..1. */
 		frost?: number;
@@ -25,6 +29,12 @@
 		 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` (`"manual"`).
 		 */
 		refresh?: SmokedGlassRefresh;
+		/**
+		 * `"night"`: smoked dark glass, ivory text. `"day"`: pale frosted glass, dark text. `"auto"`:
+		 * picked from what is behind the glass (the backdrop, or the page colour), again when the
+		 * theme changes. The resolved tone is on the root as `data-glass-tone`.
+		 */
+		tone?: SmokedGlassTone;
 		/**
 		 * Swell on hover and light up on press. Space / Enter light it only while the root itself
 		 * has focus: give it a `role` and `tabindex` when it acts as a control.
@@ -57,6 +67,7 @@
 		glow = "violet",
 		backdrop = "none",
 		refresh = "settle",
+		tone = "auto",
 		interactive = false,
 		class: className = "",
 		ref = $bindable(null),
@@ -87,6 +98,7 @@
 				refresh,
 				smoke,
 				frost,
+				tone,
 				reducedMotion: reduced.current,
 			})
 		);
@@ -106,7 +118,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, refresh, smoke, frost, reducedMotion: reduced.current });
+		view?.update({ backdrop, refresh, smoke, frost, tone, reducedMotion: reduced.current });
 	});
 
 	/**
@@ -127,6 +139,7 @@
 	{...rest}
 	class={cn("fancy-smoked-glass relative isolate rounded-[20px]", className)}
 	data-glass-host=""
+	data-glass-tone={tone === "auto" ? undefined : tone}
 >
 	<canvas
 		bind:this={canvas}
@@ -140,8 +153,28 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 	.fancy-smoked-glass {
-		color: #f2f1ec;
+		--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+		--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+		--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+		--sg-surface-82: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.82));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
+	.fancy-smoked-glass {
+		color: var(--sg-ink);
 	}
 
 	/* The engine draws into a canvas larger than the host by the shadow bleed
@@ -161,12 +194,11 @@
 
 	/* CSS glass: on the server, before the first frame, and without WebGL2. */
 	.fancy-smoked-glass:not([data-glass="on"]) {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 38%), rgb(16 16 20 / 0.82);
+		background: linear-gradient(180deg, var(--sg-sheen-06), transparent 38%), var(--sg-surface-82);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.16),
-			inset 0 0 0 1px rgb(242 241 236 / 0.14),
-			0 8px 24px -8px rgb(0 0 0 / 0.45);
+			inset 0 1px 0 var(--sg-edge-top-16),
+			inset 0 0 0 1px var(--sg-edge-14),
+			0 8px 24px -8px var(--sg-shadow-45);
 		-webkit-backdrop-filter: blur(12px) saturate(140%);
 		backdrop-filter: blur(12px) saturate(140%);
 	}

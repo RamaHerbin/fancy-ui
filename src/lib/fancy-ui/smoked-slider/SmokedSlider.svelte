@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { HTMLInputAttributes } from "svelte/elements";
 
 	interface BaseProps {
@@ -16,6 +17,11 @@
 		showValue?: boolean;
 		/** Colour of the fill under the glass: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/** Blocks dragging and keyboard interaction. Overridden by a surrounding FormField. */
 		disabled?: boolean;
 		/** Element id. Overridden by a surrounding FormField's own `controlId`. */
@@ -74,6 +80,7 @@
 		step = 1,
 		showValue = false,
 		glow = "violet",
+		tone = "auto",
 		disabled = false,
 		id,
 		name,
@@ -95,8 +102,8 @@
 	const TRACK_FREQUENCY = 60;
 	/** While held, the thumb follows the pointer this tightly: fast, never past it. */
 	const HELD_SPRING = [16, 1] as const;
-	/** The fill is a touch lighter than flat smoke where the track is empty. */
-	const GROOVE = "rgb(242 241 236 / 0.09)";
+	/** Where the track is empty the fill is a touch lighter than flat smoke (by day, darker than frost). */
+	const GROOVE = { night: "rgb(242 241 236 / 0.09)", day: "rgb(23 23 28 / 0.08)" } as const;
 	/** How far above and below the track the fill is painted, CSS px. */
 	const FILL_BLEED = 18;
 
@@ -199,9 +206,10 @@
 
 	// The fill, painted where it sits under the glass so the lens bends it.
 	const fill: GlassBackdropProvider = {
-		paint(target, rect, scale) {
+		paint(target, rect, scale, view) {
 			const x = target.getContext("2d");
 			if (!x || !host || width <= 0) return false;
+			const groove = GROOVE[view?.tone ?? "night"];
 			const hr = host.getBoundingClientRect();
 			const ox = hr.left + window.scrollX - rect.x;
 			const oy = hr.top + window.scrollY - rect.y;
@@ -217,7 +225,7 @@
 			g.addColorStop(0, `rgb(${glowRgb} / 0.6)`);
 			g.addColorStop(1, glowColor);
 			const band = (top: number, height: number) => {
-				x.fillStyle = GROOVE;
+				x.fillStyle = groove;
 				x.fillRect(t.x - FILL_BLEED, top, t.width + 2 * FILL_BLEED, height);
 				if (f.width <= 0.5) return;
 				x.fillStyle = g;
@@ -316,6 +324,8 @@
 			cx.target = centreOf(fraction);
 			snapSpring(cx);
 			return attachGlass({
+				tone,
+				toneFrom: "page",
 				host: h,
 				canvas,
 				backdrop: fill,
@@ -359,7 +369,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ reducedMotion: reduced.current });
+		view?.update({ tone, reducedMotion: reduced.current });
 	});
 
 	$effect(() => {
@@ -477,6 +487,7 @@
 		bind:this={host}
 		class="fancy-smoked-slider"
 		data-glass-host=""
+		data-glass-tone={tone === "auto" ? undefined : tone}
 		onpointerenter={() => !effectiveDisabled && lens?.hover(true)}
 		onpointerleave={() => !held && lens?.hover(false)}
 	>
@@ -519,6 +530,31 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-slider-wrap {
+		--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+		--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+		--sg-edge-35: light-dark(rgb(23 23 28 / 0.3), rgb(242 241 236 / 0.35));
+		--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+		--sg-halo-60: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.6));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-ring: light-dark(#17171c, #f2f1ec);
+		--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+		--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+		--sg-surface-78: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.78));
+		--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
 	/* Thumb and track geometry, mirrored by the constants in the core. */
 	.fancy-smoked-slider-wrap {
 		--fancy-smoked-slider-thumb-w: 30px;
@@ -559,11 +595,10 @@
 		translate: 0 -50%;
 		border-radius: 9999px;
 		pointer-events: none;
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 60%), rgb(16 16 20 / 0.84);
+		background: linear-gradient(180deg, var(--sg-sheen-06), transparent 60%), var(--sg-surface-84);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.16),
-			inset 0 0 0 1px rgb(242 241 236 / 0.14);
+			inset 0 1px 0 var(--sg-edge-top-16),
+			inset 0 0 0 1px var(--sg-edge-14);
 		-webkit-backdrop-filter: blur(10px) saturate(140%);
 		backdrop-filter: blur(10px) saturate(140%);
 	}
@@ -652,47 +687,47 @@
 	/* The focus ring is the native thumb's own: an ivory line around the pill. */
 	.fancy-smoked-slider-input:focus-visible::-webkit-slider-thumb {
 		box-shadow:
-			0 0 0 3px rgb(16 16 20 / 0.6),
-			0 0 0 5px #f2f1ec;
+			0 0 0 3px var(--sg-halo-60),
+			0 0 0 5px var(--sg-ring);
 	}
 
 	.fancy-smoked-slider-input:focus-visible::-moz-range-thumb {
 		box-shadow:
-			0 0 0 3px rgb(16 16 20 / 0.6),
-			0 0 0 5px #f2f1ec;
+			0 0 0 3px var(--sg-halo-60),
+			0 0 0 5px var(--sg-ring);
 	}
 
 	/* CSS thumb: the pill, without WebGL2 and before the first frame. */
 	.fancy-smoked-slider:not([data-glass="on"]) .fancy-smoked-slider-input::-webkit-slider-thumb {
 		background:
 			radial-gradient(ellipse at 40% 30%, rgb(255 255 255 / 0.3), transparent 65%),
-			rgb(44 44 52 / 0.96);
+			light-dark(rgb(252 252 250 / 0.98), rgb(44 44 52 / 0.96));
 		box-shadow:
-			inset 0 0 0 1px rgb(242 241 236 / 0.35),
-			0 2px 6px rgb(0 0 0 / 0.45);
+			inset 0 0 0 1px var(--sg-edge-35),
+			0 2px 6px var(--sg-shadow-45);
 	}
 
 	.fancy-smoked-slider:not([data-glass="on"]) .fancy-smoked-slider-input::-moz-range-thumb {
 		background:
 			radial-gradient(ellipse at 40% 30%, rgb(255 255 255 / 0.3), transparent 65%),
-			rgb(44 44 52 / 0.96);
+			light-dark(rgb(252 252 250 / 0.98), rgb(44 44 52 / 0.96));
 		box-shadow:
-			inset 0 0 0 1px rgb(242 241 236 / 0.35),
-			0 2px 6px rgb(0 0 0 / 0.45);
+			inset 0 0 0 1px var(--sg-edge-35),
+			0 2px 6px var(--sg-shadow-45);
 	}
 
 	.fancy-smoked-slider:not([data-glass="on"])
 		.fancy-smoked-slider-input:focus-visible::-webkit-slider-thumb {
 		box-shadow:
-			0 0 0 3px rgb(16 16 20 / 0.6),
-			0 0 0 5px #f2f1ec;
+			0 0 0 3px var(--sg-halo-60),
+			0 0 0 5px var(--sg-ring);
 	}
 
 	.fancy-smoked-slider:not([data-glass="on"])
 		.fancy-smoked-slider-input:focus-visible::-moz-range-thumb {
 		box-shadow:
-			0 0 0 3px rgb(16 16 20 / 0.6),
-			0 0 0 5px #f2f1ec;
+			0 0 0 3px var(--sg-halo-60),
+			0 0 0 5px var(--sg-ring);
 	}
 
 	.fancy-smoked-slider-value {
@@ -707,9 +742,9 @@
 		line-height: 18px;
 		white-space: nowrap;
 		pointer-events: none;
-		color: #f2f1ec;
-		background: rgb(16 16 20 / 0.78);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.16);
+		color: var(--sg-ink);
+		background: var(--sg-surface-78);
+		box-shadow: inset 0 0 0 1px var(--sg-edge-16);
 	}
 
 	.fancy-smoked-slider-value:dir(rtl) {

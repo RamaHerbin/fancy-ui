@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { FullAutoFill, HTMLInputAttributes } from "svelte/elements";
 	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
 
@@ -36,6 +37,11 @@
 		label?: string;
 		/** Light colour of the clear droplet: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/**
 		 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind
 		 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
@@ -86,6 +92,7 @@
 		autocomplete,
 		label,
 		glow = "violet",
+		tone = "auto",
 		backdrop = "none",
 		class: className = "",
 		ref = $bindable(null),
@@ -142,7 +149,7 @@
 		const h = host;
 		if (!h || !canvas) return;
 		const v = untrack(() =>
-			attachGlass({ host: h, canvas, backdrop, reducedMotion: reduced.current })
+			attachGlass({ tone, host: h, canvas, backdrop, reducedMotion: reduced.current })
 		);
 		if (!v) return;
 		body = untrack(() =>
@@ -198,7 +205,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, reducedMotion: reduced.current });
+		view?.update({ tone, backdrop, reducedMotion: reduced.current });
 	});
 
 	$effect(() => {
@@ -324,6 +331,7 @@
 		className
 	)}
 	data-glass-host=""
+	data-glass-tone={tone === "auto" ? undefined : tone}
 	data-clearable={clearable ? "" : undefined}
 	data-invalid={effectiveInvalid ? "" : undefined}
 	data-disabled={effectiveDisabled ? "" : undefined}
@@ -388,8 +396,36 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 	.fancy-smoked-input {
-		color: #f2f1ec;
+		--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+		--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+		--sg-edge-30: light-dark(rgb(23 23 28 / 0.26), rgb(242 241 236 / 0.3));
+		--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+		--sg-edge-top-22: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.22));
+		--sg-halo-50: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.5));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-ink-46: light-dark(rgb(23 23 28 / 0.65), rgb(242 241 236 / 0.46));
+		--sg-ink-78: light-dark(rgb(23 23 28 / 0.89), rgb(242 241 236 / 0.78));
+		--sg-line-10: light-dark(rgb(23 23 28 / 0.1), rgb(242 241 236 / 0.1));
+		--sg-ring: light-dark(#17171c, #f2f1ec);
+		--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+		--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+		--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
+	.fancy-smoked-input {
+		color: var(--sg-ink);
 		-webkit-tap-highlight-color: transparent;
 	}
 
@@ -430,7 +466,7 @@
 		color: inherit;
 		font: inherit;
 		letter-spacing: 0.005em;
-		caret-color: #f2f1ec;
+		caret-color: var(--sg-ink);
 		outline: none;
 	}
 
@@ -439,7 +475,7 @@
 	}
 
 	.fancy-smoked-input-field::placeholder {
-		color: rgb(242 241 236 / 0.46);
+		color: var(--sg-ink-46);
 		opacity: 1;
 	}
 
@@ -452,9 +488,9 @@
 	/* The focus ring sits on the real input: an ivory line with a dark halo,
 	   so it reads over light and dark pages alike. */
 	.fancy-smoked-input-field:focus-visible {
-		outline: 1.5px solid #f2f1ec;
+		outline: 1.5px solid var(--sg-ring);
 		outline-offset: 3px;
-		box-shadow: 0 0 0 5.5px rgb(16 16 20 / 0.5);
+		box-shadow: 0 0 0 5.5px var(--sg-halo-50);
 	}
 
 	.fancy-smoked-input-field:disabled {
@@ -484,7 +520,7 @@
 		border-radius: 9999px;
 		padding: 0;
 		background: transparent;
-		color: rgb(242 241 236 / 0.78);
+		color: var(--sg-ink-78);
 		cursor: pointer;
 		pointer-events: auto;
 		touch-action: manipulation;
@@ -503,14 +539,14 @@
 
 	@media (hover: hover) and (pointer: fine) {
 		.fancy-smoked-input-clear:hover {
-			color: #f2f1ec;
+			color: var(--sg-ink);
 		}
 	}
 
 	.fancy-smoked-input-clear:focus-visible {
-		outline: 2px solid #f2f1ec;
+		outline: 2px solid var(--sg-ring);
 		outline-offset: 2px;
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 
 	[data-disabled] {
@@ -524,7 +560,7 @@
 		position: absolute;
 		inset: 0;
 		border-radius: inherit;
-		box-shadow: inset 0 0 0 1.5px rgb(255 122 134 / 0.85);
+		box-shadow: inset 0 0 0 1.5px light-dark(rgb(200 30 52 / 0.85), rgb(255 122 134 / 0.85));
 		pointer-events: none;
 	}
 
@@ -565,26 +601,25 @@
 
 	/* CSS glass: on the server, before the first frame, and without WebGL2. */
 	.fancy-smoked-input:not([data-glass="on"]) {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%), rgb(16 16 20 / 0.84);
+		background: linear-gradient(180deg, var(--sg-sheen-06), transparent 45%), var(--sg-surface-84);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.16),
-			inset 0 0 0 1px rgb(242 241 236 / 0.14),
-			0 8px 22px -8px rgb(0 0 0 / 0.45);
+			inset 0 1px 0 var(--sg-edge-top-16),
+			inset 0 0 0 1px var(--sg-edge-14),
+			0 8px 22px -8px var(--sg-shadow-45);
 		-webkit-backdrop-filter: blur(12px) saturate(140%);
 		backdrop-filter: blur(12px) saturate(140%);
 	}
 
 	.fancy-smoked-input:not([data-glass="on"]):focus-within {
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.22),
-			inset 0 0 0 1px rgb(242 241 236 / 0.3),
-			0 8px 22px -8px rgb(0 0 0 / 0.45);
+			inset 0 1px 0 var(--sg-edge-top-22),
+			inset 0 0 0 1px var(--sg-edge-30),
+			0 8px 22px -8px var(--sg-shadow-45);
 	}
 
 	.fancy-smoked-input:not([data-glass="on"]) .fancy-smoked-input-clear {
-		background: rgb(242 241 236 / 0.1);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.16);
+		background: var(--sg-line-10);
+		box-shadow: inset 0 0 0 1px var(--sg-edge-16);
 	}
 
 	.fancy-smoked-input:not([data-glass="on"]) .fancy-smoked-input-canvas {

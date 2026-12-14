@@ -3,4 +3,5 @@ export type {
 	SmokedGlassProps,
 	SmokedGlassBackdrop,
 	SmokedGlassRefresh,
+	SmokedGlassTone,
 } from "./SmokedGlass.svelte";

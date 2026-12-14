@@ -117,6 +117,20 @@
 </button>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-menu-item {
+		--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+		--sg-glint-60: light-dark(rgb(23 23 28 / 0.3), rgb(242 241 236 / 0.6));
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+		--sg-ink-32: light-dark(rgb(23 23 28 / 0.54), rgb(242 241 236 / 0.32));
+		--sg-ink-46: light-dark(rgb(23 23 28 / 0.65), rgb(242 241 236 / 0.46));
+		--sg-ink-70: light-dark(rgb(23 23 28 / 0.82), rgb(242 241 236 / 0.7));
+		--sg-ink-82: light-dark(rgb(23 23 28 / 0.92), rgb(242 241 236 / 0.82));
+		--sg-line-06: light-dark(rgb(23 23 28 / 0.06), rgb(242 241 236 / 0.06));
+	}
+
 	.fancy-smoked-menu-item {
 		position: relative;
 		display: flex;
@@ -129,7 +143,7 @@
 		border: 0;
 		border-radius: 10px;
 		background: transparent;
-		color: rgb(242 241 236 / 0.82);
+		color: var(--sg-ink-82);
 		font: inherit;
 		text-align: start;
 		white-space: nowrap;
@@ -140,19 +154,19 @@
 	}
 
 	.fancy-smoked-menu-item:focus {
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 
 	.fancy-smoked-menu-item[data-variant="destructive"] {
-		color: rgb(253 164 175 / 0.86);
+		color: light-dark(#b4142e, rgb(253 164 175 / 0.86));
 	}
 
 	.fancy-smoked-menu-item[data-variant="destructive"]:focus {
-		color: #fecdd3;
+		color: light-dark(#8f0f25, #fecdd3);
 	}
 
 	.fancy-smoked-menu-item:disabled {
-		color: rgb(242 241 236 / 0.32);
+		color: var(--sg-ink-32);
 		cursor: default;
 	}
 
@@ -163,7 +177,7 @@
 		flex: none;
 		width: 16px;
 		height: 16px;
-		color: rgb(242 241 236 / 0.7);
+		color: var(--sg-ink-70);
 	}
 
 	.fancy-smoked-menu-item-mark :global(svg) {
@@ -175,12 +189,12 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 9999px;
-		background: #f2f1ec;
-		box-shadow: 0 0 6px rgb(242 241 236 / 0.6);
+		background: var(--sg-ink);
+		box-shadow: 0 0 6px var(--sg-glint-60);
 	}
 
 	.fancy-smoked-menu-item[aria-checked="true"] .fancy-smoked-menu-item-mark {
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 
 	.fancy-smoked-menu-item-label {
@@ -195,7 +209,7 @@
 		font: inherit;
 		font-size: 11px;
 		letter-spacing: 0.04em;
-		color: rgb(242 241 236 / 0.46);
+		color: var(--sg-ink-46);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -204,8 +218,8 @@
 	:global(.fancy-smoked-menu-sub-host:not([data-glass="on"])) .fancy-smoked-menu-item:focus {
 		background:
 			radial-gradient(120% 140% at 50% 50%, rgb(139 92 246 / 0.28), rgb(139 92 246 / 0.06) 70%),
-			rgb(242 241 236 / 0.06);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.14);
+			var(--sg-line-06);
+		box-shadow: inset 0 0 0 1px var(--sg-edge-14);
 	}
 
 	@media (forced-colors: active) {

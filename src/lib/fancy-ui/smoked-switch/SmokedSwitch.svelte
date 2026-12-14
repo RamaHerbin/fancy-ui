@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { HTMLInputAttributes } from "svelte/elements";
 	import type { Snippet } from "svelte";
 	import type { SmokedSwitchSize } from "./smoked-switch-core.js";
@@ -14,6 +15,11 @@
 		size?: SmokedSwitchSize;
 		/** Light colour of the track while on: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/** Blocks interaction; excluded from form submission. Overridden by a surrounding FormField. */
 		disabled?: boolean;
 		/** Native `required`. Overridden by a surrounding FormField. */
@@ -72,6 +78,7 @@
 		onCheckedChange,
 		size = "md",
 		glow = "violet",
+		tone = "auto",
 		disabled = false,
 		required = false,
 		id,
@@ -255,7 +262,7 @@
 	$effect(() => {
 		const h = host;
 		if (!h || !canvas) return;
-		const v = untrack(() => attachGlass({ host: h, canvas, reducedMotion: reduced.current }));
+		const v = untrack(() => attachGlass({ tone, host: h, canvas, reducedMotion: reduced.current }));
 		if (!v) return;
 		untrack(() => {
 			rtl = getComputedStyle(h).direction === "rtl";
@@ -299,7 +306,7 @@
 	});
 
 	$effect(() => {
-		view?.update({ reducedMotion: reduced.current });
+		view?.update({ tone, reducedMotion: reduced.current });
 	});
 
 	$effect(() => {
@@ -409,6 +416,7 @@
 		bind:this={host}
 		class="fancy-smoked-switch"
 		data-glass-host=""
+		data-glass-tone={tone === "auto" ? undefined : tone}
 		data-size={size}
 		data-state={checked ? "checked" : "unchecked"}
 	>
@@ -450,6 +458,30 @@
 </label>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-switch-wrap {
+		--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+		--sg-edge-35: light-dark(rgb(23 23 28 / 0.3), rgb(242 241 236 / 0.35));
+		--sg-edge-top-18: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.18));
+		--sg-halo-55: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.55));
+		--sg-ring: light-dark(#17171c, #f2f1ec);
+		--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+		--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+		--sg-sheen-08: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.08));
+		--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+		--sg-surface-90: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.9));
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
 	.fancy-smoked-switch-wrap {
 		-webkit-tap-highlight-color: transparent;
 	}
@@ -510,9 +542,9 @@
 	}
 
 	.fancy-smoked-switch-input:focus-visible {
-		outline: 2px solid #f2f1ec;
+		outline: 2px solid var(--sg-ring);
 		outline-offset: 3px;
-		box-shadow: 0 0 0 6px rgb(16 16 20 / 0.55);
+		box-shadow: 0 0 0 6px var(--sg-halo-55);
 	}
 
 	/* The CSS knob: drawn before the first frame, without WebGL2 and in forced
@@ -528,10 +560,10 @@
 		pointer-events: none;
 		background:
 			radial-gradient(circle at 35% 30%, rgb(255 255 255 / 0.32), transparent 60%),
-			rgb(52 52 60 / 0.96);
+			light-dark(rgb(252 252 250 / 0.98), rgb(52 52 60 / 0.96));
 		box-shadow:
-			inset 0 0 0 1px rgb(242 241 236 / 0.35),
-			0 2px 6px rgb(0 0 0 / 0.45);
+			inset 0 0 0 1px var(--sg-edge-35),
+			0 2px 6px var(--sg-shadow-45);
 	}
 
 	.fancy-smoked-switch-knob:dir(rtl) {
@@ -563,11 +595,10 @@
 
 	/* CSS glass: on the server, before the first frame, and without WebGL2. */
 	.fancy-smoked-switch:not([data-glass="on"]) {
-		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 50%), rgb(16 16 20 / 0.84);
+		background: linear-gradient(180deg, var(--sg-sheen-06), transparent 50%), var(--sg-surface-84);
 		box-shadow:
-			inset 0 1px 0 rgb(242 241 236 / 0.18),
-			inset 0 0 0 1px rgb(242 241 236 / 0.16);
+			inset 0 1px 0 var(--sg-edge-top-18),
+			inset 0 0 0 1px var(--sg-edge-16);
 		-webkit-backdrop-filter: blur(12px) saturate(140%);
 		backdrop-filter: blur(12px) saturate(140%);
 		transition: background-color var(--ft-duration-fast, 150ms)
@@ -576,8 +607,8 @@
 
 	.fancy-smoked-switch:not([data-glass="on"])[data-state="checked"] {
 		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 50%),
-			color-mix(in oklab, var(--fancy-smoked-switch-glow, #8b5cf6) 42%, rgb(16 16 20 / 0.9));
+			linear-gradient(180deg, var(--sg-sheen-08), transparent 50%),
+			color-mix(in oklab, var(--fancy-smoked-switch-glow, #8b5cf6) 42%, var(--sg-surface-90));
 	}
 
 	.fancy-smoked-switch:not([data-glass="on"]) .fancy-smoked-switch-canvas,

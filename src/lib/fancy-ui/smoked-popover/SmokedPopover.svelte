@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
@@ -21,6 +22,11 @@
 		dismissible?: boolean;
 		/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/**
 		 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind
 		 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
@@ -76,6 +82,7 @@
 		offset = 8,
 		dismissible = true,
 		glow = "violet",
+		tone = "auto",
 		backdrop = "none",
 		children,
 		class: className = "",
@@ -275,6 +282,7 @@
 		if (!h || !canvas) return;
 		const v = untrack(() =>
 			attachGlass({
+				tone,
 				host: h,
 				canvas,
 				backdrop,
@@ -293,7 +301,12 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, reducedMotion: reduced.current, union: smokedPopoverUnion(offset) });
+		view?.update({
+			tone,
+			backdrop,
+			reducedMotion: reduced.current,
+			union: smokedPopoverUnion(offset),
+		});
 	});
 
 	// Trigger, neck and panel: three bodies; the union rounds the neck into both ends.
@@ -429,6 +442,7 @@
 		bind:this={host}
 		class="fancy-smoked-popover-host"
 		data-glass-host=""
+		data-glass-tone={tone === "auto" ? undefined : tone}
 		data-side={placement?.side ?? side}
 		data-mounted={mounted ? "" : undefined}
 		data-placed={layout ? "" : undefined}
@@ -444,6 +458,21 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-popover {
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
 	/* The root holds the trigger's place in the flow. While the panel is in
 	   the DOM it keeps the trigger's size and the host is lifted out of the
 	   flow, around trigger and panel. It is not portalled: it paints in the
@@ -452,7 +481,7 @@
 		position: relative;
 		display: inline-flex;
 		vertical-align: middle;
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 
 	.fancy-smoked-popover-host {

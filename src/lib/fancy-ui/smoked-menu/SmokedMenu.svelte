@@ -1,4 +1,5 @@
 <script lang="ts" module>
+	import type { GlassTone } from "../_internals/glass/glass-engine.js";
 	import type { Snippet } from "svelte";
 	import type { HTMLAttributes } from "svelte/elements";
 	import type { GlassBackdrop } from "../_internals/glass/glass-engine.js";
@@ -22,6 +23,11 @@
 		loop?: boolean;
 		/** Colour of the light under the active item and of a press: a house hue name or a `#hex`. */
 		glow?: string;
+		/**
+		 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+		 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+		 */
+		tone?: GlassTone;
 		/** What the glass shows through, as for SmokedGlass. */
 		backdrop?: GlassBackdrop;
 		/** A `SmokedMenuTrigger` and a `SmokedMenuContent`. */
@@ -87,6 +93,7 @@
 		offset = 8,
 		loop = true,
 		glow = "violet",
+		tone = "auto",
 		backdrop = "none",
 		children,
 		class: className = "",
@@ -285,6 +292,7 @@
 		if (!h || !canvas) return;
 		const v = untrack(() =>
 			attachGlass({
+				tone,
 				host: h,
 				canvas,
 				backdrop,
@@ -303,7 +311,12 @@
 	});
 
 	$effect(() => {
-		view?.update({ backdrop, reducedMotion: reduced.current, union: smokedPopoverUnion(offset) });
+		view?.update({
+			tone,
+			backdrop,
+			reducedMotion: reduced.current,
+			union: smokedPopoverUnion(offset),
+		});
 	});
 
 	// Trigger, neck and panel: three bodies, as in SmokedPopover.
@@ -443,6 +456,9 @@
 		get backdrop() {
 			return backdrop;
 		},
+		get tone() {
+			return tone;
+		},
 		get focusEdge() {
 			return focusEdge;
 		},
@@ -487,6 +503,7 @@
 		bind:this={host}
 		class="fancy-smoked-menu-host"
 		data-glass-host=""
+		data-glass-tone={tone === "auto" ? undefined : tone}
 		data-side={placement?.side ?? side}
 		data-mounted={mounted ? "" : undefined}
 		data-placed={layout ? "" : undefined}
@@ -502,6 +519,21 @@
 </div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-menu {
+		--sg-ink: light-dark(#17171c, #f2f1ec);
+	}
+
+	[data-glass-host][data-glass-tone="night"] {
+		color-scheme: dark;
+	}
+
+	[data-glass-host][data-glass-tone="day"] {
+		color-scheme: light;
+	}
+
 	/* The root holds the trigger's place in the flow; while the menu is in the
 	   DOM the host is lifted out of the flow around trigger and panel. It is
 	   not portalled: it paints in the root's stacking context. */
@@ -509,7 +541,7 @@
 		position: relative;
 		display: inline-flex;
 		vertical-align: middle;
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 
 	.fancy-smoked-menu-host {

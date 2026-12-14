@@ -14,6 +14,13 @@
 <div role="separator" class={cn("fancy-smoked-menu-separator", className)}></div>
 
 <style>
+	/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+	   sets its color-scheme, so they follow the tone the engine resolved; before
+	   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+	.fancy-smoked-menu-separator {
+		--sg-line-16: light-dark(rgb(23 23 28 / 0.16), rgb(242 241 236 / 0.16));
+	}
+
 	/* A hairline etched into the glass: ivory fading out at both ends. */
 	.fancy-smoked-menu-separator {
 		flex: none;
@@ -22,8 +29,8 @@
 		background: linear-gradient(
 			90deg,
 			transparent,
-			rgb(242 241 236 / 0.16) 18%,
-			rgb(242 241 236 / 0.16) 82%,
+			var(--sg-line-16) 18%,
+			var(--sg-line-16) 82%,
 			transparent
 		);
 	}
