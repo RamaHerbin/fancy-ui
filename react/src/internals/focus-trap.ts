@@ -337,10 +337,57 @@ export function attachFocusTrap(
 			event.preventDefault();
 			first.focus();
 		}
+		if (!event.defaultPrevented) armEscapeGuard(event.shiftKey);
+	}
+
+	// A mid-cycle Tab is left to the browser, which knows its own tab order
+	// (`summary`, media controls, shadow roots) better than the selector above.
+	// But the browser can also skip controls the trap counts as tab stops:
+	// Safari's default keyboard setting leaves buttons out of the Tab order,
+	// so Tab from a field to a panel whose remaining controls are buttons
+	// walks straight out of the panel without ever reaching its boundary. The
+	// guard stays armed only between that keydown and the next task: if the
+	// browser's own move takes focus out of the node, focus goes to the trap's
+	// next stop after the one the Tab started from (the one before it for
+	// Shift+Tab), so the skipped controls stay reachable from the keyboard.
+	let escapeGuard: { backward: boolean; from: Element | null } | null = null;
+	let escapeGuardTimer: ReturnType<typeof setTimeout> | undefined;
+	let escapeReturnTimer: ReturnType<typeof setTimeout> | undefined;
+
+	function armEscapeGuard(backward: boolean) {
+		escapeGuard = { backward, from: document.activeElement };
+		clearTimeout(escapeGuardTimer);
+		escapeGuardTimer = setTimeout(() => (escapeGuard = null), 0);
+	}
+
+	function handleFocusOut(event: FocusEvent) {
+		const guard = escapeGuard;
+		if (!guard || returned) return;
+		const to = event.relatedTarget as Node | null;
+		if (to && node.contains(to)) return;
+		escapeGuard = null;
+		// Let the browser finish its own focus move, then override it: a focus()
+		// call made inside focusout can be undone by the move still in flight.
+		clearTimeout(escapeReturnTimer);
+		escapeReturnTimer = setTimeout(() => {
+			if (returned || !node.isConnected || node.contains(document.activeElement)) return;
+			const focusable = getFocusableElements(node);
+			const at = focusable.findIndex((el) => sameTabStop(guard.from, el));
+			let target: HTMLElement | undefined;
+			if (guard.backward) {
+				const previous = at > 0 ? focusable[at - 1] : focusable[focusable.length - 1];
+				target = previous && backwardEntry(node, previous);
+			} else {
+				target = (at >= 0 ? focusable[at + 1] : undefined) ?? focusable[0];
+			}
+			if (target) target.focus();
+			else focusContainerFallback();
+		}, 0);
 	}
 
 	focusInitial(initialFocus);
 	node.addEventListener("keydown", handleKeydown);
+	node.addEventListener("focusout", handleFocusOut);
 
 	// Returned AFTER the initial focus move, so a caller that runs the eager
 	// return synchronously on the handle still restores the element the trap
@@ -355,6 +402,10 @@ export function attachFocusTrap(
 		},
 		destroy() {
 			node.removeEventListener("keydown", handleKeydown);
+			node.removeEventListener("focusout", handleFocusOut);
+			clearTimeout(escapeGuardTimer);
+			clearTimeout(escapeReturnTimer);
+			escapeGuard = null;
 			// `returned` disarms this path once the eager handle has already run
 			// it — an animated exit calls the handle at the dismiss instant and
 			// only gets here when the fade finishes, and focus must move exactly
