@@ -34,6 +34,10 @@ export const THUMB_HINTS = {
 	// Scroll-driven: a still capture of the hero or example stage shows only the
 	// first node's caption on an empty rail, so keep the fallback tile instead.
 	"story-thread": { skip: true },
+	// The sweep only exists while it runs and the toaster is empty until a toast
+	// fires: at rest both stages show plain buttons, so keep the fallback tile.
+	"smoked-sweep": { skip: true },
+	"smoked-toast": { skip: true },
 	"flickering-grid": { stage: 1 },
 	"bg-falling-stars": { stage: 1 },
 	"border-beam": { stage: 1 },

@@ -212,7 +212,12 @@ async function main() {
 		throw new Error(`docs site not reachable at ${args.base} (${err.message})`);
 	}
 
-	const browser = await chromium.launch();
+	// The headless shell has no GPU, so WebGL demos (the smoked glass family,
+	// shader backgrounds) would be photographed on their CSS fallback.
+	// SwiftShader gives them a real context, as in build-inspiration-media.mjs.
+	const browser = await chromium.launch({
+		args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"],
+	});
 	const failures = [];
 	let done = 0;
 
