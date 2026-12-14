@@ -1554,6 +1554,87 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		return null;
 	}
 
+	// WebKit has no `filter` on CanvasRenderingContext2D: setting it is a silent
+	// no-op, so a `filter: blur()` element (the soft colour blobs a glass is
+	// usually laid over) would be painted with hard edges. There the blur is
+	// approximated by drawing the entry on a scratch canvas, halving it down
+	// and doubling it back up with smoothing, which spreads it like a blur of
+	// the same radius. The glass frosts the result anyway.
+	const canvasFilter =
+		!w.CanvasRenderingContext2D || "filter" in w.CanvasRenderingContext2D.prototype;
+	const blurScratch: HTMLCanvasElement[] = [];
+
+	function scratch(i: number, width: number, height: number): CanvasRenderingContext2D | null {
+		const c = (blurScratch[i] ??= doc.createElement("canvas"));
+		if (c.width !== width) c.width = width;
+		if (c.height !== height) c.height = height;
+		const x = c.getContext("2d");
+		if (!x) return null;
+		x.setTransform(1, 0, 0, 1, 0, 0);
+		x.globalAlpha = 1;
+		x.globalCompositeOperation = "copy";
+		x.imageSmoothingEnabled = true;
+		x.imageSmoothingQuality = "high";
+		return x;
+	}
+
+	/** Paint a blurred entry without `ctx.filter`. False when it cannot: paint it sharp then. */
+	function paintBlurred(
+		ctx: CanvasRenderingContext2D,
+		e: CaptureEntry,
+		x: number,
+		y: number,
+		bgOnly: boolean,
+		scale: number
+	): boolean {
+		const m = ctx.getTransform?.();
+		if (!m || m.b || m.c) return false;
+		const sigma = e.blur * scale;
+		// Blur spreads about two radii past the box; device pixels from here on.
+		const pad = 2 * e.blur;
+		const left = Math.floor(m.a * (x - pad) + m.e);
+		const top = Math.floor(m.d * (y - pad) + m.f);
+		const width = Math.ceil(m.a * (e.w + 2 * pad));
+		const height = Math.ceil(m.d * (e.h + 2 * pad));
+		if (width < 1 || height < 1 || width > 8192 || height > 8192) return false;
+		const base = scratch(0, width, height);
+		if (!base) return false;
+		base.clearRect(0, 0, width, height);
+		base.globalCompositeOperation = "source-over";
+		base.setTransform(m.a, 0, 0, m.d, m.e - left, m.f - top);
+		paintEntry(base, { ...e, blur: 0 }, x, y, bgOnly, scale);
+		// Each halving averages 2×2 pixels; stop once a pixel spans about the radius.
+		const sizes: [number, number][] = [[width, height]];
+		let span = 1;
+		while (span * 2 <= sigma && sizes.length < 8) {
+			const [pw, ph] = sizes[sizes.length - 1]!;
+			if (pw < 2 && ph < 2) break;
+			sizes.push([Math.max(1, Math.ceil(pw / 2)), Math.max(1, Math.ceil(ph / 2))]);
+			span *= 2;
+		}
+		for (let i = 1; i < sizes.length; i++) {
+			const [sw, sh] = sizes[i]!;
+			const down = scratch(i, sw, sh);
+			if (!down) return false;
+			down.drawImage(blurScratch[i - 1]!, 0, 0, sizes[i - 1]![0], sizes[i - 1]![1], 0, 0, sw, sh);
+		}
+		for (let i = sizes.length - 2; i >= 1; i--) {
+			const [sw, sh] = sizes[i]!;
+			const up = scratch(i, sw, sh);
+			if (!up) return false;
+			up.drawImage(blurScratch[i + 1]!, 0, 0, sizes[i + 1]![0], sizes[i + 1]![1], 0, 0, sw, sh);
+		}
+		const from = sizes.length > 1 ? blurScratch[1]! : blurScratch[0]!;
+		const [fw, fh] = sizes[sizes.length > 1 ? 1 : 0]!;
+		ctx.save();
+		ctx.setTransform(1, 0, 0, 1, 0, 0);
+		ctx.globalAlpha = 1;
+		ctx.imageSmoothingEnabled = true;
+		ctx.drawImage(from, 0, 0, fw, fh, left, top, width, height);
+		ctx.restore();
+		return true;
+	}
+
 	function paintEntry(
 		ctx: CanvasRenderingContext2D,
 		e: CaptureEntry,
@@ -1562,6 +1643,7 @@ export function createPageCapture(doc: Document, options: PageCaptureOptions = {
 		bgOnly: boolean,
 		scale: number
 	): void {
+		if (e.blur && !canvasFilter && paintBlurred(ctx, e, x, y, bgOnly, scale)) return;
 		ctx.globalAlpha = e.alpha;
 		if (e.blur) ctx.filter = `blur(${(e.blur * scale).toFixed(2)}px)`;
 		if (e.kind === "box" && e.turn) {

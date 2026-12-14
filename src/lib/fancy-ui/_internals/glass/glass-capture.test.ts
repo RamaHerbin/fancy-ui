@@ -185,6 +185,58 @@ describe("display list", () => {
 	});
 });
 
+describe("filter: blur() on a 2D canvas without `filter` (WebKit)", () => {
+	/** A context that knows its transform and records the filters set on it. */
+	function blurAware(filters: string[]): CanvasRenderingContext2D {
+		const base = fake2D();
+		return new Proxy(base, {
+			get(t, key) {
+				if (key === "getTransform") return () => ({ a: 0.25, b: 0, c: 0, d: 0.25, e: 0, f: 0 });
+				return Reflect.get(t, key);
+			},
+			set(_t, key, value) {
+				if (key === "filter") filters.push(String(value));
+				return true;
+			},
+		});
+	}
+
+	async function paintBlob(proto: object): Promise<string[]> {
+		vi.stubGlobal(
+			"CanvasRenderingContext2D",
+			Object.assign(function () {}, { prototype: proto })
+		);
+		const filters: string[] = [];
+		vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (type: string) {
+			return type === "2d" ? blurAware(filters) : null;
+		} as unknown as HTMLCanvasElement["getContext"]);
+		const { createPageCapture } = await load();
+		page(
+			`<div data-r="40,40,200,200" style="filter: blur(64px); background-color: rgb(139, 92, 246)"></div>`
+		);
+		const cap = createPageCapture(document);
+		cap.buildNow();
+		expect(cap.entries[0]?.blur).toBe(64);
+		cap.paint(target(), RECT, 0.25);
+		return filters;
+	}
+
+	afterEach(() => vi.unstubAllGlobals());
+
+	it("spreads the entry through scratch canvases instead of a filter it does not have", async () => {
+		const filters = await paintBlob({});
+		expect(filters.some((f) => f.startsWith("blur("))).toBe(false);
+		// At least one halving, one doubling and the copy back onto the capture.
+		expect(calls.drawImage ?? 0).toBeGreaterThanOrEqual(3);
+	});
+
+	it("keeps using the context filter where there is one", async () => {
+		const filters = await paintBlob({ filter: "none" });
+		expect(filters).toContain("blur(16.00px)");
+		expect(calls.drawImage ?? 0).toBe(0);
+	});
+});
+
 describe("entry cap", () => {
 	function crowd(boxes: number, texts: number): void {
 		let html = "";
