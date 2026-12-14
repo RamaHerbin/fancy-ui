@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type { SlideToConfirmState } from "./slide-to-confirm-core.js";
 
 export type { SlideToConfirmState };
@@ -28,6 +28,11 @@ export interface SlideToConfirmProps {
 	disabled?: boolean;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` on the
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
@@ -93,6 +98,7 @@ const {
 	submitOnConfirm = false,
 	disabled = false,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "none",
 	class: className = "",
 } = defineProps<SlideToConfirmProps>();
@@ -476,6 +482,7 @@ onMounted(() => {
 	resetForm = host.closest("form");
 	resetForm?.addEventListener("reset", reset);
 	const v = attachGlass({
+		tone,
 		host,
 		canvas,
 		backdrop,
@@ -523,9 +530,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, () => backdrop, reducedMotion],
-	([v, nextBackdrop, reduced]) => {
-		v?.update({ backdrop: nextBackdrop, reducedMotion: reduced });
+	[view, () => tone, () => backdrop, reducedMotion],
+	([v, nextTone, nextBackdrop, reduced]) => {
+		v?.update({ tone: nextTone, backdrop: nextBackdrop, reducedMotion: reduced });
 	},
 	{ flush: "post" }
 );
@@ -568,6 +575,7 @@ watch(
 			)
 		"
 		data-glass-host=""
+		:data-glass-tone="tone === 'auto' ? undefined : tone"
 		:data-state="phase"
 		:data-disabled="disabled ? '' : undefined"
 	>
@@ -645,8 +653,35 @@ watch(
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 .fancy-slide-to-confirm {
-	color: #f2f1ec;
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-22: light-dark(rgb(23 23 28 / 0.19), rgb(242 241 236 / 0.22));
+	--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+	--sg-edge-top-26: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.26));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-40: light-dark(rgb(23 23 28 / 0.6), rgb(242 241 236 / 0.4));
+	--sg-ink-78: light-dark(rgb(23 23 28 / 0.89), rgb(242 241 236 / 0.78));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+	--sg-shadow-50: light-dark(rgb(22 24 36 / 0.16), rgb(0 0 0 / 0.5));
+	--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+	--sg-sheen-10: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1));
+	--sg-surface-82: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.82));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
+.fancy-slide-to-confirm {
+	color: var(--sg-ink);
 }
 
 /* The engine draws into a canvas larger than the host by the shadow bleed
@@ -661,17 +696,17 @@ watch(
 }
 
 .fancy-slide-to-confirm-label {
-	color: rgb(242 241 236 / 0.78);
+	color: var(--sg-ink-78);
 	transition: color var(--ft-duration-exit, 200ms) cubic-bezier(0.2, 0, 0, 1); /* off-token: the curve matches the thumb spring, not a token curve */
 }
 
 .fancy-slide-to-confirm[data-state="armed"] .fancy-slide-to-confirm-label,
 .fancy-slide-to-confirm[data-state="confirmed"] .fancy-slide-to-confirm-label {
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 .fancy-slide-to-confirm-thumb {
-	color: #f2f1ec;
+	color: var(--sg-ink);
 	cursor: grab;
 	touch-action: pan-y;
 	-webkit-tap-highlight-color: transparent;
@@ -688,11 +723,11 @@ watch(
 }
 
 .fancy-slide-to-confirm-thumb:disabled {
-	color: rgb(242 241 236 / 0.4);
+	color: var(--sg-ink-40);
 }
 
 .fancy-slide-to-confirm-thumb:focus-visible {
-	outline: 2px solid #f2f1ec;
+	outline: 2px solid var(--sg-ring);
 	outline-offset: 3px;
 }
 
@@ -701,28 +736,28 @@ watch(
 }
 
 .fancy-slide-to-confirm[data-disabled] .fancy-slide-to-confirm-label {
-	color: rgb(242 241 236 / 0.4);
+	color: var(--sg-ink-40);
 }
 
 /* CSS glass: on the server, before the first frame, and without WebGL2. */
 .fancy-slide-to-confirm:not([data-glass="on"]) {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 38%), rgb(16 16 20 / 0.82);
+	background: linear-gradient(180deg, var(--sg-sheen-06), transparent 38%), var(--sg-surface-82);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.16),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 8px 24px -8px rgb(0 0 0 / 0.45);
+		inset 0 1px 0 var(--sg-edge-top-16),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 8px 24px -8px var(--sg-shadow-45);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
 }
 
 .fancy-slide-to-confirm:not([data-glass="on"]) .fancy-slide-to-confirm-thumb {
 	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 60%), rgb(36 36 42 / 0.96);
+		linear-gradient(180deg, var(--sg-sheen-10), transparent 60%),
+		light-dark(rgb(252 252 250 / 0.98), rgb(36 36 42 / 0.96));
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.26),
-		inset 0 0 0 1px rgb(242 241 236 / 0.22),
-		0 4px 12px -4px rgb(0 0 0 / 0.5);
+		inset 0 1px 0 var(--sg-edge-top-26),
+		inset 0 0 0 1px var(--sg-edge-22),
+		0 4px 12px -4px var(--sg-shadow-50);
 }
 
 .fancy-slide-to-confirm:not([data-glass="on"]) .fancy-slide-to-confirm-canvas {

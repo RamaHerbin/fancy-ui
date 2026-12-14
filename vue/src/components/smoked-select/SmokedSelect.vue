@@ -1,5 +1,5 @@
 <script lang="ts">
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type {
 	SmokedSelectAlign,
 	SmokedSelectOption,
@@ -27,6 +27,11 @@ export interface SmokedSelectProps {
 	required?: boolean;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
@@ -95,6 +100,7 @@ const {
 	name,
 	required = false,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "none",
 	label,
 	id,
@@ -474,7 +480,7 @@ onMounted(() => {
 	const h = hostRef.value;
 	const c = canvasRef.value;
 	if (!h || !c) return;
-	const v = attachGlass({ host: h, canvas: c, backdrop, reducedMotion: reduced.value });
+	const v = attachGlass({ tone, host: h, canvas: c, backdrop, reducedMotion: reduced.value });
 	if (!v) return;
 	resizeObserver =
 		typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layoutTick.value++);
@@ -498,9 +504,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, () => backdrop, reduced],
-	([v, nextBackdrop, isReduced]) => {
-		v?.update({ backdrop: nextBackdrop, reducedMotion: isReduced });
+	[view, () => tone, () => backdrop, reduced],
+	([v, nextTone, nextBackdrop, isReduced]) => {
+		v?.update({ tone: nextTone, backdrop: nextBackdrop, reducedMotion: isReduced });
 	},
 	{ flush: "post" }
 );
@@ -712,6 +718,7 @@ function triggerAttrs(): Record<string, unknown> {
 			ref="host"
 			class="fancy-smoked-select-host"
 			data-glass-host=""
+			:data-glass-tone="tone === 'auto' ? undefined : tone"
 			:data-side="placedSide"
 			:data-align="align"
 			:data-mounted="mounted ? '' : undefined"
@@ -820,8 +827,38 @@ function triggerAttrs(): Record<string, unknown> {
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 .fancy-smoked-select {
-	color: #f2f1ec;
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+	--sg-halo-55: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.55));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-32: light-dark(rgb(23 23 28 / 0.54), rgb(242 241 236 / 0.32));
+	--sg-ink-56: light-dark(rgb(23 23 28 / 0.72), rgb(242 241 236 / 0.56));
+	--sg-ink-70: light-dark(rgb(23 23 28 / 0.82), rgb(242 241 236 / 0.7));
+	--sg-ink-78: light-dark(rgb(23 23 28 / 0.89), rgb(242 241 236 / 0.78));
+	--sg-line-10: light-dark(rgb(23 23 28 / 0.1), rgb(242 241 236 / 0.1));
+	--sg-line-25: light-dark(rgb(23 23 28 / 0.25), rgb(242 241 236 / 0.25));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+	--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+	--sg-sheen-10: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1));
+	--sg-surface-86: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.86));
+	--sg-surface-hover-88: light-dark(rgb(255 255 255 / 0.84), rgb(22 22 27 / 0.88));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
+.fancy-smoked-select {
+	color: var(--sg-ink);
 	/* The button is as wide as the root (100cqw) even when a wider list
 		   widens the host around it. */
 	container-type: inline-size;
@@ -905,9 +942,9 @@ function triggerAttrs(): Record<string, unknown> {
 }
 
 .fancy-smoked-select-trigger:focus-visible {
-	outline: 2px solid #f2f1ec;
+	outline: 2px solid var(--sg-ring);
 	outline-offset: 3px;
-	box-shadow: 0 0 0 6px rgb(16 16 20 / 0.55);
+	box-shadow: 0 0 0 6px var(--sg-halo-55);
 }
 
 .fancy-smoked-select-value {
@@ -917,14 +954,14 @@ function triggerAttrs(): Record<string, unknown> {
 }
 
 [data-placeholder] > .fancy-smoked-select-value {
-	color: rgb(242 241 236 / 0.56);
+	color: var(--sg-ink-56);
 }
 
 .fancy-smoked-select-chevron {
 	flex: none;
 	width: 16px;
 	height: 16px;
-	color: rgb(242 241 236 / 0.7);
+	color: var(--sg-ink-70);
 }
 
 [data-state="open"] .fancy-smoked-select-chevron {
@@ -948,7 +985,7 @@ function triggerAttrs(): Record<string, unknown> {
 	border-radius: 18px;
 	outline: none;
 	scrollbar-width: thin;
-	scrollbar-color: rgb(242 241 236 / 0.25) transparent;
+	scrollbar-color: var(--sg-line-25) transparent;
 }
 
 .fancy-smoked-select-list[data-state="closing"] {
@@ -964,18 +1001,18 @@ function triggerAttrs(): Record<string, unknown> {
 	height: 36px;
 	padding-inline: 12px;
 	border-radius: 12px;
-	color: rgb(242 241 236 / 0.78);
+	color: var(--sg-ink-78);
 	cursor: pointer;
 	user-select: none;
 	white-space: nowrap;
 }
 
 .fancy-smoked-select-option[data-active] {
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 .fancy-smoked-select-option[aria-disabled="true"] {
-	color: rgb(242 241 236 / 0.32);
+	color: var(--sg-ink-32);
 	cursor: default;
 }
 
@@ -988,7 +1025,7 @@ function triggerAttrs(): Record<string, unknown> {
 	flex: none;
 	width: 14px;
 	height: 14px;
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 .fancy-smoked-select-native {
@@ -1041,34 +1078,33 @@ function triggerAttrs(): Record<string, unknown> {
 /* CSS glass: on the server, before the first frame, and without WebGL2. */
 .fancy-smoked-select-host:not([data-glass="on"]) > .fancy-smoked-select-trigger,
 .fancy-smoked-select-host:not([data-glass="on"]) > .fancy-smoked-select-list {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%), rgb(16 16 20 / 0.86);
+	background: linear-gradient(180deg, var(--sg-sheen-06), transparent 45%), var(--sg-surface-86);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.16),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 8px 22px -8px rgb(0 0 0 / 0.45);
+		inset 0 1px 0 var(--sg-edge-top-16),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 8px 22px -8px var(--sg-shadow-45);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
 }
 
 .fancy-smoked-select-host:not([data-glass="on"]) > .fancy-smoked-select-trigger:focus-visible {
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.16),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 0 0 6px rgb(16 16 20 / 0.55);
+		inset 0 1px 0 var(--sg-edge-top-16),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 0 0 6px var(--sg-halo-55);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.fancy-smoked-select-host:not([data-glass="on"]):not([data-disabled])
 		> .fancy-smoked-select-trigger:hover {
 		background:
-			linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 45%), rgb(22 22 27 / 0.88);
+			linear-gradient(180deg, var(--sg-sheen-10), transparent 45%), var(--sg-surface-hover-88);
 	}
 }
 
 .fancy-smoked-select-host:not([data-glass="on"]) .fancy-smoked-select-option[data-active] {
-	background: rgb(242 241 236 / 0.1);
-	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.14);
+	background: var(--sg-line-10);
+	box-shadow: inset 0 0 0 1px var(--sg-edge-14);
 }
 
 .fancy-smoked-select-host:not([data-glass="on"]) > .fancy-smoked-select-canvas {

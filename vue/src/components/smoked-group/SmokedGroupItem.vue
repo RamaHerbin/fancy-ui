@@ -93,6 +93,19 @@ function buttonAttrs(): Record<string, unknown> {
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+.fancy-smoked-group-item {
+	--sg-edge-16: light-dark(rgb(23 23 28 / 0.14), rgb(242 241 236 / 0.16));
+	--sg-edge-top-20: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.2));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-line-07: light-dark(rgb(23 23 28 / 0.07), rgb(242 241 236 / 0.07));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-sheen-07: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.07));
+	--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+}
+
 .fancy-smoked-group-item {
 	color: inherit;
 	border: 0;
@@ -114,7 +127,7 @@ function buttonAttrs(): Record<string, unknown> {
 	position: absolute;
 	inset: 4px;
 	border-radius: inherit;
-	background: rgb(242 241 236 / 0.07);
+	background: var(--sg-line-07);
 	opacity: 0;
 	transition: opacity var(--ft-duration-fast, 150ms)
 		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
@@ -130,18 +143,17 @@ function buttonAttrs(): Record<string, unknown> {
 
 /* The ring sits inside the item, where it is always over dark glass. */
 .fancy-smoked-group-item:focus-visible {
-	outline: 2px solid #f2f1ec;
+	outline: 2px solid var(--sg-ring);
 	outline-offset: -4px;
 }
 
 /* Past the shape cap, or outside a group: a CSS glass of its own. */
 .fancy-smoked-group-item[data-glass-overflow] {
-	color: #f2f1ec;
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 45%), rgb(16 16 20 / 0.84);
+	color: var(--sg-ink);
+	background: linear-gradient(180deg, var(--sg-sheen-07), transparent 45%), var(--sg-surface-84);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.2),
-		inset 0 0 0 1px rgb(242 241 236 / 0.16);
+		inset 0 1px 0 var(--sg-edge-top-20),
+		inset 0 0 0 1px var(--sg-edge-16);
 }
 
 @media (forced-colors: active) {

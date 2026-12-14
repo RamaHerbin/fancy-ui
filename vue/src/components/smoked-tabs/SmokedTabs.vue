@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type { SmokedTabsOption } from "./smoked-tabs-core.js";
 
 export type { SmokedTabsOption };
@@ -19,6 +19,11 @@ export interface SmokedTabsProps {
 	label?: string;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` on the
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
@@ -56,6 +61,7 @@ const {
 	activation = "automatic",
 	label,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "none",
 	class: className = "",
 } = defineProps<SmokedTabsProps>();
@@ -127,6 +133,7 @@ onMounted(() => {
 	const canvas = canvasRef.value;
 	if (!host || !canvas) return;
 	const v = attachGlass({
+		tone,
 		host,
 		canvas,
 		backdrop,
@@ -167,9 +174,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, () => backdrop, reducedMotion],
-	([v, nextBackdrop, reduced]) => {
-		v?.update({ backdrop: nextBackdrop, reducedMotion: reduced });
+	[view, () => tone, () => backdrop, reducedMotion],
+	([v, nextTone, nextBackdrop, reduced]) => {
+		v?.update({ tone: nextTone, backdrop: nextBackdrop, reducedMotion: reduced });
 	},
 	{ flush: "post" }
 );
@@ -288,6 +295,7 @@ function handleKeydown(event: KeyboardEvent): void {
 			)
 		"
 		data-glass-host=""
+		:data-glass-tone="tone === 'auto' ? undefined : tone"
 		:data-activation="activation"
 		@keydown="handleKeydown"
 		@focusout="handleFocusout"
@@ -320,8 +328,35 @@ function handleKeydown(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 .fancy-smoked-tabs {
-	color: #f2f1ec;
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-18: light-dark(rgb(23 23 28 / 0.15), rgb(242 241 236 / 0.18));
+	--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+	--sg-edge-top-22: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.22));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-30: light-dark(rgb(23 23 28 / 0.52), rgb(242 241 236 / 0.3));
+	--sg-ink-62: light-dark(rgb(23 23 28 / 0.76), rgb(242 241 236 / 0.62));
+	--sg-ink-86: light-dark(rgb(23 23 28 / 0.95), rgb(242 241 236 / 0.86));
+	--sg-line-10: light-dark(rgb(23 23 28 / 0.1), rgb(242 241 236 / 0.1));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+	--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+	--sg-surface-82: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.82));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
+.fancy-smoked-tabs {
+	color: var(--sg-ink);
 	outline: none;
 }
 
@@ -337,46 +372,45 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 .fancy-smoked-tabs-tab {
-	color: rgb(242 241 236 / 0.62);
+	color: var(--sg-ink-62);
 	transition: color 180ms cubic-bezier(0.2, 0, 0, 1); /* off-token: a label colour fade tuned to the lens spring, between fast and exit */
 	-webkit-tap-highlight-color: transparent;
 }
 
 .fancy-smoked-tabs-tab:hover {
-	color: rgb(242 241 236 / 0.86);
+	color: var(--sg-ink-86);
 }
 
 .fancy-smoked-tabs-tab[aria-selected="true"] {
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 .fancy-smoked-tabs-tab:disabled {
 	cursor: default;
-	color: rgb(242 241 236 / 0.3);
+	color: var(--sg-ink-30);
 }
 
 .fancy-smoked-tabs-tab:focus-visible {
-	outline: 2px solid #f2f1ec;
+	outline: 2px solid var(--sg-ring);
 	outline-offset: 3px;
 }
 
 /* CSS glass: on the server, before the first frame, and without WebGL2. */
 .fancy-smoked-tabs:not([data-glass="on"]) {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 38%), rgb(16 16 20 / 0.82);
+	background: linear-gradient(180deg, var(--sg-sheen-06), transparent 38%), var(--sg-surface-82);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.16),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 8px 24px -8px rgb(0 0 0 / 0.45);
+		inset 0 1px 0 var(--sg-edge-top-16),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 8px 24px -8px var(--sg-shadow-45);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
 }
 
 .fancy-smoked-tabs:not([data-glass="on"]) .fancy-smoked-tabs-tab[aria-selected="true"] {
-	background: rgb(242 241 236 / 0.1);
+	background: var(--sg-line-10);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.22),
-		inset 0 0 0 1px rgb(242 241 236 / 0.18);
+		inset 0 1px 0 var(--sg-edge-top-22),
+		inset 0 0 0 1px var(--sg-edge-18);
 }
 
 .fancy-smoked-tabs:not([data-glass="on"]) .fancy-smoked-tabs-canvas {

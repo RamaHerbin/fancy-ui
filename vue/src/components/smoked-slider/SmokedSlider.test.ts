@@ -292,4 +292,16 @@ describe("SmokedSlider", () => {
 		const { container } = render(SmokedSlider, { props: { label: "V", class: "max-w-sm" } });
 		expect(container.firstElementChild!.className).toContain("max-w-sm");
 	});
+
+	it("forwards tone to the engine and keeps a fixed tone on the host", async () => {
+		const { container, rerender } = render(SmokedSlider, { props: { label: "V" } });
+		const opts = attach.mock.calls[0]![0] as Record<string, unknown>;
+		expect(opts.tone).toBe("auto");
+		expect(opts.toneFrom).toBe("page");
+		const host = container.querySelector("[data-glass-host]")!;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+	});
 });

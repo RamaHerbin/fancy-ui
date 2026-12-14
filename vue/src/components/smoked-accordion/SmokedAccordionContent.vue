@@ -59,7 +59,7 @@ watch(open, (isOpen) => {
 		<div
 			:class="
 				cn(
-					'fancy-smoked-accordion-body px-5 pb-5 text-sm leading-relaxed text-[rgb(242_241_236/0.72)]',
+					'fancy-smoked-accordion-body px-5 pb-5 text-sm leading-relaxed text-[color:var(--sg-ink-72)]',
 					className
 				)
 			"
@@ -70,6 +70,11 @@ watch(open, (isOpen) => {
 </template>
 
 <style scoped>
+/* Body text as light-dark(day, night), on the glass host's colour scheme. */
+.fancy-smoked-accordion-content {
+	--sg-ink-72: light-dark(rgb(23 23 28 / 0.84), rgb(242 241 236 / 0.72));
+}
+
 /* The text arrives once its tile has room: a short rise and fade, after a
    beat, while the glass grows around it. */
 @media (prefers-reduced-motion: no-preference) {

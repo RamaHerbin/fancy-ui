@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type {
 	SmokedPopoverAlign,
 	SmokedPopoverSide,
@@ -21,6 +21,11 @@ export interface SmokedMenuProps {
 	loop?: boolean;
 	/** Colour of the light under the active item and of a press: a house hue name or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** What the glass shows through, as for SmokedGlass. */
 	backdrop?: GlassBackdrop;
 	/** Additional CSS classes on the root (raise its `z-index` here if a later sibling paints over the menu). */
@@ -88,6 +93,7 @@ const {
 	offset = 8,
 	loop = true,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "none",
 	class: className = "",
 } = defineProps<SmokedMenuProps>();
@@ -293,6 +299,7 @@ onMounted(() => {
 	const canvas = canvasRef.value;
 	if (!host || !canvas) return;
 	const v = attachGlass({
+		tone,
 		host,
 		canvas,
 		backdrop,
@@ -312,9 +319,10 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, () => backdrop, reduced, () => offset],
-	([v, nextBackdrop, isReduced, nextOffset]) => {
+	[view, () => tone, () => backdrop, reduced, () => offset],
+	([v, nextTone, nextBackdrop, isReduced, nextOffset]) => {
 		v?.update({
+			tone: nextTone,
 			backdrop: nextBackdrop,
 			reducedMotion: isReduced,
 			union: smokedPopoverUnion(nextOffset),
@@ -452,6 +460,9 @@ const context: SmokedMenuRootContext = {
 	get backdrop() {
 		return backdrop;
 	},
+	get tone() {
+		return tone;
+	},
 	get focusEdge() {
 		return focusEdge;
 	},
@@ -497,6 +508,7 @@ SMOKED_MENU_ROOT_KEY.provide(context);
 			ref="host"
 			class="fancy-smoked-menu-host"
 			data-glass-host=""
+			:data-glass-tone="tone === 'auto' ? undefined : tone"
 			:data-side="placement?.side ?? side"
 			:data-mounted="mounted ? '' : undefined"
 			:data-placed="layout ? '' : undefined"
@@ -513,6 +525,21 @@ SMOKED_MENU_ROOT_KEY.provide(context);
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+.fancy-smoked-menu {
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
 /* The root holds the trigger's place in the flow; while the menu is in the
    DOM the host is lifted out of the flow around trigger and panel. It is
    not portalled: it paints in the root's stacking context. */
@@ -520,7 +547,7 @@ SMOKED_MENU_ROOT_KEY.provide(context);
 	position: relative;
 	display: inline-flex;
 	vertical-align: middle;
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 .fancy-smoked-menu-host {

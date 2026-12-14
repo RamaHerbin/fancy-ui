@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 
 export interface SmokedDialogContentProps {
 	/**
@@ -10,6 +10,11 @@ export interface SmokedDialogContentProps {
 	initialFocus?: HTMLElement | null;
 	/** Colour of the light the rim catches as the pane lands: a house hue or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"page"` (the dimmed page behind the pane, the default),
 	 * `"none"` (flat smoke), an `<img>` or `<canvas>` on the page, a detached image, or a
@@ -52,6 +57,7 @@ defineOptions({ name: "SmokedDialogContent", inheritAttrs: false });
 const {
 	initialFocus = null,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "page",
 	class: className = "",
 } = defineProps<SmokedDialogContentProps>();
@@ -266,6 +272,7 @@ watch(
 			host: h,
 			canvas: c,
 			inner: i,
+			tone,
 			backdrop,
 			reducedMotion: reduced.value,
 		});
@@ -286,9 +293,9 @@ watch(
 onBeforeUnmount(detachGlass);
 
 watch(
-	[view, () => backdrop, reduced],
-	([v, nextBackdrop, isReduced]) => {
-		v?.update({ backdrop: nextBackdrop, reducedMotion: isReduced });
+	[view, () => tone, () => backdrop, reduced],
+	([v, nextTone, nextBackdrop, isReduced]) => {
+		v?.update({ tone: nextTone, backdrop: nextBackdrop, reducedMotion: isReduced });
 	},
 	{ flush: "post" }
 );
@@ -330,6 +337,7 @@ watch(
 						)
 					"
 					data-glass-host=""
+					:data-glass-tone="tone === 'auto' ? undefined : tone"
 				>
 					<canvas
 						ref="canvas"
@@ -347,12 +355,34 @@ watch(
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+.fancy-smoked-dialog-scrim,
+.fancy-smoked-dialog-panel {
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-top-18: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.18));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-line-25: light-dark(rgb(23 23 28 / 0.25), rgb(242 241 236 / 0.25));
+	--sg-shadow-55: light-dark(rgb(22 24 36 / 0.18), rgb(0 0 0 / 0.55));
+	--sg-sheen-07: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.07));
+	--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
 /* The page dims behind the pane; the pane's glass reads the dimmed page. */
 .fancy-smoked-dialog-scrim {
 	position: fixed;
 	inset: 0;
 	z-index: 50;
-	background: rgb(6 6 9 / 0.52);
+	background: light-dark(rgb(28 30 40 / 0.22), rgb(6 6 9 / 0.52));
 }
 
 .fancy-smoked-dialog-scrim[data-state="closing"] {
@@ -366,7 +396,7 @@ watch(
 	z-index: 50;
 	translate: -50% -50%;
 	outline: none;
-	color: #f2f1ec;
+	color: var(--sg-ink);
 	-webkit-tap-highlight-color: transparent;
 }
 
@@ -389,7 +419,7 @@ watch(
 	padding: 24px;
 	border-radius: inherit;
 	scrollbar-width: thin;
-	scrollbar-color: rgb(242 241 236 / 0.25) transparent;
+	scrollbar-color: var(--sg-line-25) transparent;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -410,12 +440,11 @@ watch(
 /* CSS glass: before the first frame and without WebGL2. A deeper frost than
 	   the small controls: a pane this size carries a lot of text. */
 .fancy-smoked-dialog:not([data-glass="on"]) {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.07), transparent 30%), rgb(16 16 20 / 0.84);
+	background: linear-gradient(180deg, var(--sg-sheen-07), transparent 30%), var(--sg-surface-84);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.18),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 24px 48px -16px rgb(0 0 0 / 0.55);
+		inset 0 1px 0 var(--sg-edge-top-18),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 24px 48px -16px var(--sg-shadow-55);
 	-webkit-backdrop-filter: blur(24px) saturate(140%);
 	backdrop-filter: blur(24px) saturate(140%);
 }

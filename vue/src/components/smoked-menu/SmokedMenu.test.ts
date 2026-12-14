@@ -26,6 +26,7 @@ const Harness = defineComponent({
 	props: {
 		onSelect: { type: Function as PropType<(label: string) => void>, default: undefined },
 		dir: { type: String as PropType<"ltr" | "rtl">, default: undefined },
+		tone: { type: String as PropType<"auto" | "night" | "day">, default: undefined },
 		onCheckedChange: {
 			type: Function as PropType<(checked: boolean) => void>,
 			default: undefined,
@@ -41,7 +42,7 @@ const Harness = defineComponent({
 				{ dir: props.dir, style: props.dir === "rtl" ? "direction: rtl" : undefined },
 				h(
 					SmokedMenu,
-					{ open: open.value, "onUpdate:open": (v: boolean) => (open.value = v) },
+					{ open: open.value, "onUpdate:open": (v: boolean) => (open.value = v), tone: props.tone },
 					{
 						default: () => [
 							h(SmokedMenuTrigger, null, () => "Actions"),
@@ -439,5 +440,30 @@ describe("compiled styles", () => {
 				}
 			}
 		}
+	});
+
+	it("forwards tone to the root and to every submenu level", async () => {
+		const { container } = render(Harness);
+		expect((attach.mock.calls[0]![0] as { tone: string }).tone).toBe("auto");
+		expect(container.querySelector("[data-glass-host]")!.hasAttribute("data-glass-tone")).toBe(
+			false
+		);
+		cleanup();
+		attach.mockClear();
+		const fixed = render(Harness, { props: { tone: "day" } });
+		const { trigger, menus, item } = q(fixed.container);
+		expect(
+			fixed.container.querySelector("[data-glass-host]")!.getAttribute("data-glass-tone")
+		).toBe("day");
+		await openWith(trigger);
+		item("More").focus();
+		await fireEvent.keyDown(item("More"), { key: "ArrowRight" });
+		await settle();
+		expect(menus()).toHaveLength(2);
+		expect(attach.mock.calls.length).toBeGreaterThan(1);
+		for (const call of attach.mock.calls) {
+			expect((call[0] as { tone: string }).tone).toBe("day");
+		}
+		expect(menus()[1]!.closest("[data-glass-host]")!.getAttribute("data-glass-tone")).toBe("day");
 	});
 });

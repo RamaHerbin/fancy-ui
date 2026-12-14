@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type { SmokedSearchFilter, SmokedSearchItem } from "./smoked-search-core.js";
 
 export type { SmokedSearchFilter, SmokedSearchItem };
@@ -29,6 +29,11 @@ export interface SmokedSearchProps {
 	debounceMs?: number;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
@@ -97,6 +102,7 @@ const {
 	loading = false,
 	debounceMs = 0,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "none",
 	label,
 	name,
@@ -313,7 +319,7 @@ onMounted(() => {
 	const h = hostRef.value;
 	const canvas = canvasRef.value;
 	if (!h || !canvas) return;
-	const v = attachGlass({ host: h, canvas, backdrop, reducedMotion: reduced.value });
+	const v = attachGlass({ tone, host: h, canvas, backdrop, reducedMotion: reduced.value });
 	if (!v) return;
 	const ro =
 		typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => layoutTick.value++);
@@ -333,9 +339,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, () => backdrop, reduced],
-	([v, nextBackdrop, isReduced]) => {
-		v?.update({ backdrop: nextBackdrop, reducedMotion: isReduced });
+	[view, () => tone, () => backdrop, reduced],
+	([v, nextTone, nextBackdrop, isReduced]) => {
+		v?.update({ tone: nextTone, backdrop: nextBackdrop, reducedMotion: isReduced });
 	},
 	{ flush: "post" }
 );
@@ -579,6 +585,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 			ref="host"
 			class="fancy-smoked-search-host"
 			data-glass-host=""
+			:data-glass-tone="tone === 'auto' ? undefined : tone"
 			:data-side="side"
 			:data-mounted="mounted ? '' : undefined"
 			:data-disabled="effectiveDisabled ? '' : undefined"
@@ -692,8 +699,38 @@ function handleOwnKey(event: KeyboardEvent): void {
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 .fancy-smoked-search {
-	color: #f2f1ec;
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+	--sg-halo-50: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.5));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-32: light-dark(rgb(23 23 28 / 0.54), rgb(242 241 236 / 0.32));
+	--sg-ink-46: light-dark(rgb(23 23 28 / 0.65), rgb(242 241 236 / 0.46));
+	--sg-ink-50: light-dark(rgb(23 23 28 / 0.68), rgb(242 241 236 / 0.5));
+	--sg-ink-52: light-dark(rgb(23 23 28 / 0.69), rgb(242 241 236 / 0.52));
+	--sg-ink-60: light-dark(rgb(23 23 28 / 0.75), rgb(242 241 236 / 0.6));
+	--sg-ink-82: light-dark(rgb(23 23 28 / 0.92), rgb(242 241 236 / 0.82));
+	--sg-line-10: light-dark(rgb(23 23 28 / 0.1), rgb(242 241 236 / 0.1));
+	--sg-line-25: light-dark(rgb(23 23 28 / 0.25), rgb(242 241 236 / 0.25));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-shadow-45: light-dark(rgb(22 24 36 / 0.14), rgb(0 0 0 / 0.45));
+	--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+	--sg-surface-86: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.86));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
+.fancy-smoked-search {
+	color: var(--sg-ink);
 }
 
 /* The glass host: the field and, while mounted, the panel. It is absolutely
@@ -755,7 +792,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 	inset-inline-start: 17px;
 	width: 16px;
 	height: 16px;
-	color: rgb(242 241 236 / 0.6);
+	color: var(--sg-ink-60);
 	pointer-events: none;
 }
 
@@ -771,19 +808,19 @@ function handleOwnKey(event: KeyboardEvent): void {
 	background: transparent;
 	color: inherit;
 	font: inherit;
-	caret-color: #f2f1ec;
+	caret-color: var(--sg-ink);
 	outline: none;
 }
 
 .fancy-smoked-search-input::placeholder {
-	color: rgb(242 241 236 / 0.46);
+	color: var(--sg-ink-46);
 	opacity: 1;
 }
 
 .fancy-smoked-search-input:focus-visible {
-	outline: 1.5px solid #f2f1ec;
+	outline: 1.5px solid var(--sg-ring);
 	outline-offset: 3px;
-	box-shadow: 0 0 0 5.5px rgb(16 16 20 / 0.5);
+	box-shadow: 0 0 0 5.5px var(--sg-halo-50);
 }
 
 .fancy-smoked-search-input:disabled {
@@ -798,7 +835,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 	position: absolute;
 	inset-inline-end: 18px;
 	font-size: 12px;
-	color: rgb(242 241 236 / 0.5);
+	color: var(--sg-ink-50);
 	pointer-events: none;
 }
 
@@ -814,7 +851,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 	width: 4px;
 	height: 4px;
 	border-radius: 9999px;
-	background: #f2f1ec;
+	background: var(--sg-ink);
 	opacity: 0.5;
 }
 
@@ -827,7 +864,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 	border-radius: 20px;
 	outline: none;
 	scrollbar-width: thin;
-	scrollbar-color: rgb(242 241 236 / 0.25) transparent;
+	scrollbar-color: var(--sg-line-25) transparent;
 }
 
 .fancy-smoked-search-list[data-state="closing"] {
@@ -842,7 +879,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 	height: 40px;
 	padding-inline: 12px;
 	border-radius: 12px;
-	color: rgb(242 241 236 / 0.82);
+	color: var(--sg-ink-82);
 	cursor: pointer;
 	user-select: none;
 }
@@ -852,11 +889,11 @@ function handleOwnKey(event: KeyboardEvent): void {
 }
 
 .fancy-smoked-search-option[data-active] {
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 .fancy-smoked-search-option[aria-disabled="true"] {
-	color: rgb(242 241 236 / 0.32);
+	color: var(--sg-ink-32);
 	cursor: default;
 }
 
@@ -869,13 +906,13 @@ function handleOwnKey(event: KeyboardEvent): void {
 
 .fancy-smoked-search-label mark {
 	background: none;
-	color: #f2f1ec;
+	color: var(--sg-ink);
 	font-weight: 600;
 }
 
 .fancy-smoked-search-description {
 	font-size: 12px;
-	color: rgb(242 241 236 / 0.52);
+	color: var(--sg-ink-52);
 }
 
 /* The selected item carries a small ivory mark. */
@@ -887,7 +924,7 @@ function handleOwnKey(event: KeyboardEvent): void {
 	margin-inline-start: 8px;
 	vertical-align: middle;
 	border-radius: 9999px;
-	background: #f2f1ec;
+	background: var(--sg-ink);
 }
 
 .fancy-smoked-search-status {
@@ -952,19 +989,18 @@ function handleOwnKey(event: KeyboardEvent): void {
 /* CSS glass: on the server, before the first frame, and without WebGL2. */
 .fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-field,
 .fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-list {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%), rgb(16 16 20 / 0.86);
+	background: linear-gradient(180deg, var(--sg-sheen-06), transparent 45%), var(--sg-surface-86);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.16),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 8px 22px -8px rgb(0 0 0 / 0.45);
+		inset 0 1px 0 var(--sg-edge-top-16),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 8px 22px -8px var(--sg-shadow-45);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
 }
 
 .fancy-smoked-search-host:not([data-glass="on"]) .fancy-smoked-search-option[data-active] {
-	background: rgb(242 241 236 / 0.1);
-	box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.14);
+	background: var(--sg-line-10);
+	box-shadow: inset 0 0 0 1px var(--sg-edge-14);
 }
 
 .fancy-smoked-search-host:not([data-glass="on"]) > .fancy-smoked-search-canvas {

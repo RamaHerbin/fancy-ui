@@ -103,6 +103,16 @@ function buttonAttrs(): Record<string, unknown> {
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+.fancy-smoked-accordion-trigger {
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-62: light-dark(rgb(23 23 28 / 0.76), rgb(242 241 236 / 0.62));
+	--sg-line-06: light-dark(rgb(23 23 28 / 0.06), rgb(242 241 236 / 0.06));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+}
+
 .fancy-smoked-accordion-trigger {
 	color: inherit;
 	border: 0;
@@ -128,7 +138,7 @@ function buttonAttrs(): Record<string, unknown> {
 	position: absolute;
 	inset: 5px;
 	border-radius: 13px;
-	background: rgb(242 241 236 / 0.06);
+	background: var(--sg-line-06);
 	opacity: 0;
 	transition: opacity var(--ft-duration-fast, 150ms)
 		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
@@ -142,7 +152,7 @@ function buttonAttrs(): Record<string, unknown> {
 }
 
 .fancy-smoked-accordion-chevron {
-	color: rgb(242 241 236 / 0.62);
+	color: var(--sg-ink-62);
 	transition:
 		transform var(--ft-duration-base, 300ms) var(--ft-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
 		color var(--ft-duration-fast, 150ms) var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
@@ -150,18 +160,18 @@ function buttonAttrs(): Record<string, unknown> {
 
 .fancy-smoked-accordion-trigger[data-state="open"] .fancy-smoked-accordion-chevron {
 	transform: rotate(180deg);
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.fancy-smoked-accordion-trigger:hover:not(:disabled) .fancy-smoked-accordion-chevron {
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 }
 
 /* The ring sits inside the tile, where it is always over dark glass. */
 .fancy-smoked-accordion-trigger:focus-visible {
-	outline: 2px solid #f2f1ec;
+	outline: 2px solid var(--sg-ring);
 	outline-offset: -5px;
 }
 

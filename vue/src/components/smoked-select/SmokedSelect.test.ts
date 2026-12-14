@@ -331,4 +331,15 @@ describe("SmokedSelect", () => {
 		expect(container.firstElementChild!.classList.contains("w-64")).toBe(true);
 		expect(q(container).button.getAttribute("data-testid")).toBe("sel");
 	});
+
+	it("forwards tone to the engine and keeps a fixed tone on the host", async () => {
+		const { container, rerender } = render(SmokedSelect, { props: { options } });
+		const opts = attach.mock.calls[0]![0] as Record<string, unknown>;
+		expect(opts.tone).toBe("auto");
+		const host = container.querySelector("[data-glass-host]")!;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+	});
 });

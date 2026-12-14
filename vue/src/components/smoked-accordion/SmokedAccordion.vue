@@ -1,6 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type { SmokedAccordionType, SmokedAccordionValue } from "./smoked-accordion-core.js";
 import type { SmokedAccordionHeadingLevel } from "./types.js";
 
@@ -17,6 +17,11 @@ export interface SmokedAccordionProps {
 	headingLevel?: SmokedAccordionHeadingLevel;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), `"page"` (the live page behind
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
@@ -68,6 +73,7 @@ const {
 	disabled = false,
 	headingLevel = 3,
 	glow = "violet",
+	tone = "auto",
 	backdrop = "none",
 	class: className = "",
 } = defineProps<SmokedAccordionProps>();
@@ -342,6 +348,7 @@ onMounted(() => {
 	// Joined tiles overlap past their corners, so a hard union draws the
 	// slab with no swell at a joint.
 	const v = attachGlass({
+		tone,
 		host,
 		canvas,
 		backdrop,
@@ -428,9 +435,9 @@ watch(
 );
 
 watch(
-	[view, () => backdrop, reducedMotion],
-	([v, nextBackdrop, reduced]) => {
-		v?.update({ backdrop: nextBackdrop, reducedMotion: reduced });
+	[view, () => tone, () => backdrop, reducedMotion],
+	([v, nextTone, nextBackdrop, reduced]) => {
+		v?.update({ tone: nextTone, backdrop: nextBackdrop, reducedMotion: reduced });
 	},
 	{ flush: "post" }
 );
@@ -453,6 +460,7 @@ watch(
 		"
 		data-smoked-accordion=""
 		data-glass-host=""
+		:data-glass-tone="tone === 'auto' ? undefined : tone"
 		:data-disabled="disabled ? '' : undefined"
 	>
 		<canvas
@@ -466,8 +474,30 @@ watch(
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 .fancy-smoked-accordion {
-	color: #f2f1ec;
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-top-12: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.12));
+	--sg-edge-top-18: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.18));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-line-08: light-dark(rgb(23 23 28 / 0.08), rgb(242 241 236 / 0.08));
+	--sg-shadow-50: light-dark(rgb(22 24 36 / 0.16), rgb(0 0 0 / 0.5));
+	--sg-sheen-05: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.05));
+	--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
+.fancy-smoked-accordion {
+	color: var(--sg-ink);
 }
 
 /* The engine draws into a canvas larger than the host by the shadow bleed
@@ -513,7 +543,7 @@ watch(
 	top: 0;
 	inset-inline: 20px;
 	height: 1px;
-	background: rgb(242 241 236 / 0.08);
+	background: var(--sg-line-08);
 	pointer-events: none;
 }
 
@@ -521,11 +551,10 @@ watch(
    Each run of closed items is one slab; an open item is a tile of its own. */
 .fancy-smoked-accordion:not([data-glass="on"]) > :deep([data-smoked-accordion-item]),
 .fancy-smoked-accordion > :deep([data-smoked-accordion-item][data-glass-overflow]) {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%), rgb(16 16 20 / 0.84);
+	background: linear-gradient(180deg, var(--sg-sheen-05), transparent 40%), var(--sg-surface-84);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.12),
-		inset 0 0 0 1px rgb(242 241 236 / 0.12);
+		inset 0 1px 0 var(--sg-edge-top-12),
+		inset 0 0 0 1px var(--sg-edge-top-12);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
 }
@@ -552,9 +581,9 @@ watch(
 .fancy-smoked-accordion:not([data-glass="on"])
 	> :deep([data-smoked-accordion-item][data-state="open"]) {
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.18),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 10px 28px -10px rgb(0 0 0 / 0.5);
+		inset 0 1px 0 var(--sg-edge-top-18),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 10px 28px -10px var(--sg-shadow-50);
 }
 
 .fancy-smoked-accordion:not([data-glass="on"]) .fancy-smoked-accordion-canvas {

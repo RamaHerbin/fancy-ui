@@ -77,6 +77,9 @@ const level: SmokedMenuLevel = {
 	get backdrop() {
 		return parent.backdrop;
 	},
+	get tone() {
+		return parent.tone;
+	},
 	get panel() {
 		return panelRef.value;
 	},
@@ -170,6 +173,7 @@ watch(
 		const v = attachGlass({
 			host: h,
 			canvas: c,
+			tone: parent.tone,
 			backdrop: parent.backdrop,
 			reducedMotion: reduced.value,
 		});
@@ -185,9 +189,9 @@ watch(
 );
 
 watch(
-	[view, () => parent.backdrop, reduced],
-	([v, backdrop, isReduced]) => {
-		v?.update({ backdrop, reducedMotion: isReduced });
+	[view, () => parent.tone, () => parent.backdrop, reduced],
+	([v, tone, backdrop, isReduced]) => {
+		v?.update({ tone, backdrop, reducedMotion: isReduced });
 	},
 	{ flush: "post" }
 );
@@ -281,6 +285,7 @@ useDismissable(panelRef, () => ({
 			ref="host"
 			class="fancy-smoked-menu-sub-host"
 			data-glass-host=""
+			:data-glass-tone="parent.tone === 'auto' ? undefined : parent.tone"
 			:data-side="sub.side"
 			:data-placed="placement ? '' : undefined"
 		>
@@ -316,6 +321,25 @@ useDismissable(panelRef, () => ({
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+.fancy-smoked-menu-sub-frame {
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-top-16: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.16));
+	--sg-shadow-50: light-dark(rgb(22 24 36 / 0.16), rgb(0 0 0 / 0.5));
+	--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+	--sg-surface-90: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.9));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
 /* Carries the placement variables; takes no box of its own. */
 .fancy-smoked-menu-sub-frame {
 	display: contents;
@@ -347,12 +371,11 @@ useDismissable(panelRef, () => ({
 }
 
 .fancy-smoked-menu-sub-host:not([data-glass="on"]) > .fancy-smoked-menu-panel {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 45%), rgb(16 16 20 / 0.9);
+	background: linear-gradient(180deg, var(--sg-sheen-06), transparent 45%), var(--sg-surface-90);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.16),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 12px 28px -10px rgb(0 0 0 / 0.5);
+		inset 0 1px 0 var(--sg-edge-top-16),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 12px 28px -10px var(--sg-shadow-50);
 	-webkit-backdrop-filter: blur(14px) saturate(140%);
 	backdrop-filter: blur(14px) saturate(140%);
 }

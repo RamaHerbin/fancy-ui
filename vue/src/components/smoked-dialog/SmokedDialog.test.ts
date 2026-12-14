@@ -43,6 +43,7 @@ const Harness = defineComponent({
 		dismissible: { type: Boolean, default: true },
 		titled: { type: Boolean, default: true },
 		keepOpen: { type: Boolean, default: false },
+		tone: { type: String as PropType<"auto" | "night" | "day">, default: undefined },
 		onOpenChange: Function as PropType<(open: boolean) => void>,
 	},
 	setup(props) {
@@ -57,7 +58,7 @@ const Harness = defineComponent({
 				},
 				() => [
 					h(SmokedDialogTrigger, null, () => "Open"),
-					h(SmokedDialogContent, null, () => [
+					h(SmokedDialogContent, { tone: props.tone }, () => [
 						...(props.titled
 							? [
 									h(SmokedDialogTitle, null, () => "Delete the board?"),
@@ -261,5 +262,25 @@ describe("SmokedDialog", () => {
 		await rerender({ backdrop: "none" });
 		await nextTick();
 		expect(view.update).toHaveBeenCalledWith(expect.objectContaining({ backdrop: "none" }));
+	});
+
+	it("hands the engine tone auto by default and leaves the pane untagged", async () => {
+		render(Harness, { props: { open: true } });
+		await nextTick();
+		await nextTick();
+		expect((attach.mock.calls.at(-1)![0] as { tone: string }).tone).toBe("auto");
+		expect(document.querySelector(".fancy-smoked-dialog")!.hasAttribute("data-glass-tone")).toBe(
+			false
+		);
+	});
+
+	it("forwards a fixed tone to the engine and puts it on the pane", async () => {
+		render(Harness, { props: { open: true, tone: "night" } });
+		await nextTick();
+		await nextTick();
+		expect((attach.mock.calls.at(-1)![0] as { tone: string }).tone).toBe("night");
+		expect(document.querySelector(".fancy-smoked-dialog")!.getAttribute("data-glass-tone")).toBe(
+			"night"
+		);
 	});
 });

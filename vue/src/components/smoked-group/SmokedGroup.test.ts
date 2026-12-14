@@ -44,6 +44,7 @@ const Harness = defineComponent({
 		toolbar: { type: Boolean, default: false },
 		orientation: { type: String as PropType<SmokedGroupOrientation>, default: undefined },
 		glow: { type: String, default: undefined },
+		tone: { type: String as PropType<"auto" | "night" | "day">, default: undefined },
 		rootStyle: { type: String, default: undefined },
 	},
 	setup(props) {
@@ -55,6 +56,7 @@ const Harness = defineComponent({
 					toolbar: props.toolbar,
 					orientation: props.orientation,
 					glow: props.glow,
+					tone: props.tone,
 					style: props.rootStyle,
 				},
 				{
@@ -360,5 +362,17 @@ describe("SmokedGroup", () => {
 		const b = items(container)[0]!;
 		expect(b.getAttribute("aria-label")).toBe("Play");
 		expect(b.className).toContain("px-2");
+	});
+
+	it("forwards tone to the engine and keeps a fixed tone on the root", async () => {
+		const { container, rerender } = render(Harness);
+		await nextTick();
+		expect((attach.mock.calls[0]![0] as { tone: string }).tone).toBe("auto");
+		const root = container.querySelector(".fancy-smoked-group")!;
+		expect(root.hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		await nextTick();
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(root.getAttribute("data-glass-tone")).toBe("day");
 	});
 });

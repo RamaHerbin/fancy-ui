@@ -48,6 +48,7 @@ const Harness = defineComponent({
 		collapsible: { type: Boolean, default: false },
 		disabledIndex: { type: Number, default: -1 },
 		headingLevel: { type: Number as PropType<SmokedAccordionHeadingLevel>, default: undefined },
+		tone: { type: String as PropType<"auto" | "night" | "day">, default: undefined },
 		onValueChange: {
 			type: Function as PropType<(v: SmokedAccordionValue) => void>,
 			default: undefined,
@@ -64,6 +65,7 @@ const Harness = defineComponent({
 					"onUpdate:value": (v: SmokedAccordionValue | undefined) => (model.value = v),
 					collapsible: props.collapsible,
 					headingLevel: props.headingLevel,
+					tone: props.tone,
 					onValueChange: props.onValueChange,
 				},
 				{
@@ -314,5 +316,17 @@ describe("SmokedAccordion (SSR)", () => {
 		expect(await renderToString(createSSRApp(Harness))).toBe(
 			await renderToString(createSSRApp(Harness))
 		);
+	});
+
+	it("forwards tone to the engine and keeps a fixed tone on the root", async () => {
+		const { container, rerender } = render(Harness);
+		await nextTick();
+		expect((attach.mock.calls[0]![0] as { tone: string }).tone).toBe("auto");
+		const root = container.querySelector("[data-glass-host]")!;
+		expect(root.hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		await nextTick();
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(root.getAttribute("data-glass-tone")).toBe("day");
 	});
 });

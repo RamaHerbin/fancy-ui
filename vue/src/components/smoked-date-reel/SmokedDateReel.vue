@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { HTMLAttributes } from "vue";
+import type { GlassTone } from "../../internals/glass/glass-engine.js";
 import type { ReelMode } from "./smoked-date-reel-core.js";
 
 export interface SmokedDateReelProps {
@@ -31,6 +32,11 @@ export interface SmokedDateReelProps {
 	required?: boolean;
 	/** Light of the lens: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes on the outer `role="group"` element. */
 	class?: HTMLAttributes["class"];
 }
@@ -103,6 +109,7 @@ const {
 	name,
 	required = false,
 	glow = "violet",
+	tone = "auto",
 	class: className,
 } = defineProps<SmokedDateReelProps>();
 
@@ -419,6 +426,8 @@ onMounted(() => {
 	host.addEventListener("wheel", onWheel, { passive: false });
 
 	const v = attachGlass({
+		tone,
+		toneFrom: "page",
 		host,
 		canvas,
 		inner,
@@ -464,9 +473,9 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[view, reduced],
-	([v, r]) => {
-		v?.update({ reducedMotion: r });
+	[view, () => tone, reduced],
+	([v, nextTone, r]) => {
+		v?.update({ tone: nextTone, reducedMotion: r });
 	},
 	{ flush: "post" }
 );
@@ -729,7 +738,12 @@ function focusFirstWheel(): void {
 		:data-disabled="disabled ? '' : undefined"
 		:style="{ '--fancy-smoked-date-reel-glow': `rgb(${glowRgb})` }"
 	>
-		<div ref="host" class="fancy-smoked-date-reel-glass" data-glass-host="">
+		<div
+			ref="host"
+			class="fancy-smoked-date-reel-glass"
+			data-glass-host=""
+			:data-glass-tone="tone === 'auto' ? undefined : tone"
+		>
 			<canvas
 				ref="canvas"
 				class="fancy-smoked-date-reel-canvas"
@@ -801,6 +815,33 @@ function focusFirstWheel(): void {
 </template>
 
 <style scoped>
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
+.fancy-smoked-date-reel {
+	--sg-edge-18: light-dark(rgb(23 23 28 / 0.15), rgb(242 241 236 / 0.18));
+	--sg-edge-30: light-dark(rgb(23 23 28 / 0.26), rgb(242 241 236 / 0.3));
+	--sg-edge-top-22: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.22));
+	--sg-edge-top-35: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.35));
+	--sg-halo-60: light-dark(rgb(255 255 255 / 0.72), rgb(16 16 20 / 0.6));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-78: light-dark(rgb(23 23 28 / 0.89), rgb(242 241 236 / 0.78));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-shadow-35: light-dark(rgb(22 24 36 / 0.11), rgb(0 0 0 / 0.35));
+	--sg-shadow-60: light-dark(rgb(22 24 36 / 0.19), rgb(0 0 0 / 0.6));
+	--sg-sheen-06: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.06));
+	--sg-sheen-10: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.1));
+	--sg-surface-86: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.86));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
 /* The glass frame. The engine draws into a canvas larger than the frame by
 	   the shadow bleed (24 px each side, GLASS_PAD), behind the wheels. */
 .fancy-smoked-date-reel {
@@ -809,7 +850,7 @@ function focusFirstWheel(): void {
 	/* Drum radius: neighbouring rows sit one row apart at the front. */
 	--fancy-reel-radius: calc(var(--fancy-reel-row) / (2 * sin(var(--fancy-reel-step) / 2)));
 	display: inline-block;
-	color: #f2f1ec;
+	color: var(--sg-ink);
 	font-variant-numeric: tabular-nums;
 	-webkit-user-select: none;
 	user-select: none;
@@ -882,8 +923,8 @@ function focusFirstWheel(): void {
 
 .fancy-smoked-date-reel-wheel:focus-visible::after {
 	box-shadow:
-		0 0 0 1.5px #f2f1ec,
-		0 0 0 4px rgb(16 16 20 / 0.6);
+		0 0 0 1.5px var(--sg-ring),
+		0 0 0 4px var(--sg-halo-60);
 }
 
 .fancy-smoked-date-reel-sizer {
@@ -920,12 +961,12 @@ function focusFirstWheel(): void {
 		rotateX(calc(var(--d) * var(--fancy-reel-step) * -1)) translateZ(var(--fancy-reel-radius))
 		scale(calc(1 + 0.12 * var(--near)));
 	opacity: calc(0.34 + 0.66 * var(--near));
-	color: rgb(242 241 236 / 0.78);
-	text-shadow: 0 1px 1px rgb(0 0 0 / 0.35);
+	color: var(--sg-ink-78);
+	text-shadow: 0 1px 1px var(--sg-shadow-35);
 }
 
 .fancy-smoked-date-reel-row[data-selected] {
-	color: #f2f1ec;
+	color: var(--sg-ink);
 	font-weight: 560;
 }
 
@@ -935,12 +976,11 @@ function focusFirstWheel(): void {
 
 /* CSS frame and lens: before the first frame and without WebGL2. */
 .fancy-smoked-date-reel-glass:not([data-glass="on"]) {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.06), transparent 40%), rgb(16 16 20 / 0.86);
+	background: linear-gradient(180deg, var(--sg-sheen-06), transparent 40%), var(--sg-surface-86);
 	box-shadow:
-		inset 0 0 0 1px rgb(242 241 236 / 0.18),
-		inset 0 1px 0 rgb(242 241 236 / 0.22),
-		0 10px 30px -12px rgb(0 0 0 / 0.6);
+		inset 0 0 0 1px var(--sg-edge-18),
+		inset 0 1px 0 var(--sg-edge-top-22),
+		0 10px 30px -12px var(--sg-shadow-60);
 	-webkit-backdrop-filter: blur(14px) saturate(140%);
 	backdrop-filter: blur(14px) saturate(140%);
 }
@@ -954,11 +994,15 @@ function focusFirstWheel(): void {
 	border-radius: 12px;
 	pointer-events: none;
 	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.1), transparent 55%),
-		color-mix(in oklab, var(--fancy-smoked-date-reel-glow, #8b5cf6) 16%, rgb(30 30 36 / 0.9));
+		linear-gradient(180deg, var(--sg-sheen-10), transparent 55%),
+		color-mix(
+			in oklab,
+			var(--fancy-smoked-date-reel-glow, #8b5cf6) 16%,
+			light-dark(rgb(250 250 248 / 0.9), rgb(30 30 36 / 0.9))
+		);
 	box-shadow:
-		inset 0 0 0 1px rgb(242 241 236 / 0.3),
-		inset 0 1px 0 rgb(242 241 236 / 0.35);
+		inset 0 0 0 1px var(--sg-edge-30),
+		inset 0 1px 0 var(--sg-edge-top-35);
 }
 
 .fancy-smoked-date-reel-glass[data-glass="on"] .fancy-smoked-date-reel-lens,

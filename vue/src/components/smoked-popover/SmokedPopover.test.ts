@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/vue";
 import { renderToString } from "vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, ref, watch } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, watch, type PropType } from "vue";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { compileStyle, parse } from "vue/compiler-sfc";
@@ -40,6 +40,7 @@ const Harness = defineComponent({
 		open: { type: Boolean, default: false },
 		onOpenChange: { type: Function, default: undefined },
 		dismissible: { type: Boolean, default: true },
+		tone: { type: String as PropType<"auto" | "night" | "day">, default: undefined },
 		label: { type: String, default: undefined },
 	},
 	setup(props) {
@@ -58,6 +59,7 @@ const Harness = defineComponent({
 						"onUpdate:open": (v: boolean) => (open.value = v),
 						onOpenChange: props.onOpenChange as ((o: boolean) => void) | undefined,
 						dismissible: props.dismissible,
+						tone: props.tone,
 					},
 					{
 						default: () => [
@@ -235,5 +237,17 @@ describe("compiled styles", () => {
 				}
 			}
 		}
+	});
+
+	it("forwards tone to the engine and keeps a fixed tone on the host", async () => {
+		const { container, rerender } = render(Harness);
+		await nextTick();
+		expect((attach.mock.calls[0]![0] as { tone: string }).tone).toBe("auto");
+		const { host } = q(container);
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		await nextTick();
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
 	});
 });
