@@ -1,5 +1,6 @@
 <script lang="ts" module>
 	import type { SweepDirection, SweepPhase } from "./smoked-sweep-core.js";
+	import type { SweepTone } from "./smoked-sweep.js";
 
 	/**
 	 * SmokedSweep: a component face for `smokedSweep()`. It renders nothing; it
@@ -15,6 +16,11 @@
 		duration?: number;
 		/** Stacking order of the band. */
 		zIndex?: number;
+		/**
+		 * `"night"` (smoked dark glass), `"day"` (pale frosted glass), or `"auto"`: picked from the
+		 * page background when the sweep starts.
+		 */
+		tone?: SweepTone;
 		/** Current phase (read-only, bindable). */
 		phase?: SweepPhase;
 	}
@@ -28,6 +34,7 @@
 		colors,
 		duration = 1200,
 		zIndex,
+		tone = "auto",
 		phase = $bindable("idle"),
 	}: SmokedSweepProps = $props();
 
@@ -46,6 +53,7 @@
 			colors,
 			duration,
 			zIndex,
+			tone,
 			onCovered,
 			signal: own.signal,
 			onPhase: (p) => (phase = p),

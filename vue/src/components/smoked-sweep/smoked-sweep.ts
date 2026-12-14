@@ -4,6 +4,11 @@
  * caller swaps the page (`onCovered`), then the band leaves the same way and
  * reveals the new page.
  *
+ * Tone. `"night"` is smoked glass with an ivory rim; `"day"` the same slab
+ * in daylight: pale frost, a dark hairline with a bright inner edge, the
+ * colours laid in as tinted light. `"auto"` (default) picks from the page
+ * background (`<body>`, then `<html>`), else the computed colour scheme.
+ *
  * Rendering. A fixed, full-viewport canvas is appended to `document.body` for
  * the length of one sweep only (aria-hidden, no pointer events) and removed
  * afterwards. It draws through a small WebGL2 program of its own; the context
@@ -64,7 +69,12 @@ export interface SmokedSweepOptions {
 	signal?: AbortSignal;
 	/** Stacking order of the band. Default 2147483000. */
 	zIndex?: number;
+	/** Night glass, day glass, or picked from the page background. Default `"auto"`. */
+	tone?: SweepTone;
 }
+
+/** Night glass, day glass, or picked from the page background. */
+export type SweepTone = "auto" | "night" | "day";
 
 /** The colours a sweep paints with, resolved to linear triples. */
 type Rgb = [number, number, number];
@@ -79,10 +89,14 @@ interface Renderer {
 interface Scene {
 	direction: SweepDirection;
 	colors: Rgb[];
+	day: boolean;
 }
 
 const IVORY: Rgb = [0.949, 0.945, 0.925];
 const SMOKE: Rgb = [0.063, 0.063, 0.078];
+/** Day: pale cool frost, the dark outer hairline. */
+const FROST: Rgb = [0.957, 0.959, 0.966];
+const HAIR: Rgb = [0.075, 0.08, 0.105];
 /** Highest device-pixel ratio drawn at. */
 const MAX_DPR = 2;
 const VIOLET: Rgb = parseSweepColor("violet")!;
@@ -107,6 +121,27 @@ function resolveColor(doc: Document, c: string): Rgb {
 	return VIOLET;
 }
 
+/** Day or night for the page under the sweep: its background, else its colour scheme. */
+function pageIsLight(doc: Document, win: Window): boolean {
+	for (const el of [doc.body, doc.documentElement]) {
+		if (!el) continue;
+		const bg = win.getComputedStyle(el).backgroundColor;
+		const alpha = /^rgba\(.*[,/]\s*([\d.]+)\s*\)$/.exec(bg);
+		if (!bg || bg === "transparent" || (alpha && Number(alpha[1]) < 0.5)) continue;
+		const c = resolveColor(doc, bg);
+		const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+		return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) >= 0.26;
+	}
+	const scheme = win.getComputedStyle(doc.documentElement).getPropertyValue("color-scheme");
+	if (/\bdark\b/.test(scheme) && !/\blight\b/.test(scheme)) return false;
+	if (/\blight\b/.test(scheme) && !/\bdark\b/.test(scheme)) return true;
+	try {
+		return !win.matchMedia?.("(prefers-color-scheme: dark)").matches;
+	} catch {
+		return true;
+	}
+}
+
 // ---- WebGL2 ------------------------------------------------------------------------
 
 const VERTEX = /* glsl */ `#version 300 es
@@ -127,6 +162,7 @@ uniform float uTrail[L];
 uniform vec3 uCol[L];
 uniform float uFade;
 uniform float uTime;
+uniform float uDay;          // 1: day glass
 out vec4 frag;
 
 const float PI = 3.14159265;
@@ -134,6 +170,8 @@ const float TILT = ${SWEEP_TILT.toFixed(4)};
 const float BOW = ${SWEEP_BOW.toFixed(4)};
 const vec3 SMOKE = vec3(${SMOKE.join(", ")});
 const vec3 IVORY = vec3(${IVORY.join(", ")});
+const vec3 FROST = vec3(${FROST.join(", ")});
+const vec3 HAIR = vec3(${HAIR.join(", ")});
 const float RIM_W = 1.25;     // ivory edge line, css px
 const float BEVEL = 30.0;     // thinner glass near an edge, css px
 const float GLOW_NEAR = 42.0; // light trapped behind the edge, css px
@@ -168,7 +206,32 @@ void main() {
 		float a = clamp(d * uDpr + 0.5, 0.0, 1.0);
 		if (a <= 0.0) continue;
 		vec3 c;
-		if (k < lights) {
+		if (uDay > 0.5) {
+			if (k < lights) {
+				// A sheet of light, daylit: a pale tint of the hue, clearest at its edge.
+				vec3 tint = mix(uCol[k], vec3(1.0), 0.3);
+				c = mix(tint, vec3(1.0), 0.28 * exp(-dl / 6.0));
+				c *= 0.86 + 0.14 * exp(-dl / 80.0);
+			} else {
+				// The slab in daylight: frost with a brighter upper side, fine grain,
+				// the colours laid in as tinted light behind each edge, a bright
+				// inner edge inside a dark hairline.
+				c = FROST;
+				c = mix(c, vec3(1.0), 0.4 * (1.0 - smoothstep(0.0, 0.42, q)));
+				c += (hash(floor(gl_FragCoord.xy * 0.5) + floor(uTime)) - 0.5) * 0.012;
+				vec3 front = mix(uCol[0], vec3(1.0), 0.3);
+				vec3 back = mix(uCol[max(lights - 1, 0)], vec3(1.0), 0.3);
+				if (lights > 0) {
+					c = mix(c, front, 0.5 * exp(-dl / GLOW_NEAR) + 0.1 * exp(-dl / GLOW_FAR));
+					c = mix(c, back, 0.38 * exp(-dt / GLOW_NEAR) + 0.07 * exp(-dt / GLOW_FAR));
+				}
+				float rim = 1.0 - smoothstep(RIM_W - px, RIM_W + px, d);
+				float inner = exp(-pow((d - 2.6) / 1.1, 2.0)) * 0.8;
+				c = mix(c, vec3(1.0), inner);
+				c = mix(c, HAIR, rim * 0.55);
+				a *= mix(0.9, 1.0, smoothstep(0.0, BEVEL, d));
+			}
+		} else if (k < lights) {
 			// A sheet of light: brightest at its leading edge, deepening behind it.
 			vec3 hue = uCol[k];
 			c = hue * (0.3 + 0.7 * exp(-dl / 80.0));
@@ -213,6 +276,7 @@ const UNIFORMS = [
 	"uCol",
 	"uFade",
 	"uTime",
+	"uDay",
 ] as const;
 
 function createGlRenderer(canvas: HTMLCanvasElement, scene: Scene): Renderer | null {
@@ -301,6 +365,7 @@ function createGlRenderer(canvas: HTMLCanvasElement, scene: Scene): Renderer | n
 			g.uniform3fv(loc.uCol, cols);
 			g.uniform1f(loc.uFade, fade);
 			g.uniform1f(loc.uTime, time % 1000);
+			g.uniform1f(loc.uDay, scene.day ? 1 : 0);
 			g.drawArrays(g.TRIANGLES, 0, 3);
 		},
 		dispose() {
@@ -374,13 +439,14 @@ function create2dRenderer(canvas: HTMLCanvasElement, scene: Scene): Renderer | n
 				if (k < n) {
 					const hue = scene.colors[k] ?? VIOLET;
 					const g = fromEdge(lead, 140, -1);
-					g.addColorStop(0, css(hue));
-					g.addColorStop(1, css(hue.map((v) => v * 0.55) as Rgb));
+					const tint = scene.day ? (hue.map((v) => v * 0.7 + 0.3) as Rgb) : hue;
+					g.addColorStop(0, css(tint));
+					g.addColorStop(1, css(tint.map((v) => v * (scene.day ? 0.86 : 0.55)) as Rgb));
 					ctx.fillStyle = g;
 					ctx.fill();
 					continue;
 				}
-				ctx.fillStyle = css(SMOKE);
+				ctx.fillStyle = css(scene.day ? FROST : SMOKE);
 				ctx.fill();
 				ctx.save();
 				ctx.clip();
@@ -401,7 +467,7 @@ function create2dRenderer(canvas: HTMLCanvasElement, scene: Scene): Renderer | n
 					ctx.fillRect(0, 0, w, h);
 				}
 				ctx.restore();
-				ctx.strokeStyle = css(IVORY, 0.9);
+				ctx.strokeStyle = scene.day ? css(HAIR, 0.55) : css(IVORY, 0.9);
 				ctx.lineWidth = 1.5;
 				for (const e of [lead, trail]) {
 					if (e > -SWEEP_MARGIN && e < 1 + SWEEP_MARGIN) {
@@ -479,7 +545,8 @@ async function play(doc: Document, o: SmokedSweepOptions): Promise<void> {
 	const reduced = reducedMotion(win);
 	const timing = sweepTiming(o.duration);
 	const colors = sweepColors(o.colors).map((c) => resolveColor(doc, c));
-	const scene: Scene = { direction: sweepDirection(o.direction), colors };
+	const day = o.tone === "day" || (o.tone !== "night" && pageIsLight(doc, win));
+	const scene: Scene = { direction: sweepDirection(o.direction), colors, day };
 	const lights = colors.length;
 
 	let canvas = doc.createElement("canvas");
