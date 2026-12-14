@@ -679,6 +679,12 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 			title: "Glow Hues",
 			description: "The six house hues as press light.",
 		},
+		{
+			name: "Tone",
+			title: "Tone",
+			description:
+				"Night and day glass on one page: on the default tone, auto, each card reads what is behind it and takes the tone that fits.",
+		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
 	"smoked-accordion": [
