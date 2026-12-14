@@ -73,6 +73,7 @@
 		smokedSelectPour,
 		smokedSelectRetract,
 		smokedSelectRide,
+		smokedSelectClip,
 		smokedSelectSide,
 		type SmokedSelectBox,
 		type SmokedSelectFrame,
@@ -239,7 +240,15 @@
 		if (!mounted) {
 			const r = ref?.getBoundingClientRect();
 			placedSide = r
-				? smokedSelectSide({ top: r.top, bottom: r.bottom }, window.innerHeight, listHeight, side)
+				? smokedSelectSide(
+						{ top: r.top, bottom: r.bottom },
+						window.innerHeight,
+						listHeight,
+						side,
+						undefined,
+						undefined,
+						smokedSelectClip(host)
+					)
 				: side;
 		}
 		open = true;

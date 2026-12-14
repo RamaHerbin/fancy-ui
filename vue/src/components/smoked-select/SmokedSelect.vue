@@ -76,6 +76,7 @@ import {
 	smokedSelectPour,
 	smokedSelectRetract,
 	smokedSelectRide,
+	smokedSelectClip,
 	smokedSelectSide,
 	type SmokedSelectBox,
 	type SmokedSelectFrame,
@@ -267,7 +268,10 @@ function openList(edge: "first" | "last"): void {
 					{ top: r.top, bottom: r.bottom },
 					window.innerHeight,
 					listHeight.value,
-					side
+					side,
+					undefined,
+					undefined,
+					smokedSelectClip(hostRef.value)
 				)
 			: side;
 	}

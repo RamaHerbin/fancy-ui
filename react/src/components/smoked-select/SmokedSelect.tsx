@@ -31,6 +31,7 @@ import {
 	smokedSelectPour,
 	smokedSelectRetract,
 	smokedSelectRide,
+	smokedSelectClip,
 	smokedSelectSide,
 	type SmokedSelectAlign,
 	type SmokedSelectBox,
@@ -492,7 +493,10 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 								{ top: r.top, bottom: r.bottom },
 								window.innerHeight,
 								l.listHeight,
-								l.side
+								l.side,
+								undefined,
+								undefined,
+								smokedSelectClip(hostRef.current)
 							)
 						: l.side
 				);

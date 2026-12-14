@@ -159,25 +159,70 @@ export function smokedSelectListHeight(
 	return Math.max(Math.min(h, maxHeight), 0);
 }
 
+/** A vertical span in viewport px. */
+export interface SmokedSelectSpan {
+	top: number;
+	bottom: number;
+}
+
 /**
  * Which side of the button the list opens on: the preferred side when it
  * fits, the other side when only that fits, otherwise the side with more room.
+ *
+ * `clip` is the span of the ancestors that clip their overflow (see
+ * `smokedSelectClip`); the list is not portalled, so it is cut at their
+ * edges. Room counts inside both the viewport and the clip. When neither side
+ * fits there, a side the clip alone leaves room on wins: the page can still
+ * scroll the list into view, but nothing brings back what a clipping box cuts
+ * off (on a short phone viewport this is the usual case).
  */
 export function smokedSelectSide(
-	trigger: { top: number; bottom: number },
+	trigger: SmokedSelectSpan,
 	viewportHeight: number,
 	listHeight: number,
 	preferred: SmokedSelectSide = "bottom",
 	gap = SMOKED_SELECT_GAP,
-	margin = SMOKED_SELECT_VIEWPORT_MARGIN
+	margin = SMOKED_SELECT_VIEWPORT_MARGIN,
+	clip: SmokedSelectSpan | null = null
 ): SmokedSelectSide {
-	const below = viewportHeight - trigger.bottom - gap - margin;
-	const above = trigger.top - gap - margin;
-	const room = { bottom: below, top: above };
+	const lo = clip ? Math.max(margin, clip.top) : margin;
+	const hi = clip ? Math.min(viewportHeight - margin, clip.bottom) : viewportHeight - margin;
+	const room = { bottom: hi - trigger.bottom - gap, top: trigger.top - gap - lo };
 	const other: SmokedSelectSide = preferred === "bottom" ? "top" : "bottom";
 	if (room[preferred] >= listHeight) return preferred;
 	if (room[other] >= listHeight) return other;
+	if (clip) {
+		const inClip = {
+			bottom: clip.bottom - trigger.bottom - gap,
+			top: trigger.top - gap - clip.top,
+		};
+		if (inClip[preferred] >= listHeight) return preferred;
+		if (inClip[other] >= listHeight) return other;
+	}
 	return room[other] > room[preferred] ? other : preferred;
+}
+
+/**
+ * The span the list can paint in without being cut: the intersection of the
+ * ancestors of `el` that clip their overflow (any `overflow-y` but
+ * `visible`), in viewport px; `null` when none does.
+ */
+export function smokedSelectClip(el: Element | null | undefined): SmokedSelectSpan | null {
+	if (!el || typeof getComputedStyle !== "function") return null;
+	let top = -Infinity;
+	let bottom = Infinity;
+	const root = el.ownerDocument?.documentElement;
+	for (
+		let n = el.parentElement;
+		n && n !== root && n !== el.ownerDocument?.body;
+		n = n.parentElement
+	) {
+		if (getComputedStyle(n).overflowY === "visible") continue;
+		const r = n.getBoundingClientRect();
+		top = Math.max(top, r.top);
+		bottom = Math.min(bottom, r.bottom);
+	}
+	return top === -Infinity && bottom === Infinity ? null : { top, bottom };
 }
 
 export interface SmokedSelectGeometry {

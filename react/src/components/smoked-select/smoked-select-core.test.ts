@@ -14,6 +14,7 @@ import {
 	smokedSelectRide,
 	smokedSelectSeed,
 	smokedSelectSettleTime,
+	smokedSelectClip,
 	smokedSelectSide,
 	smokedSelectSnapTime,
 	smokedSelectSpring,
@@ -79,6 +80,52 @@ describe("smokedSelectSide", () => {
 	it("takes the roomier side when neither fits", () => {
 		expect(smokedSelectSide({ top: 150, bottom: 194 }, 300, 280)).toBe("top");
 		expect(smokedSelectSide({ top: 100, bottom: 144 }, 300, 280)).toBe("bottom");
+	});
+
+	it("counts room inside a clipping ancestor, not only the viewport", () => {
+		// Room below in the viewport, but the card clips 60 px under the button.
+		const card = { top: 0, bottom: 204 };
+		expect(
+			smokedSelectSide({ top: 300, bottom: 344 }, 800, 200, "bottom", 8, 8, { top: 0, bottom: 400 })
+		).toBe("top");
+		expect(smokedSelectSide({ top: 150, bottom: 194 }, 800, 100, "bottom", 8, 8, card)).toBe("top");
+	});
+
+	it("on a short viewport, never opens toward a clip edge that would cut the list", () => {
+		// Phone: the button sits low in the viewport (little room below on screen),
+		// in a card whose top edge is just above it and whose bottom runs off screen.
+		// The viewport favours the top, but the card would cut the list there for
+		// good; below, the page can scroll it into view.
+		const trigger = { top: 620, bottom: 664 };
+		expect(smokedSelectSide(trigger, 839, 192)).toBe("top");
+		expect(smokedSelectSide(trigger, 839, 192, "bottom", 8, 8, { top: 560, bottom: 1200 })).toBe(
+			"bottom"
+		);
+	});
+});
+
+describe("smokedSelectClip", () => {
+	it("intersects the ancestors that clip their overflow", () => {
+		const outer = document.createElement("div");
+		const inner = document.createElement("div");
+		const leaf = document.createElement("button");
+		outer.style.overflow = "hidden";
+		inner.style.overflowY = "auto";
+		inner.append(leaf);
+		outer.append(inner);
+		document.body.append(outer);
+		outer.getBoundingClientRect = () => ({ top: 10, bottom: 500 }) as DOMRect;
+		inner.getBoundingClientRect = () => ({ top: 40, bottom: 600 }) as DOMRect;
+		expect(smokedSelectClip(leaf)).toEqual({ top: 40, bottom: 500 });
+		outer.remove();
+	});
+
+	it("is null with no clipping ancestor or no element", () => {
+		const leaf = document.createElement("button");
+		document.body.append(leaf);
+		expect(smokedSelectClip(leaf)).toBeNull();
+		expect(smokedSelectClip(null)).toBeNull();
+		leaf.remove();
 	});
 });
 
