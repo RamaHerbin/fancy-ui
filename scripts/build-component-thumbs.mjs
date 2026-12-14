@@ -40,7 +40,12 @@ import { existsSync, mkdirSync, readdirSync, statSync, rmSync, writeFileSync } f
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadRegistry } from "./lib/load-registry.mjs";
-import { applyPointerHint, encodeWebp, newCaptureContext } from "./lib/stage-capture.mjs";
+import {
+	applyPointerHint,
+	applyPressHint,
+	encodeWebp,
+	newCaptureContext,
+} from "./lib/stage-capture.mjs";
 import { THUMB_HINTS } from "./lib/thumb-hints.mjs";
 import { isNearUniform } from "./lib/thumb-uniformity.mjs";
 
@@ -59,7 +64,8 @@ const QUALITY_LADDER = [0.78, 0.7, 0.6, 0.5];
 const DEFAULT_DELAY = 1600;
 const CONCURRENCY = 4;
 
-// Per-slug capture tweaks (delay, hover, sweep, stage, skip) live in
+// Per-slug capture tweaks (delay, hover, sweep, stage, skip, press, freezeAt,
+// settle, pin) live in
 // scripts/lib/thumb-hints.mjs, shared with the preview-health sweep.
 
 function parseArgs(argv) {
@@ -142,6 +148,7 @@ async function capture(page, encoder, base, slug) {
 		}
 	});
 
+	await applyPressHint(page, stage, hint);
 	await applyPointerHint(page, stage, hint);
 
 	const png = await stage.screenshot({ type: "png", animations: "allow" });

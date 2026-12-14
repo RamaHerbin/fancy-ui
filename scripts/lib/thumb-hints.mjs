@@ -13,7 +13,20 @@
  *   skip   -- leave the slug to the fallback tile (thumbnails only; the
  *             sweep still probes it)
  *
- * @typedef {{ delay?: number, hover?: [number, number], sweep?: boolean, stage?: number, skip?: boolean }} ThumbHint
+ * For effects that only exist while they run or once something fires
+ * (thumbnails only; the preview-health sweep ignores these):
+ *
+ *   press    -- names of buttons in the stage to click, in order, right
+ *               before the capture
+ *   freezeAt -- stop the page clock (`performance.now`) this many ms after
+ *               the first frame that follows the last press: an animation
+ *               timed on it holds that frame
+ *   settle   -- ms to wait after the presses (default 900)
+ *   pin      -- selector of a viewport-fixed overlay (a portalled toaster)
+ *               to move onto the stage, its bottom edge and centre on the
+ *               stage's, so the stage capture shows it
+ *
+ * @typedef {{ delay?: number, hover?: [number, number], sweep?: boolean, stage?: number, skip?: boolean, press?: string[], freezeAt?: number, settle?: number, pin?: string }} ThumbHint
  */
 
 /** @type {Readonly<Record<string, ThumbHint>>} */
@@ -34,10 +47,17 @@ export const THUMB_HINTS = {
 	// Scroll-driven: a still capture of the hero or example stage shows only the
 	// first node's caption on an empty rail, so keep the fallback tile instead.
 	"story-thread": { skip: true },
-	// The sweep only exists while it runs and the toaster is empty until a toast
-	// fires: at rest both stages show plain buttons, so keep the fallback tile.
-	"smoked-sweep": { skip: true },
-	"smoked-toast": { skip: true },
+	// The sweep only exists while it runs: start it and hold the band mid-cover.
+	"smoked-sweep": { press: ["Next page"], freezeAt: 240, settle: 800 },
+	// The toaster is empty until a toast fires and sits in the viewport corner:
+	// fire two, bring the stack onto the stage and rest the pointer on it so
+	// it opens.
+	"smoked-toast": {
+		press: ["Save draft", "Publish"],
+		settle: 1200,
+		pin: ".fancy-smoked-toaster",
+		hover: [0.5, 0.88],
+	},
 	"flickering-grid": { stage: 1 },
 	"bg-falling-stars": { stage: 1 },
 	"border-beam": { stage: 1 },
