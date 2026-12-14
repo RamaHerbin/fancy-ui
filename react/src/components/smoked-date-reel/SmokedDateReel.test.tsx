@@ -332,4 +332,19 @@ describe("SmokedDateReel", () => {
 		render(<SmokedDateReel ref={ref} value="2026-03-09" />);
 		expect(ref.current?.getAttribute("role")).toBe("group");
 	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(
+			<SmokedDateReel tone={"auto"} value="2026-03-09" locale="en-US" />
+		);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<SmokedDateReel tone={"day"} value="2026-03-09" locale="en-US" />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<SmokedDateReel tone={"night"} value="2026-03-09" locale="en-US" />);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
+	});
 });

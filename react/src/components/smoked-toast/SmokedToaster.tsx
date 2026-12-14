@@ -21,6 +21,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import { createSpring, stepSpring, type GlassSpring } from "../../internals/glass/glass-spring.js";
 import {
@@ -69,6 +70,11 @@ export interface SmokedToasterProps {
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 	 */
 	backdrop?: GlassBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Glow hue per variant, merged over the defaults. */
 	glows?: Partial<Record<SmokedToastVariant, string>>;
 	/** Additional CSS classes on the toaster box. */
@@ -184,6 +190,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 		label = "Notifications",
 		closeLabel = "Dismiss",
 		backdrop = "page",
+		tone = "auto",
 		glows,
 		className = "",
 	},
@@ -238,7 +245,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 
 	// Long-lived closures (timers, document listeners) read the latest values here.
 	const live = useLiveRef({ expanded, fromBottom, reduced, host, pinned, glows });
-	const initRef = useLiveRef({ backdrop, reduced });
+	const initRef = useLiveRef({ tone, backdrop, reduced });
 
 	// ---- live regions (same contract as Toaster) ---------------------------------
 
@@ -580,6 +587,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 			host,
 			canvas,
 			backdrop: init.backdrop,
+			tone: init.tone,
 			union: UNION,
 			reducedMotion: init.reduced,
 		});
@@ -595,8 +603,8 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 	}, [host, canvas, initRef, st]);
 
 	useEffect(() => {
-		view?.update({ backdrop, reducedMotion: reduced });
-	}, [view, backdrop, reduced]);
+		view?.update({ tone, backdrop, reducedMotion: reduced });
+	}, [view, tone, backdrop, reduced]);
 
 	// Re-lay out on any change of the list, the expansion or the anchor.
 	useEffect(() => {
@@ -769,6 +777,7 @@ export const SmokedToaster = forwardRef<HTMLDivElement, SmokedToasterProps>(func
 								className
 							)}
 							data-glass-host=""
+							data-glass-tone={tone === "auto" ? undefined : tone}
 							data-position={position}
 							data-expanded={expanded ? "true" : "false"}
 							onPointerOver={() => setHovered(true)}

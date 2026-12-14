@@ -23,7 +23,10 @@ export const SmokedDialogDescription = forwardRef<
 			{...rest}
 			ref={ref}
 			id={ctx.descriptionId}
-			className={cn("text-[13.5px] leading-relaxed text-pretty text-[#f2f1ec]/72", className)}
+			className={cn(
+				"text-[13.5px] leading-relaxed text-pretty text-[color:light-dark(color-mix(in_oklab,#17171c_84%,transparent),color-mix(in_oklab,#f2f1ec_72%,transparent))]",
+				className
+			)}
 		>
 			{children}
 		</p>

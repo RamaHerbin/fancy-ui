@@ -17,6 +17,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassShapeSpec,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import {
@@ -47,6 +48,7 @@ export interface SmokedLayerOptions {
 	offset: number;
 	glow: string;
 	backdrop: GlassBackdrop;
+	tone: GlassTone;
 	reducedMotion: boolean;
 	/** Prefix of the CSS variables the placement is written to on the root. */
 	cssPrefix: string;
@@ -92,6 +94,7 @@ export function useSmokedLayer(options: SmokedLayerOptions): SmokedLayer {
 		offset,
 		glow,
 		backdrop,
+		tone,
 		reducedMotion,
 		cssPrefix,
 		panelRadius,
@@ -296,7 +299,7 @@ export function useSmokedLayer(options: SmokedLayerOptions): SmokedLayer {
 		neck: GlassShape | null;
 	}>({ trigger: null, triggerAt: "", panel: null, neck: null });
 
-	const init = useLiveRef({ backdrop, reducedMotion, offset });
+	const init = useLiveRef({ backdrop, tone, reducedMotion, offset });
 
 	// One view per mount. The engine keeps its context across detach, so Strict
 	// Mode's attach, detach, attach ends with exactly one live view.
@@ -309,6 +312,7 @@ export function useSmokedLayer(options: SmokedLayerOptions): SmokedLayer {
 			host,
 			canvas,
 			backdrop: i.backdrop,
+			tone: i.tone,
 			reducedMotion: i.reducedMotion,
 			union: smokedPopoverUnion(i.offset),
 		});
@@ -322,8 +326,8 @@ export function useSmokedLayer(options: SmokedLayerOptions): SmokedLayer {
 	}, [init]);
 
 	useEffect(() => {
-		view?.update({ backdrop, reducedMotion, union: smokedPopoverUnion(offset) });
-	}, [view, backdrop, reducedMotion, offset]);
+		view?.update({ tone, backdrop, reducedMotion, union: smokedPopoverUnion(offset) });
+	}, [view, tone, backdrop, reducedMotion, offset]);
 
 	// Trigger, neck and panel: three bodies; the union rounds the neck into both ends.
 	useEffect(() => {

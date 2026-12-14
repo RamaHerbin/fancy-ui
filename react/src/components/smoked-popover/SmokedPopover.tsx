@@ -5,7 +5,7 @@ import { useComposedRefs } from "../../internals/dom/use-composed-refs.js";
 import { useEventCallback } from "../../internals/dom/use-event-callback.js";
 import { useReducedMotion } from "../../internals/motion/media-query.js";
 import { useFancyId } from "../../internals/use-id.js";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type { SmokedPopoverAlign, SmokedPopoverSide } from "./smoked-popover-core.js";
 import { smokedPopoverContext, type SmokedPopoverContext } from "./types.js";
 import { useControllable } from "./use-controllable.js";
@@ -43,6 +43,11 @@ export interface SmokedPopoverProps extends Omit<
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 	 */
 	backdrop?: SmokedPopoverBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** A `SmokedPopoverTrigger` and a `SmokedPopoverContent`. */
 	children?: ReactNode;
 	/** Additional CSS classes on the root (raise its `z-index` here if a later sibling paints over the panel). */
@@ -68,6 +73,7 @@ export const SmokedPopover = forwardRef<HTMLDivElement, SmokedPopoverProps>(func
 		dismissible = true,
 		glow = "violet",
 		backdrop = "none",
+		tone = "auto",
 		children,
 		className = "",
 		style,
@@ -89,6 +95,7 @@ export const SmokedPopover = forwardRef<HTMLDivElement, SmokedPopoverProps>(func
 		offset,
 		glow,
 		backdrop,
+		tone,
 		reducedMotion,
 		cssPrefix: "fancy-smoked-popover",
 		panelRadius: PANEL_RADIUS,
@@ -128,6 +135,7 @@ export const SmokedPopover = forwardRef<HTMLDivElement, SmokedPopoverProps>(func
 				ref={layer.hostRef}
 				className="fancy-smoked-popover-host"
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				data-side={layer.placement?.side ?? side}
 				data-mounted={layer.mounted ? "" : undefined}
 				data-placed={layer.layout ? "" : undefined}

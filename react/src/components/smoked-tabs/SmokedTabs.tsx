@@ -10,6 +10,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import {
 	SMOKED_TABS_LENS_DAMPING,
@@ -52,6 +53,11 @@ export interface SmokedTabsProps extends Omit<
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
 	 */
 	backdrop?: SmokedTabsBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes on the tablist. Set the corner radius here (`rounded-*`). */
 	className?: string;
 }
@@ -97,6 +103,7 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 		label,
 		glow = "violet",
 		backdrop = "none",
+		tone = "auto",
 		className = "",
 		onKeyDown,
 		onBlur,
@@ -131,7 +138,7 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 			? focusIndex
 			: smokedTabsTabStop(options, value);
 
-	const initRef = useLiveRef({ backdrop, glow, reducedMotion });
+	const initRef = useLiveRef({ tone, backdrop, glow, reducedMotion });
 
 	const tabs = useCallback((): HTMLButtonElement[] => {
 		const host = hostRef.current;
@@ -149,6 +156,7 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 			host,
 			canvas,
 			backdrop: init.backdrop,
+			tone: init.tone,
 			reducedMotion: init.reducedMotion,
 			smoke: GLASS_SMOKE,
 			frost: GLASS_FROST,
@@ -185,8 +193,8 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 	}, [initRef]);
 
 	useEffect(() => {
-		view?.update({ backdrop, reducedMotion });
-	}, [view, backdrop, reducedMotion]);
+		view?.update({ tone, backdrop, reducedMotion });
+	}, [view, tone, backdrop, reducedMotion]);
 
 	useEffect(() => {
 		trackRef.current?.update({ glow });
@@ -293,6 +301,7 @@ export const SmokedTabs = forwardRef<HTMLDivElement, SmokedTabsProps>(function S
 				className
 			)}
 			data-glass-host=""
+			data-glass-tone={tone === "auto" ? undefined : tone}
 			data-activation={activation}
 			onKeyDown={handleKeyDown}
 			onBlur={handleBlur}

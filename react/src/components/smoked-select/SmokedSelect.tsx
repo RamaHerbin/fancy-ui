@@ -20,6 +20,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import { SPRING_MAX_DT } from "../../internals/glass/glass-spring.js";
 import {
@@ -73,6 +74,11 @@ export interface SmokedSelectOwnProps {
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 	 */
 	backdrop?: SmokedSelectBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Accessible name of the button and the list, for a control with no visible label. */
 	label?: string;
 	/** Element id of the button. Overridden by a surrounding FormField's own `controlId`. */
@@ -131,6 +137,7 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 			required = false,
 			glow = "violet",
 			backdrop = "none",
+			tone = "auto",
 			label,
 			id,
 			className = "",
@@ -216,6 +223,7 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 		const listHeight = smokedSelectListHeight(options.length);
 
 		const live = useLiveRef({
+			tone,
 			backdrop,
 			reducedMotion,
 			glow,
@@ -554,6 +562,7 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 				host,
 				canvas,
 				backdrop: init.backdrop,
+				tone: init.tone,
 				reducedMotion: init.reducedMotion,
 			});
 			if (!v) return;
@@ -578,8 +587,8 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 		}, [live, syncTriggerNow]);
 
 		useEffect(() => {
-			view?.update({ backdrop, reducedMotion });
-		}, [view, backdrop, reducedMotion]);
+			view?.update({ tone, backdrop, reducedMotion });
+		}, [view, tone, backdrop, reducedMotion]);
 
 		useEffect(() => {
 			syncTriggerNow();
@@ -745,6 +754,7 @@ export const SmokedSelect = forwardRef<HTMLButtonElement, SmokedSelectProps>(
 					ref={hostRef}
 					className="fancy-smoked-select-host"
 					data-glass-host=""
+					data-glass-tone={tone === "auto" ? undefined : tone}
 					data-side={placedSide}
 					data-align={align}
 					data-mounted={mounted ? "" : undefined}

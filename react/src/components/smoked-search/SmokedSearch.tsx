@@ -20,6 +20,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import {
 	SMOKED_SEARCH_LENS_DAMPING,
@@ -81,6 +82,11 @@ export interface SmokedSearchOwnProps {
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 	 */
 	backdrop?: SmokedSearchBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Accessible name, for a field with no visible label next to it. */
 	label?: string;
 	/** Native `name` of the text field, read on form submission (the query is submitted). */
@@ -131,6 +137,7 @@ export const SmokedSearch = forwardRef<HTMLInputElement, SmokedSearchProps>(
 			debounceMs = 0,
 			glow = "violet",
 			backdrop = "none",
+			tone = "auto",
 			label,
 			name,
 			id,
@@ -224,6 +231,7 @@ export const SmokedSearch = forwardRef<HTMLInputElement, SmokedSearchProps>(
 
 		const reducedMotion = useReducedMotion();
 		const live = useLiveRef({
+			tone,
 			backdrop,
 			reducedMotion,
 			mounted,
@@ -351,6 +359,7 @@ export const SmokedSearch = forwardRef<HTMLInputElement, SmokedSearchProps>(
 				host,
 				canvas,
 				backdrop: init.backdrop,
+				tone: init.tone,
 				reducedMotion: init.reducedMotion,
 			});
 			if (!v) return;
@@ -369,8 +378,8 @@ export const SmokedSearch = forwardRef<HTMLInputElement, SmokedSearchProps>(
 		}, [live]);
 
 		useEffect(() => {
-			view?.update({ backdrop, reducedMotion });
-		}, [view, backdrop, reducedMotion]);
+			view?.update({ tone, backdrop, reducedMotion });
+		}, [view, tone, backdrop, reducedMotion]);
 
 		/** Glass boxes from what is measured now: the host width, the field height, the panel height. */
 		const measureLayout = useCallback(
@@ -631,6 +640,7 @@ export const SmokedSearch = forwardRef<HTMLInputElement, SmokedSearchProps>(
 					ref={hostRef}
 					className="fancy-smoked-search-host"
 					data-glass-host=""
+					data-glass-tone={tone === "auto" ? undefined : tone}
 					data-side={side}
 					data-mounted={mounted ? "" : undefined}
 					data-disabled={effectiveDisabled ? "" : undefined}

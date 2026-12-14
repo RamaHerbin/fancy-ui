@@ -334,4 +334,17 @@ describe("SmokedGroup", () => {
 		expect(b.hasAttribute("data-glass-overflow")).toBe(true);
 		expect(b.hasAttribute("tabindex")).toBe(false);
 	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(<Harness tone={"auto"} />);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<Harness tone={"day"} />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<Harness tone={"night"} />);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
+	});
 });

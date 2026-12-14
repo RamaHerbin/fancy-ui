@@ -16,6 +16,7 @@ import {
 	resolveGlassHue,
 	type GlassBackdropProvider,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import { createSpring, snapSpring, stepSpring } from "../../internals/glass/glass-spring.js";
@@ -38,8 +39,8 @@ import "./smoked-slider.css";
 const TRACK_FREQUENCY = 60;
 /** While held, the thumb follows the pointer this tightly: fast, never past it. */
 const HELD_SPRING = [16, 1] as const;
-/** The fill is a touch lighter than flat smoke where the track is empty. */
-const GROOVE = "rgb(242 241 236 / 0.09)";
+/** Where the track is empty the fill is a touch lighter than flat smoke (by day, darker than frost). */
+const GROOVE = { night: "rgb(242 241 236 / 0.09)", day: "rgb(23 23 28 / 0.08)" } as const;
 /** How far above and below the track the fill is painted, CSS px. */
 const FILL_BLEED = 18;
 /** Keys that move the value: the lens swells while one is held. */
@@ -69,6 +70,11 @@ interface SmokedSliderOwnProps {
 	showValue?: boolean;
 	/** Colour of the fill under the glass: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Blocks dragging and keyboard interaction. Overridden by a surrounding FormField. */
 	disabled?: boolean;
 	/** Element id. Overridden by a surrounding FormField's own `controlId`. */
@@ -114,6 +120,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 		step = 1,
 		showValue = false,
 		glow = "violet",
+		tone = "auto",
 		disabled = false,
 		id,
 		name,
@@ -226,6 +233,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 		glowRgb,
 		glowColor,
 		held,
+		tone,
 		reducedMotion,
 		disabled: effectiveDisabled,
 	});
@@ -270,9 +278,10 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 
 		// The fill, painted where it sits under the glass so the lens bends it.
 		const fill: GlassBackdropProvider = {
-			paint(target, rect, scale) {
+			paint(target, rect, scale, view) {
 				const x = target.getContext("2d");
 				if (!x || width <= 0) return false;
+				const groove = GROOVE[view?.tone ?? "night"];
 				const { glowRgb: rgb, glowColor: color } = live.current;
 				const hr = host.getBoundingClientRect();
 				const ox = hr.left + window.scrollX - rect.x;
@@ -294,7 +303,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 				g.addColorStop(0, `rgb(${rgb} / 0.6)`);
 				g.addColorStop(1, color);
 				const band = (top: number, height: number) => {
-					x.fillStyle = GROOVE;
+					x.fillStyle = groove;
 					x.fillRect(t.x - FILL_BLEED, top, t.width + 2 * FILL_BLEED, height);
 					if (f.width <= 0.5) return;
 					x.fillStyle = g;
@@ -375,6 +384,8 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 		cx.target = centreOf(live.current.fraction);
 		snapSpring(cx);
 		const v = attachGlass({
+			tone: live.current.tone,
+			toneFrom: "page",
 			host,
 			canvas,
 			backdrop: fill,
@@ -445,8 +456,8 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 	}, [live]);
 
 	useEffect(() => {
-		view?.update({ reducedMotion });
-	}, [view, reducedMotion]);
+		view?.update({ tone, reducedMotion });
+	}, [view, tone, reducedMotion]);
 
 	useEffect(() => {
 		if (view) apiRef.current?.glowChanged(glow);
@@ -533,6 +544,7 @@ export const SmokedSlider = forwardRef<HTMLInputElement, SmokedSliderProps>(func
 				ref={hostRef}
 				className="fancy-smoked-slider"
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				onPointerEnter={() => {
 					if (!effectiveDisabled) apiRef.current?.hoverLens(true);
 				}}

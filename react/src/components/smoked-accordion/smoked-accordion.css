@@ -1,7 +1,32 @@
 /* Anchored on the root class: the Svelte compiler scoped these rules, plain CSS
    would leak them into every consumer element sharing a class name. */
+/* Tone colours as light-dark(day, night). A glass host's data-glass-tone
+   sets its color-scheme, so they follow the tone the engine resolved; before
+   that (server, first frame, no WebGL2) they follow the page's colour scheme. */
 .fancy-smoked-accordion {
-	color: #f2f1ec;
+	--sg-edge-14: light-dark(rgb(23 23 28 / 0.12), rgb(242 241 236 / 0.14));
+	--sg-edge-top-12: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.12));
+	--sg-edge-top-18: light-dark(rgb(255 255 255 / 0.85), rgb(242 241 236 / 0.18));
+	--sg-ink: light-dark(#17171c, #f2f1ec);
+	--sg-ink-62: light-dark(rgb(23 23 28 / 0.76), rgb(242 241 236 / 0.62));
+	--sg-line-06: light-dark(rgb(23 23 28 / 0.06), rgb(242 241 236 / 0.06));
+	--sg-ring: light-dark(#17171c, #f2f1ec);
+	--sg-line-08: light-dark(rgb(23 23 28 / 0.08), rgb(242 241 236 / 0.08));
+	--sg-shadow-50: light-dark(rgb(22 24 36 / 0.16), rgb(0 0 0 / 0.5));
+	--sg-sheen-05: light-dark(rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.05));
+	--sg-surface-84: light-dark(rgb(248 248 246 / 0.74), rgb(16 16 20 / 0.84));
+}
+
+[data-glass-host][data-glass-tone="night"] {
+	color-scheme: dark;
+}
+
+[data-glass-host][data-glass-tone="day"] {
+	color-scheme: light;
+}
+
+.fancy-smoked-accordion {
+	color: var(--sg-ink);
 }
 
 /* The engine draws into a canvas larger than the host by the shadow bleed
@@ -42,7 +67,7 @@
 	top: 0;
 	inset-inline: 20px;
 	height: 1px;
-	background: rgb(242 241 236 / 0.08);
+	background: var(--sg-line-08);
 	pointer-events: none;
 }
 
@@ -50,11 +75,10 @@
    Each run of closed items is one slab; an open item is a tile of its own. */
 .fancy-smoked-accordion:not([data-glass="on"]) > [data-smoked-accordion-item],
 .fancy-smoked-accordion > [data-smoked-accordion-item][data-glass-overflow] {
-	background:
-		linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 40%), rgb(16 16 20 / 0.84);
+	background: linear-gradient(180deg, var(--sg-sheen-05), transparent 40%), var(--sg-surface-84);
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.12),
-		inset 0 0 0 1px rgb(242 241 236 / 0.12);
+		inset 0 1px 0 var(--sg-edge-top-12),
+		inset 0 0 0 1px var(--sg-edge-top-12);
 	-webkit-backdrop-filter: blur(12px) saturate(140%);
 	backdrop-filter: blur(12px) saturate(140%);
 }
@@ -76,9 +100,9 @@
 
 .fancy-smoked-accordion:not([data-glass="on"]) > [data-smoked-accordion-item][data-state="open"] {
 	box-shadow:
-		inset 0 1px 0 rgb(242 241 236 / 0.18),
-		inset 0 0 0 1px rgb(242 241 236 / 0.14),
-		0 10px 28px -10px rgb(0 0 0 / 0.5);
+		inset 0 1px 0 var(--sg-edge-top-18),
+		inset 0 0 0 1px var(--sg-edge-14),
+		0 10px 28px -10px var(--sg-shadow-50);
 }
 
 .fancy-smoked-accordion:not([data-glass="on"]) > .fancy-smoked-accordion-canvas {
@@ -112,7 +136,7 @@
 	position: absolute;
 	inset: 5px;
 	border-radius: 13px;
-	background: rgb(242 241 236 / 0.06);
+	background: var(--sg-line-06);
 	opacity: 0;
 	transition: opacity var(--ft-duration-fast, 150ms)
 		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
@@ -126,7 +150,7 @@
 }
 
 .fancy-smoked-accordion .fancy-smoked-accordion-chevron {
-	color: rgb(242 241 236 / 0.62);
+	color: var(--sg-ink-62);
 	transition:
 		transform var(--ft-duration-base, 300ms) var(--ft-ease-out, cubic-bezier(0.16, 1, 0.3, 1)),
 		color var(--ft-duration-fast, 150ms) var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
@@ -136,20 +160,20 @@
 	.fancy-smoked-accordion-trigger[data-state="open"]
 	.fancy-smoked-accordion-chevron {
 	transform: rotate(180deg);
-	color: #f2f1ec;
+	color: var(--sg-ink);
 }
 
 @media (hover: hover) and (pointer: fine) {
 	.fancy-smoked-accordion
 		.fancy-smoked-accordion-trigger:hover:not(:disabled)
 		.fancy-smoked-accordion-chevron {
-		color: #f2f1ec;
+		color: var(--sg-ink);
 	}
 }
 
 /* The ring sits inside the tile, where it is always over dark glass. */
 .fancy-smoked-accordion .fancy-smoked-accordion-trigger:focus-visible {
-	outline: 2px solid #f2f1ec;
+	outline: 2px solid var(--sg-ring);
 	outline-offset: -5px;
 }
 
@@ -160,6 +184,10 @@
 }
 
 /* ---- content ---- */
+/* Body text as light-dark(day, night), on the glass host's colour scheme. */
+.fancy-smoked-accordion-content {
+	--sg-ink-72: light-dark(rgb(23 23 28 / 0.84), rgb(242 241 236 / 0.72));
+}
 
 /* The text arrives once its tile has room: a short rise and fade, after a
    beat, while the glass grows around it. */

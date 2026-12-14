@@ -3,5 +3,6 @@ export type {
 	SmokedGlassProps,
 	SmokedGlassBackdrop,
 	SmokedGlassRefresh,
+	SmokedGlassTone,
 	SmokedGlassHandle,
 } from "./SmokedGlass.js";

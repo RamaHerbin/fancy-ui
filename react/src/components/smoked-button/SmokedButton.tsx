@@ -14,6 +14,7 @@ import {
 	attachGlass,
 	type GlassBackdrop,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import "./smoked-button.css";
@@ -25,6 +26,11 @@ interface OwnProps {
 	size?: SmokedButtonSize;
 	/** Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/**
 	 * What the glass shows through: `"none"` (flat smoke), an `<img>` or `<canvas>` on the
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
@@ -66,6 +72,7 @@ export const SmokedButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sm
 		{
 			size = "md",
 			glow = "violet",
+			tone = "auto",
 			backdrop = "none",
 			pull = true,
 			href,
@@ -90,7 +97,7 @@ export const SmokedButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sm
 		const inert = disabled || loading;
 
 		// Mount-time values are read through a ref, so no prop can rebuild the engine.
-		const initRef = useLiveRef({ backdrop, glow, pull, inert, reducedMotion });
+		const initRef = useLiveRef({ backdrop, glow, tone, pull, inert, reducedMotion });
 
 		// One view, one body shape on the button itself. Re-runs only when the
 		// element changes (a button becoming a link). Strict Mode's attach,
@@ -103,6 +110,7 @@ export const SmokedButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sm
 				canvas,
 				inner,
 				backdrop: init.backdrop,
+				tone: init.tone,
 				reducedMotion: init.reducedMotion,
 			});
 			if (!v) return;
@@ -125,8 +133,8 @@ export const SmokedButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sm
 		}, [host, canvas, inner, initRef]);
 
 		useEffect(() => {
-			view?.update({ backdrop, reducedMotion });
-		}, [view, backdrop, reducedMotion]);
+			view?.update({ tone, backdrop, reducedMotion });
+		}, [view, tone, backdrop, reducedMotion]);
 
 		useEffect(() => {
 			if (!shape) return;
@@ -185,6 +193,7 @@ export const SmokedButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sm
 					aria-disabled={inert ? "true" : anchorRest["aria-disabled"]}
 					aria-busy={loading ? "true" : undefined}
 					data-glass-host=""
+					data-glass-tone={tone === "auto" ? undefined : tone}
 					data-size={size}
 					data-loading={loading ? "" : undefined}
 					data-disabled={disabled ? "" : undefined}
@@ -206,6 +215,7 @@ export const SmokedButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Sm
 				aria-disabled={loading ? "true" : buttonRest["aria-disabled"]}
 				aria-busy={loading ? "true" : undefined}
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				data-size={size}
 				data-loading={loading ? "" : undefined}
 				data-disabled={disabled ? "" : undefined}

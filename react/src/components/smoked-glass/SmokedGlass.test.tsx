@@ -173,4 +173,17 @@ describe("SmokedGlass", () => {
 		unmount();
 		expect(attach.mock.calls.length).toBe(view.detach.mock.calls.length);
 	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(<SmokedGlass tone={"auto"} />);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<SmokedGlass tone={"day"} />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<SmokedGlass tone={"night"} />);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
+	});
 });

@@ -45,13 +45,14 @@ interface HarnessProps {
 	titled?: boolean;
 	keepOpen?: boolean;
 	onOpenChange?: (open: boolean) => void;
+	tone?: "auto" | "night" | "day";
 }
 
-function Harness({ titled = true, keepOpen = false, ...root }: HarnessProps) {
+function Harness({ titled = true, keepOpen = false, tone, ...root }: HarnessProps) {
 	return (
 		<SmokedDialog {...root}>
 			<SmokedDialogTrigger>Open</SmokedDialogTrigger>
-			<SmokedDialogContent>
+			<SmokedDialogContent tone={tone}>
 				{titled ? (
 					<>
 						<SmokedDialogTitle>Delete the board?</SmokedDialogTitle>
@@ -282,5 +283,20 @@ describe("SmokedDialog", () => {
 			/SmokedDialogTitle must be placed inside a SmokedDialog/
 		);
 		spy.mockRestore();
+	});
+
+	it("passes the tone to the pane's engine and the fixed tone to its host", () => {
+		const { rerender } = render(<Harness tone="auto" />);
+		openIt();
+		const paneCall = () =>
+			attach.mock.calls.find((c) =>
+				(c[0] as { host: HTMLElement }).host.classList.contains("fancy-smoked-dialog")
+			);
+		expect(paneCall()![0]).toMatchObject({ tone: "auto" });
+		const host = document.querySelector<HTMLElement>(".fancy-smoked-dialog")!;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<Harness tone="day" />);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
 	});
 });

@@ -10,6 +10,7 @@ import {
 	resolveGlassHue,
 	type GlassBackdropProvider,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import {
@@ -83,6 +84,11 @@ export interface SmokedDateReelProps extends Omit<
 	required?: boolean;
 	/** Light of the lens: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes on the outer group. */
 	className?: string;
 }
@@ -168,6 +174,7 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 			name,
 			required = false,
 			glow = "violet",
+			tone = "auto",
 			className,
 			style,
 			...rest
@@ -439,7 +446,7 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 
 		// One view per mount: a body and a lens. The engine keeps its context across
 		// detach, so Strict Mode's attach, detach, attach ends with one live view.
-		const initRef = useLiveRef({ glow, reduced });
+		const initRef = useLiveRef({ glow, tone, reduced });
 		useEffect(() => {
 			const host = hostRef.current;
 			const canvas = canvasRef.current;
@@ -474,6 +481,8 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 				},
 			};
 			const v = attachGlass({
+				tone: initRef.current.tone,
+				toneFrom: "page",
 				host,
 				canvas,
 				inner,
@@ -519,8 +528,8 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 		}, []);
 
 		useEffect(() => {
-			viewRef.current?.update({ reducedMotion: reduced });
-		}, [reduced]);
+			viewRef.current?.update({ tone, reducedMotion: reduced });
+		}, [tone, reduced]);
 
 		useEffect(() => {
 			lensRef.current?.update({ glow });
@@ -771,7 +780,12 @@ export const SmokedDateReel = forwardRef<HTMLDivElement, SmokedDateReelProps>(
 				data-disabled={disabled ? "" : undefined}
 				style={{ ...style, "--fancy-smoked-date-reel-glow": `rgb(${glowRgb})` } as CSSProperties}
 			>
-				<div ref={hostRef} className="fancy-smoked-date-reel-glass" data-glass-host="">
+				<div
+					ref={hostRef}
+					className="fancy-smoked-date-reel-glass"
+					data-glass-host=""
+					data-glass-tone={tone === "auto" ? undefined : tone}
+				>
 					<canvas
 						ref={canvasRef}
 						className="fancy-smoked-date-reel-canvas"

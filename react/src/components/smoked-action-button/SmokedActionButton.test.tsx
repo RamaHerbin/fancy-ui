@@ -367,4 +367,19 @@ describe("SmokedActionButton", () => {
 		expect(ref.current!.getAttribute("title")).toBe("Save it");
 		expect(container.querySelector(".fancy-smoked-action")!.classList.contains("ms-2")).toBe(true);
 	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(
+			<SmokedActionButton tone={"auto"}>Save</SmokedActionButton>
+		);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<SmokedActionButton tone={"day"}>Save</SmokedActionButton>);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<SmokedActionButton tone={"night"}>Save</SmokedActionButton>);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
+	});
 });

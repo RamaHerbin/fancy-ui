@@ -401,4 +401,19 @@ describe("SmokedSearch", () => {
 		type(input, "li");
 		expect(options().filter((o) => o.hasAttribute("data-selected"))).toEqual([]);
 	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(
+			<SmokedSearch tone={"auto"} items={items} label="City" />
+		);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<SmokedSearch tone={"day"} items={items} label="City" />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<SmokedSearch tone={"night"} items={items} label="City" />);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
+	});
 });

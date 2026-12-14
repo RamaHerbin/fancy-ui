@@ -1,5 +1,5 @@
 import { createInternalContext } from "../../internals/dom/context.js";
-import type { GlassBackdrop } from "../../internals/glass/glass-engine.js";
+import type { GlassBackdrop, GlassTone } from "../../internals/glass/glass-engine.js";
 import type { MenuFocusState } from "../../internals/menu.js";
 import type { SmokedPopoverBox, SmokedPopoverSide } from "../smoked-popover/smoked-popover-core.js";
 import type { SmokedMenuSubSide } from "./smoked-menu-core.js";
@@ -22,6 +22,8 @@ export interface SmokedMenuRootContext {
 	readonly glow: string;
 	/** What every level's glass shows through. */
 	readonly backdrop: GlassBackdrop;
+	/** Night, day or auto, for every level's glass. */
+	readonly tone: GlassTone;
 	/** Which end to focus once the content mounts. */
 	readonly focusEdge: "first" | "last";
 	readonly triggerBox: SmokedPopoverBox | null;
@@ -45,6 +47,8 @@ export interface SmokedMenuLevel {
 	readonly glow: string;
 	/** What this level's glass shows through. */
 	readonly backdrop: GlassBackdrop;
+	/** Night, day or auto, for this level's glass. */
+	readonly tone: GlassTone;
 	/** The panel element of this level. */
 	readonly panel: HTMLElement | null;
 	/** Closes the whole menu. */

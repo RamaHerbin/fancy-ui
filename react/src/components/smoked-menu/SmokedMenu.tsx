@@ -9,6 +9,7 @@ import type {
 	GlassBackdrop,
 	GlassShape,
 	GlassShapeSpec,
+	GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import type {
 	SmokedPopoverAlign,
@@ -56,6 +57,11 @@ export interface SmokedMenuProps extends Omit<
 	glow?: string;
 	/** What the glass shows through, as for SmokedGlass. */
 	backdrop?: SmokedMenuBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** A `SmokedMenuTrigger` and a `SmokedMenuContent`. */
 	children?: ReactNode;
 	/** Additional CSS classes on the root (raise its `z-index` here if a later sibling paints over the menu). */
@@ -81,6 +87,7 @@ export const SmokedMenu = forwardRef<HTMLDivElement, SmokedMenuProps>(function S
 		loop = true,
 		glow = "violet",
 		backdrop = "none",
+		tone = "auto",
 		children,
 		className = "",
 		style,
@@ -126,6 +133,7 @@ export const SmokedMenu = forwardRef<HTMLDivElement, SmokedMenuProps>(function S
 		offset,
 		glow,
 		backdrop,
+		tone,
 		reducedMotion,
 		cssPrefix: "fancy-smoked-menu",
 		panelRadius: SMOKED_MENU_RADIUS,
@@ -204,6 +212,7 @@ export const SmokedMenu = forwardRef<HTMLDivElement, SmokedMenuProps>(function S
 		loop,
 		glow,
 		backdrop,
+		tone,
 		focusEdge: focusEdge.current,
 		triggerBox: layout?.trigger ?? null,
 		panelBox: layout?.panel ?? null,
@@ -227,6 +236,7 @@ export const SmokedMenu = forwardRef<HTMLDivElement, SmokedMenuProps>(function S
 				ref={layer.hostRef}
 				className="fancy-smoked-menu-host"
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				data-side={layer.placement?.side ?? side}
 				data-mounted={layer.mounted ? "" : undefined}
 				data-placed={layer.layout ? "" : undefined}

@@ -11,6 +11,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import {
 	memberRects,
@@ -60,6 +61,11 @@ export interface SmokedGroupProps extends Omit<
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
 	 */
 	backdrop?: GlassBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes. Set the corner radius here (`rounded-*`). */
 	className?: string;
 	/** The `SmokedGroupItem`s. */
@@ -94,6 +100,7 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 		size = "md",
 		glow = "violet",
 		backdrop = "none",
+		tone = "auto",
 		className = "",
 		children,
 		onKeyDown,
@@ -238,7 +245,7 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 		}
 	});
 
-	const initRef = useLiveRef({ backdrop, reducedMotion });
+	const initRef = useLiveRef({ tone, backdrop, reducedMotion });
 
 	useEffect(() => {
 		if (!host || !canvas || !inner) return;
@@ -250,6 +257,7 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 			canvas,
 			inner,
 			backdrop: init.backdrop,
+			tone: init.tone,
 			union: 0,
 			reducedMotion: init.reducedMotion,
 		});
@@ -338,8 +346,8 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 	}, [view, inner, layout]);
 
 	useEffect(() => {
-		view?.update({ backdrop, reducedMotion });
-	}, [view, backdrop, reducedMotion]);
+		view?.update({ tone, backdrop, reducedMotion });
+	}, [view, tone, backdrop, reducedMotion]);
 
 	// Pending relays die with the group.
 	useEffect(() => {
@@ -385,6 +393,7 @@ export const SmokedGroup = forwardRef<HTMLDivElement, SmokedGroupProps>(function
 				data-orientation={orientation}
 				data-size={size}
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				onKeyDown={handleKeyDown}
 			>
 				<canvas

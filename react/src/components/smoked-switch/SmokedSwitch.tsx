@@ -16,6 +16,7 @@ import {
 	attachGlass,
 	resolveGlassHue,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import { createSpring, snapSpring, stepSpring } from "../../internals/glass/glass-spring.js";
@@ -50,6 +51,11 @@ interface SmokedSwitchOwnProps {
 	size?: SmokedSwitchSize;
 	/** Light colour of the track while on: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Blocks interaction; excluded from form submission. Overridden by a surrounding FormField. */
 	disabled?: boolean;
 	/** Native `required`. Overridden by a surrounding FormField. */
@@ -101,6 +107,7 @@ export const SmokedSwitch = forwardRef<HTMLInputElement, SmokedSwitchProps>(func
 		onCheckedChange,
 		size = "md",
 		glow = "violet",
+		tone = "auto",
 		disabled = false,
 		required = false,
 		id,
@@ -153,7 +160,14 @@ export const SmokedSwitch = forwardRef<HTMLInputElement, SmokedSwitchProps>(func
 
 	// Mount-time and per-frame values are read through a ref, so no prop can
 	// rebuild the view.
-	const live = useLiveRef({ checked, metrics, glow, reducedMotion, disabled: effectiveDisabled });
+	const live = useLiveRef({
+		checked,
+		metrics,
+		glow,
+		tone,
+		reducedMotion,
+		disabled: effectiveDisabled,
+	});
 
 	// One view per mount: the track as a body, the knob as a lens. Both are
 	// anchored on the decorative canvas, which takes no pointer events, so the
@@ -164,7 +178,12 @@ export const SmokedSwitch = forwardRef<HTMLInputElement, SmokedSwitchProps>(func
 		const host = hostRef.current;
 		const canvas = canvasRef.current;
 		if (!host || !canvas) return;
-		const v = attachGlass({ host, canvas, reducedMotion: live.current.reducedMotion });
+		const v = attachGlass({
+			tone: live.current.tone,
+			host,
+			canvas,
+			reducedMotion: live.current.reducedMotion,
+		});
 		if (!v) return;
 		const pos = posRef.current!;
 		let rtl = getComputedStyle(host).direction === "rtl";
@@ -344,8 +363,8 @@ export const SmokedSwitch = forwardRef<HTMLInputElement, SmokedSwitchProps>(func
 	}, [live]);
 
 	useEffect(() => {
-		view?.update({ reducedMotion });
-	}, [view, reducedMotion]);
+		view?.update({ tone, reducedMotion });
+	}, [view, tone, reducedMotion]);
 
 	useEffect(() => {
 		if (view) apiRef.current?.setGlow(glow);
@@ -450,6 +469,7 @@ export const SmokedSwitch = forwardRef<HTMLInputElement, SmokedSwitchProps>(func
 				ref={hostRef}
 				className="fancy-smoked-switch"
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				data-size={size}
 				data-state={checked ? "checked" : "unchecked"}
 			>

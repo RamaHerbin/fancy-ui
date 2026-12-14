@@ -7,6 +7,7 @@ import { useMediaQuery, useReducedMotion } from "../../internals/motion/media-qu
 import {
 	attachGlass,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import { BADGE_DRIFT, BADGE_SHADOW, badgeBand, badgeHue } from "./smoked-badge-core.js";
@@ -17,6 +18,11 @@ export type SmokedBadgeSize = "sm" | "md";
 export interface SmokedBadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, "className"> {
 	/** Colour of the band of light: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Compact (`sm`, 20 px) or regular (`md`, 24 px). */
 	size?: SmokedBadgeSize;
 	/** Let the band drift through the glass. `false` holds it still, off centre. */
@@ -40,7 +46,16 @@ const SIZES: Record<SmokedBadgeSize, string> = {
  * first frame, a CSS glass with a CSS band shows instead.
  */
 export const SmokedBadge = forwardRef<HTMLSpanElement, SmokedBadgeProps>(function SmokedBadge(
-	{ glow = "violet", size = "md", flow = true, speed = 1, className = "", children, ...rest },
+	{
+		glow = "violet",
+		tone = "auto",
+		size = "md",
+		flow = true,
+		speed = 1,
+		className = "",
+		children,
+		...rest
+	},
 	forwardedRef
 ) {
 	const hostRef = useRef<HTMLSpanElement | null>(null);
@@ -59,7 +74,7 @@ export const SmokedBadge = forwardRef<HTMLSpanElement, SmokedBadgeProps>(functio
 	const period = `${(1 / (band.drift || BADGE_DRIFT) / 2).toFixed(2)}s`;
 
 	// Mount-time values are read through a ref, so no prop can rebuild the engine.
-	const initRef = useLiveRef({ glow, band, reducedMotion });
+	const initRef = useLiveRef({ glow, tone, band, reducedMotion });
 
 	// One view, one still body shape on the badge: no swell, no press, only the band.
 	useEffect(() => {
@@ -73,6 +88,7 @@ export const SmokedBadge = forwardRef<HTMLSpanElement, SmokedBadgeProps>(functio
 			canvas,
 			inner,
 			backdrop: "none",
+			tone: init.tone,
 			shadow: BADGE_SHADOW,
 			reducedMotion: init.reducedMotion,
 		});
@@ -97,8 +113,8 @@ export const SmokedBadge = forwardRef<HTMLSpanElement, SmokedBadgeProps>(functio
 	}, [initRef]);
 
 	useEffect(() => {
-		view?.update({ reducedMotion });
-	}, [view, reducedMotion]);
+		view?.update({ tone, reducedMotion });
+	}, [view, tone, reducedMotion]);
 
 	const { band: bandLevel, drift } = band;
 	useEffect(() => {
@@ -120,6 +136,7 @@ export const SmokedBadge = forwardRef<HTMLSpanElement, SmokedBadgeProps>(functio
 				className
 			)}
 			data-glass-host=""
+			data-glass-tone={tone === "auto" ? undefined : tone}
 			data-size={size}
 			data-flow={drift > 0 ? "" : undefined}
 		>

@@ -70,6 +70,7 @@ function Harness(props: {
 	onValueChange?: (value: string) => void;
 	dir?: "ltr" | "rtl";
 	glow?: string;
+	tone?: "auto" | "night" | "day";
 }) {
 	const { onSelect, onCheckedChange, onValueChange, dir, ...root } = props;
 	return (
@@ -436,5 +437,18 @@ describe("SmokedMenu", () => {
 			</StrictMode>
 		);
 		expect(view.detach.mock.calls.length).toBe(attach.mock.calls.length - 1);
+	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(<Harness tone={"auto"} />);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<Harness tone={"day"} />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<Harness tone={"night"} />);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
 	});
 });

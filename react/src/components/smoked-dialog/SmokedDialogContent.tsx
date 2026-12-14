@@ -17,6 +17,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import { SPRING_MAX_DT } from "../../internals/glass/glass-spring.js";
 import { useSmokedDialogContext } from "./context.js";
@@ -51,6 +52,11 @@ export interface SmokedDialogContentProps extends Omit<
 	 * provider object.
 	 */
 	backdrop?: SmokedDialogBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes on the glass pane (width, padding, radius). */
 	className?: string;
 }
@@ -62,7 +68,15 @@ export interface SmokedDialogContentProps extends Omit<
  */
 export const SmokedDialogContent = forwardRef<HTMLDivElement, SmokedDialogContentProps>(
 	function SmokedDialogContent(
-		{ initialFocus = null, glow = "violet", backdrop = "page", className = "", children, ...rest },
+		{
+			initialFocus = null,
+			glow = "violet",
+			backdrop = "page",
+			tone = "auto",
+			className = "",
+			children,
+			...rest
+		},
 		forwardedRef
 	) {
 		const ctx = useSmokedDialogContext("SmokedDialogContent");
@@ -97,7 +111,7 @@ export const SmokedDialogContent = forwardRef<HTMLDivElement, SmokedDialogConten
 		const animationsRef = useRef<Animation[]>([]);
 		const exitTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 		const landRafRef = useRef(0);
-		const live = useLiveRef({ backdrop, glow, reducedMotion, panel });
+		const live = useLiveRef({ tone, backdrop, glow, reducedMotion, panel });
 
 		function stopMotion(): void {
 			for (const a of animationsRef.current) a.cancel();
@@ -268,6 +282,7 @@ export const SmokedDialogContent = forwardRef<HTMLDivElement, SmokedDialogConten
 				canvas,
 				inner,
 				backdrop: init.backdrop,
+				tone: init.tone,
 				reducedMotion: init.reducedMotion,
 			});
 			if (!v) return;
@@ -290,8 +305,8 @@ export const SmokedDialogContent = forwardRef<HTMLDivElement, SmokedDialogConten
 		}, [host, canvas, inner, live]);
 
 		useEffect(() => {
-			view?.update({ backdrop, reducedMotion });
-		}, [view, backdrop, reducedMotion]);
+			view?.update({ tone, backdrop, reducedMotion });
+		}, [view, tone, backdrop, reducedMotion]);
 
 		useEffect(() => {
 			shapeRef.current?.update({ glow });
@@ -322,6 +337,7 @@ export const SmokedDialogContent = forwardRef<HTMLDivElement, SmokedDialogConten
 							className
 						)}
 						data-glass-host=""
+						data-glass-tone={tone === "auto" ? undefined : tone}
 					>
 						<canvas
 							ref={canvasRef}

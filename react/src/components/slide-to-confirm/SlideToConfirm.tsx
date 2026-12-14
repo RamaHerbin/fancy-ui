@@ -8,6 +8,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import {
 	createSpring,
@@ -77,6 +78,11 @@ export interface SlideToConfirmProps extends Omit<
 	 * page (sampled where it sits), a detached image/canvas/bitmap, or a provider object.
 	 */
 	backdrop?: SlideToConfirmBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes on the track. Set the width and corner radius here. */
 	className?: string;
 }
@@ -124,6 +130,7 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 			disabled = false,
 			glow = "violet",
 			backdrop = "none",
+			tone = "auto",
 			className = "",
 			...rest
 		},
@@ -161,7 +168,7 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 
 		// Mount-time values and the latest render's closures, for code that
 		// outlives a render (timers, the frame loop, the resize observer).
-		const initRef = useLiveRef({ backdrop, glow, reducedMotion });
+		const initRef = useLiveRef({ tone, backdrop, glow, reducedMotion });
 		const live = useLiveRef({ reducedMotion, onConfirm, submitOnConfirm, disabled });
 		const loopRef = useRef<(now: number) => void>(() => {});
 		const disarmRef = useRef<() => void>(() => {});
@@ -495,6 +502,7 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 				host,
 				canvas,
 				backdrop: init.backdrop,
+				tone: init.tone,
 				reducedMotion: init.reducedMotion,
 				smoke: GLASS_SMOKE,
 				frost: GLASS_FROST,
@@ -534,8 +542,8 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 		}, [initRef]);
 
 		useEffect(() => {
-			view?.update({ backdrop, reducedMotion });
-		}, [view, backdrop, reducedMotion]);
+			view?.update({ tone, backdrop, reducedMotion });
+		}, [view, tone, backdrop, reducedMotion]);
 
 		useEffect(() => {
 			lensRef.current?.update({ glow });
@@ -592,6 +600,7 @@ export const SlideToConfirm = forwardRef<SlideToConfirmHandle, SlideToConfirmPro
 					className
 				)}
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				data-state={phase}
 				data-disabled={disabled ? "" : undefined}
 			>

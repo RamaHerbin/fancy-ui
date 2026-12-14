@@ -8,6 +8,7 @@ import {
 	attachGlass,
 	GLASS_UNION_RADIUS,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import {
@@ -55,6 +56,11 @@ interface OwnProps {
 	resetAfter?: number;
 	/** Light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Height (36 / 44 / 56 px), padding and type size. */
 	size?: SmokedActionButtonSize;
 	/** Native disabled. */
@@ -109,6 +115,7 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 			errorLabel = "Failed",
 			resetAfter = 1800,
 			glow = "violet",
+			tone = "auto",
 			size = "md",
 			disabled = false,
 			icon,
@@ -160,7 +167,7 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 			reducedMotion,
 			forcedColors,
 		});
-		const initRef = useLiveRef({ glow, disabled, reducedMotion });
+		const initRef = useLiveRef({ glow, tone, disabled, reducedMotion });
 
 		// ---- the droplet -----------------------------------------------------------------
 
@@ -311,6 +318,7 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 				canvas,
 				inner,
 				backdrop: "none",
+				tone: init.tone,
 				reducedMotion: init.reducedMotion,
 			});
 			if (!v) return;
@@ -338,8 +346,8 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 		}, [initRef, stopDroplet]);
 
 		useEffect(() => {
-			view?.update({ reducedMotion });
-		}, [view, reducedMotion]);
+			view?.update({ tone, reducedMotion });
+		}, [view, tone, reducedMotion]);
 
 		// Under reduced motion there is no droplet: the glass holds a still light
 		// while the action runs instead.
@@ -438,6 +446,7 @@ export const SmokedActionButton = forwardRef<HTMLButtonElement, SmokedActionButt
 				ref={hostRef}
 				className={cn("fancy-smoked-action relative isolate inline-flex align-middle", className)}
 				data-glass-host=""
+				data-glass-tone={tone === "auto" ? undefined : tone}
 				data-size={size}
 				data-state={core.phase}
 			>

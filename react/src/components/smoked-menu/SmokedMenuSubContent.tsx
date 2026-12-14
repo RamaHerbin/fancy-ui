@@ -106,6 +106,7 @@ function Layer({
 			live: sub.live,
 			glow: parent.glow,
 			backdrop: parent.backdrop,
+			tone: parent.tone,
 			panel,
 			closeAll: parent.closeAll,
 			setActive(el) {
@@ -117,7 +118,7 @@ function Layer({
 			},
 			...subs,
 		}),
-		[focus, sub.live, parent.glow, parent.backdrop, parent.closeAll, panel, subs]
+		[focus, sub.live, parent.glow, parent.backdrop, parent.tone, parent.closeAll, panel, subs]
 	);
 
 	// ---- placement ---------------------------------------------------------------
@@ -199,7 +200,7 @@ function Layer({
 		panel: null,
 		lens: null,
 	});
-	const init = useLiveRef({ backdrop: parent.backdrop, reducedMotion });
+	const init = useLiveRef({ backdrop: parent.backdrop, tone: parent.tone, reducedMotion });
 
 	useEffect(() => {
 		if (!host || !canvas) return;
@@ -208,6 +209,7 @@ function Layer({
 			host,
 			canvas,
 			backdrop: i.backdrop,
+			tone: i.tone,
 			reducedMotion: i.reducedMotion,
 		});
 		if (!v) return;
@@ -220,8 +222,8 @@ function Layer({
 	}, [host, canvas, init]);
 
 	useEffect(() => {
-		view?.update({ backdrop: parent.backdrop, reducedMotion });
-	}, [view, parent.backdrop, reducedMotion]);
+		view?.update({ tone: parent.tone, backdrop: parent.backdrop, reducedMotion });
+	}, [view, parent.tone, parent.backdrop, reducedMotion]);
 
 	// The panel pours out of the row that opened it and draws back into it.
 	useEffect(() => {
@@ -322,6 +324,7 @@ function Layer({
 					ref={setHost}
 					className="fancy-smoked-menu-sub-host"
 					data-glass-host=""
+					data-glass-tone={parent.tone === "auto" ? undefined : parent.tone}
 					data-side={sub.side}
 					data-placed={placement ? "" : undefined}
 				>

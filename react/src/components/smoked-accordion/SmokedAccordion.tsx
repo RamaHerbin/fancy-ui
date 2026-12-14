@@ -13,6 +13,7 @@ import {
 	type GlassShape,
 	type GlassShapeSpec,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import { createSpring, stepSpring, type GlassSpring } from "../../internals/glass/glass-spring.js";
 import {
@@ -78,6 +79,11 @@ export interface SmokedAccordionProps extends Omit<
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 	 */
 	backdrop?: GlassBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes. Set the tile corner radius here (`rounded-*`). */
 	className?: string;
 	/** The `SmokedAccordionItem`s. */
@@ -131,6 +137,7 @@ export const SmokedAccordion = forwardRef<HTMLDivElement, SmokedAccordionProps>(
 			headingLevel = 3,
 			glow = "violet",
 			backdrop = "none",
+			tone = "auto",
 			className = "",
 			children,
 			...rest
@@ -177,7 +184,7 @@ export const SmokedAccordion = forwardRef<HTMLDivElement, SmokedAccordionProps>(
 		}, [overflow, ordered]);
 
 		// Mount-time values are read through a ref, so no prop can rebuild the engine.
-		const initRef = useLiveRef({ backdrop, reduced });
+		const initRef = useLiveRef({ tone, backdrop, reduced });
 
 		// ---- context ------------------------------------------------------------
 
@@ -376,6 +383,7 @@ export const SmokedAccordion = forwardRef<HTMLDivElement, SmokedAccordionProps>(
 				host,
 				canvas,
 				backdrop: init.backdrop,
+				tone: init.tone,
 				union: 0,
 				reducedMotion: init.reduced,
 			});
@@ -445,8 +453,8 @@ export const SmokedAccordion = forwardRef<HTMLDivElement, SmokedAccordionProps>(
 		}, [ordered, layout]);
 
 		useEffect(() => {
-			view?.update({ backdrop, reducedMotion: reduced });
-		}, [view, backdrop, reduced]);
+			view?.update({ tone, backdrop, reducedMotion: reduced });
+		}, [view, tone, backdrop, reduced]);
 
 		useEffect(() => {
 			if (reduced) layout(false);
@@ -472,6 +480,7 @@ export const SmokedAccordion = forwardRef<HTMLDivElement, SmokedAccordionProps>(
 					)}
 					data-smoked-accordion=""
 					data-glass-host=""
+					data-glass-tone={tone === "auto" ? undefined : tone}
 					data-disabled={disabled ? "" : undefined}
 				>
 					<canvas

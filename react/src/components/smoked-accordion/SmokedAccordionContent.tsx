@@ -63,7 +63,7 @@ export const SmokedAccordionContent = forwardRef<HTMLDivElement, SmokedAccordion
 			>
 				<div
 					className={cn(
-						"fancy-smoked-accordion-body px-5 pb-5 text-sm leading-relaxed text-[rgb(242_241_236/0.72)]",
+						"fancy-smoked-accordion-body px-5 pb-5 text-sm leading-relaxed text-[color:var(--sg-ink-72)]",
 						className
 					)}
 				>

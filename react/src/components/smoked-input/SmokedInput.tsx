@@ -18,6 +18,7 @@ import {
 	type GlassBackdrop,
 	type GlassShape,
 	type GlassView,
+	type GlassTone,
 } from "../../internals/glass/glass-engine.js";
 import {
 	SMOKED_INPUT_DROP_DAMPING,
@@ -70,6 +71,11 @@ export interface SmokedInputOwnProps {
 	 * it), an `<img>` or `<canvas>` on the page, a detached image/canvas/bitmap, or a provider.
 	 */
 	backdrop?: SmokedInputBackdrop;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Additional CSS classes on the glass field (not the bare `<input>`). */
 	className?: string;
 }
@@ -111,6 +117,7 @@ export const SmokedInput = forwardRef<HTMLInputElement, SmokedInputProps>(functi
 		label,
 		glow = "violet",
 		backdrop = "none",
+		tone = "auto",
 		className = "",
 		autoComplete: autoCompleteAttr,
 		readOnly: readOnlyAttr,
@@ -158,7 +165,7 @@ export const SmokedInput = forwardRef<HTMLInputElement, SmokedInputProps>(functi
 	const [shaking, setShaking] = useState(false);
 
 	const reducedMotion = useReducedMotion();
-	const live = useLiveRef({ backdrop, glow, effectiveDisabled, reducedMotion });
+	const live = useLiveRef({ tone, backdrop, glow, effectiveDisabled, reducedMotion });
 
 	/** The rim brightens while the field is hovered or focused. */
 	const syncRim = useCallback((): void => {
@@ -177,6 +184,7 @@ export const SmokedInput = forwardRef<HTMLInputElement, SmokedInputProps>(functi
 			host,
 			canvas,
 			backdrop: init.backdrop,
+			tone: init.tone,
 			reducedMotion: init.reducedMotion,
 		});
 		if (!v) return;
@@ -233,8 +241,8 @@ export const SmokedInput = forwardRef<HTMLInputElement, SmokedInputProps>(functi
 	}, [live, syncRim]);
 
 	useEffect(() => {
-		view?.update({ backdrop, reducedMotion });
-	}, [view, backdrop, reducedMotion]);
+		view?.update({ tone, backdrop, reducedMotion });
+	}, [view, tone, backdrop, reducedMotion]);
 
 	useEffect(() => {
 		if (!view) return;
@@ -366,6 +374,7 @@ export const SmokedInput = forwardRef<HTMLInputElement, SmokedInputProps>(functi
 				className
 			)}
 			data-glass-host=""
+			data-glass-tone={tone === "auto" ? undefined : tone}
 			data-clearable={clearable ? "" : undefined}
 			data-invalid={effectiveInvalid ? "" : undefined}
 			data-disabled={effectiveDisabled ? "" : undefined}

@@ -72,12 +72,13 @@ function Panel({
 			live: root.open,
 			glow: root.glow,
 			backdrop: root.backdrop,
+			tone: root.tone,
 			panel,
 			closeAll: root.close,
 			setActive: root.setActive,
 			...subs,
 		}),
-		[focus, root.open, root.glow, root.backdrop, panel, root.close, root.setActive, subs]
+		[focus, root.open, root.glow, root.backdrop, root.tone, panel, root.close, root.setActive, subs]
 	);
 
 	// Focus the first (or last) item once the items have registered. A menu reopened

@@ -11,12 +11,14 @@ import {
 	type GlassBackdrop,
 	type GlassRefresh,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import "./smoked-glass.css";
 
 export type SmokedGlassBackdrop = GlassBackdrop;
 export type SmokedGlassRefresh = GlassRefresh;
+export type SmokedGlassTone = GlassTone;
 
 /** What `handleRef` receives: the method that repaints the backdrop on demand. */
 export interface SmokedGlassHandle {
@@ -25,7 +27,10 @@ export interface SmokedGlassHandle {
 }
 
 export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "className"> {
-	/** Smoke over what is behind the glass, 0..1. Ivory text keeps 4.5:1 whatever you set. */
+	/**
+	 * Smoke over what is behind the glass, 0..1 (by day, the frost). Text keeps 4.5:1 whatever
+	 * you set.
+	 */
 	smoke?: number;
 	/** How much the backdrop is frosted (blurred), 0..1. */
 	frost?: number;
@@ -43,6 +48,12 @@ export interface SmokedGlassProps extends Omit<HTMLAttributes<HTMLDivElement>, "
 	 * 8 times a second (`"live"`), or only when you call `refreshBackdrop()` (`"manual"`).
 	 */
 	refresh?: SmokedGlassRefresh;
+	/**
+	 * `"night"`: smoked dark glass, ivory text. `"day"`: pale frosted glass, dark text. `"auto"`:
+	 * picked from what is behind the glass (the backdrop, or the page colour), again when the
+	 * theme changes. The resolved tone is on the root as `data-glass-tone`.
+	 */
+	tone?: SmokedGlassTone;
 	/**
 	 * Receives `{ refreshBackdrop() }`, the counterpart of the Svelte component's exposed method.
 	 * `ref` stays the root element.
@@ -73,6 +84,7 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 		glow = "violet",
 		backdrop = "none",
 		refresh = "settle",
+		tone = "auto",
 		interactive = false,
 		className = "",
 		children,
@@ -96,7 +108,16 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 	useImperativeHandle(handleRef, () => ({ refreshBackdrop: () => viewRef.current?.refresh() }), []);
 
 	// Mount-time values are read through a ref, so no prop can rebuild the engine.
-	const initRef = useLiveRef({ backdrop, refresh, smoke, frost, glow, interactive, reducedMotion });
+	const initRef = useLiveRef({
+		backdrop,
+		refresh,
+		smoke,
+		frost,
+		tone,
+		glow,
+		interactive,
+		reducedMotion,
+	});
 
 	// One view per mount. The engine keeps its context across detach, so Strict
 	// Mode's attach, detach, attach ends with exactly one live view.
@@ -114,6 +135,7 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 			refresh: init.refresh,
 			smoke: init.smoke,
 			frost: init.frost,
+			tone: init.tone,
 			reducedMotion: init.reducedMotion,
 		});
 		if (!v) return;
@@ -135,8 +157,8 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 	}, [initRef]);
 
 	useEffect(() => {
-		view?.update({ backdrop, refresh, smoke, frost, reducedMotion });
-	}, [view, backdrop, refresh, smoke, frost, reducedMotion]);
+		view?.update({ backdrop, refresh, smoke, frost, tone, reducedMotion });
+	}, [view, backdrop, refresh, smoke, frost, tone, reducedMotion]);
 
 	useEffect(() => {
 		shape?.update({ glow, swell: interactive, press: interactive });
@@ -148,6 +170,7 @@ export const SmokedGlass = forwardRef<HTMLDivElement, SmokedGlassProps>(function
 			{...rest}
 			className={cn("fancy-smoked-glass relative isolate rounded-[20px]", className)}
 			data-glass-host=""
+			data-glass-tone={tone === "auto" ? undefined : tone}
 		>
 			<canvas
 				ref={canvasRef}

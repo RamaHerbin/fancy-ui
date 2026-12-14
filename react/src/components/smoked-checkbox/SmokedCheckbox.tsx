@@ -19,6 +19,7 @@ import {
 	attachGlass,
 	resolveGlassHue,
 	type GlassShape,
+	type GlassTone,
 	type GlassView,
 } from "../../internals/glass/glass-engine.js";
 import "./smoked-checkbox.css";
@@ -48,6 +49,11 @@ interface SmokedCheckboxOwnProps {
 	invalid?: boolean;
 	/** Light colour of the cap while checked: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or a `#hex`. */
 	glow?: string;
+	/**
+	 * `"night"` (smoked dark glass, ivory text), `"day"` (pale frosted glass, dark text), or
+	 * `"auto"`: picked from what is behind the glass, again when the theme changes.
+	 */
+	tone?: GlassTone;
 	/** Blocks interaction; excluded from form submission. Overridden by a surrounding FormField. */
 	disabled?: boolean;
 	/** Native `required`. Overridden by a surrounding FormField. */
@@ -91,6 +97,7 @@ export const SmokedCheckbox = forwardRef<HTMLInputElement, SmokedCheckboxProps>(
 			onCheckedChange,
 			invalid = false,
 			glow = "violet",
+			tone = "auto",
 			disabled = false,
 			required = false,
 			id,
@@ -145,7 +152,7 @@ export const SmokedCheckbox = forwardRef<HTMLInputElement, SmokedCheckboxProps>(
 		capRef.current = cap;
 		const pressedRef = useRef(false);
 		const reducedMotion = useReducedMotion();
-		const init = useLiveRef({ glow, reducedMotion });
+		const init = useLiveRef({ glow, tone, reducedMotion });
 
 		// No HTML attribute reflects `indeterminate`: assign the property on every change.
 		useIsomorphicLayoutEffect(() => {
@@ -187,7 +194,12 @@ export const SmokedCheckbox = forwardRef<HTMLInputElement, SmokedCheckboxProps>(
 			const host = hostRef.current;
 			const canvas = canvasRef.current;
 			if (!host || !canvas) return;
-			const v = attachGlass({ host, canvas, reducedMotion: init.current.reducedMotion });
+			const v = attachGlass({
+				tone: init.current.tone,
+				host,
+				canvas,
+				reducedMotion: init.current.reducedMotion,
+			});
 			if (!v) return;
 			const s = v.addShape(canvas, {
 				kind: "body",
@@ -208,8 +220,8 @@ export const SmokedCheckbox = forwardRef<HTMLInputElement, SmokedCheckboxProps>(
 		}, [init]);
 
 		useEffect(() => {
-			view?.update({ reducedMotion });
-		}, [view, reducedMotion]);
+			view?.update({ tone, reducedMotion });
+		}, [view, tone, reducedMotion]);
 
 		useEffect(() => {
 			cap?.update({ glow });
@@ -283,6 +295,7 @@ export const SmokedCheckbox = forwardRef<HTMLInputElement, SmokedCheckboxProps>(
 					ref={hostRef}
 					className="fancy-smoked-checkbox"
 					data-glass-host=""
+					data-glass-tone={tone === "auto" ? undefined : tone}
 					data-state={visual}
 					data-invalid={effectiveInvalid ? "" : undefined}
 				>

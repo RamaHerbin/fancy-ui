@@ -338,4 +338,19 @@ describe("SmokedSelect", () => {
 		unmount();
 		expect(attach.mock.calls.length).toBe(view.detach.mock.calls.length);
 	});
+
+	it("passes the tone to the engine and the fixed tone to the host", () => {
+		const { container, rerender } = render(
+			<SmokedSelect tone={"auto"} options={options} label="Roast" />
+		);
+		expect(attach.mock.calls[0]![0]).toMatchObject({ tone: "auto" });
+		const host = container.querySelector("[data-glass-host]") as HTMLElement;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		rerender(<SmokedSelect tone={"day"} options={options} label="Roast" />);
+		expect(attach).toHaveBeenCalledTimes(1);
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+		rerender(<SmokedSelect tone={"night"} options={options} label="Roast" />);
+		expect(host.getAttribute("data-glass-tone")).toBe("night");
+	});
 });

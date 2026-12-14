@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
-import { smokedSweep } from "./smoked-sweep.js";
+import { smokedSweep, type SweepTone } from "./smoked-sweep.js";
 import type { SweepDirection, SweepPhase } from "./smoked-sweep-core.js";
 
 /**
@@ -17,6 +17,8 @@ export interface SmokedSweepProps {
 	duration?: number;
 	/** Stacking order of the band. */
 	zIndex?: number;
+	/** Night glass, day glass, or picked from the page background. Default `"auto"`. */
+	tone?: SweepTone;
 	/** Called as the sweep moves through its phases. */
 	onPhaseChange?: (phase: SweepPhase) => void;
 }
@@ -33,11 +35,11 @@ export interface SmokedSweepHandle {
 }
 
 export const SmokedSweep = forwardRef<SmokedSweepHandle, SmokedSweepProps>(function SmokedSweep(
-	{ direction = "right", colors, duration = 1200, zIndex, onPhaseChange },
+	{ direction = "right", colors, duration = 1200, zIndex, tone = "auto", onPhaseChange },
 	ref
 ) {
 	// The options a sweep reads are the ones at the moment it is started.
-	const live = useLiveRef({ direction, colors, duration, zIndex, onPhaseChange });
+	const live = useLiveRef({ direction, colors, duration, zIndex, tone, onPhaseChange });
 	/** Every sweep this component started that has not finished, running or queued. */
 	const pending = useRef(new Set<AbortController>());
 
@@ -53,6 +55,7 @@ export const SmokedSweep = forwardRef<SmokedSweepHandle, SmokedSweepProps>(funct
 					colors: o.colors,
 					duration: o.duration,
 					zIndex: o.zIndex,
+					tone: o.tone,
 					onCovered,
 					signal: own.signal,
 					onPhase: (p) => live.current.onPhaseChange?.(p),
