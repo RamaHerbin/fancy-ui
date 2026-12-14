@@ -288,3 +288,40 @@ describe("SmokedMenu", () => {
 		expect(q(container).menus()).toHaveLength(1);
 	});
 });
+
+describe("SmokedMenu tone", () => {
+	beforeEach(() => {
+		shapes = [];
+		attach.mockClear();
+		attach.mockImplementation(() => view);
+		view.update.mockClear();
+		setReducedMotion(true);
+	});
+
+	afterEach(() => cleanup());
+
+	it("forwards the tone to the root and to every submenu level", async () => {
+		const { container } = render(Harness);
+		expect((attach.mock.calls[0]![0] as { tone: string }).tone).toBe("auto");
+		expect(container.querySelector("[data-glass-host]")!.hasAttribute("data-glass-tone")).toBe(
+			false
+		);
+		cleanup();
+		attach.mockClear();
+		const fixed = render(Harness, { props: { tone: "day" } });
+		const { trigger, menus, item } = q(fixed.container);
+		expect(
+			fixed.container.querySelector("[data-glass-host]")!.getAttribute("data-glass-tone")
+		).toBe("day");
+		await openWith(trigger);
+		item("More").focus();
+		await fireEvent.keyDown(item("More"), { key: "ArrowRight" });
+		await settle();
+		expect(menus()).toHaveLength(2);
+		expect(attach.mock.calls.length).toBeGreaterThan(1);
+		for (const call of attach.mock.calls) {
+			expect((call[0] as { tone: string }).tone).toBe("day");
+		}
+		expect(menus()[1]!.closest("[data-glass-host]")!.getAttribute("data-glass-tone")).toBe("day");
+	});
+});

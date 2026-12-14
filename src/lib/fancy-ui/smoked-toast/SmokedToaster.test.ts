@@ -226,3 +226,32 @@ describe("SmokedToaster", () => {
 		);
 	});
 });
+
+describe("SmokedToaster tone", () => {
+	beforeEach(() => {
+		shapes = [];
+		attach.mockClear();
+		attach.mockImplementation(() => view);
+		view.update.mockClear();
+	});
+
+	afterEach(async () => {
+		smokedToast.dismiss();
+		cleanup();
+		await wait(0);
+	});
+
+	it("forwards the tone to the engine and keeps a fixed tone on the host", async () => {
+		const { rerender } = render(SmokedToaster);
+		await settle();
+		smokedToast("Saved");
+		await settle();
+		expect((attach.mock.calls[0]![0] as { tone: string }).tone).toBe("auto");
+		const host = () => document.querySelector("[data-glass-host]")!;
+		expect(host().hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		await settle();
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host().getAttribute("data-glass-tone")).toBe("day");
+	});
+});

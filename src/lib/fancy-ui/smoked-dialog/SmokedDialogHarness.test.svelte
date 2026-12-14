@@ -13,6 +13,7 @@
 		titled = true,
 		keepOpen = false,
 		onOpenChange,
+		tone,
 	}: {
 		open?: boolean;
 		alert?: boolean;
@@ -20,12 +21,13 @@
 		titled?: boolean;
 		keepOpen?: boolean;
 		onOpenChange?: (open: boolean) => void;
+		tone?: "auto" | "night" | "day";
 	} = $props();
 </script>
 
 <SmokedDialog bind:open {alert} {dismissible} {onOpenChange}>
 	<SmokedDialogTrigger>Open</SmokedDialogTrigger>
-	<SmokedDialogContent>
+	<SmokedDialogContent {tone}>
 		{#if titled}
 			<SmokedDialogTitle>Delete the board?</SmokedDialogTitle>
 			<SmokedDialogDescription>Cards and notes go with it.</SmokedDialogDescription>

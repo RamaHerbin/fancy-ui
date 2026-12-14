@@ -18,6 +18,7 @@
 		disabledIndex?: number;
 		headingLevel?: SmokedAccordionHeadingLevel;
 		onValueChange?: (value: SmokedAccordionValue) => void;
+		tone?: "auto" | "night" | "day";
 	}
 
 	let {
@@ -28,10 +29,11 @@
 		disabledIndex = -1,
 		headingLevel,
 		onValueChange,
+		tone,
 	}: Props = $props();
 </script>
 
-<SmokedAccordion {type} bind:value {collapsible} {headingLevel} {onValueChange}>
+<SmokedAccordion {type} bind:value {collapsible} {headingLevel} {onValueChange} {tone}>
 	{#each Array.from({ length: count }, (_, i) => i) as i (i)}
 		<SmokedAccordionItem value={`item-${i}`} disabled={i === disabledIndex}>
 			<SmokedAccordionTrigger>Item {i}</SmokedAccordionTrigger>

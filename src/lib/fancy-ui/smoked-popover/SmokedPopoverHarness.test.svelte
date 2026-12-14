@@ -9,16 +9,18 @@
 		onOpenChange,
 		dismissible = true,
 		label,
+		tone,
 	}: {
 		open?: boolean;
 		onOpenChange?: (open: boolean) => void;
 		dismissible?: boolean;
 		label?: string;
+		tone?: "auto" | "night" | "day";
 	} = $props();
 </script>
 
 <button type="button" data-testid="outside">Outside</button>
-<SmokedPopover bind:open {onOpenChange} {dismissible}>
+<SmokedPopover bind:open {onOpenChange} {dismissible} {tone}>
 	<SmokedPopoverTrigger>Share</SmokedPopoverTrigger>
 	<SmokedPopoverContent {label}>
 		<p>Panel text</p>

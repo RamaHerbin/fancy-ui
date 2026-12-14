@@ -185,3 +185,32 @@ describe("SmokedDialog", () => {
 		expect(document.querySelector(".fancy-smoked-dialog")!.hasAttribute("data-glass")).toBe(false);
 	});
 });
+
+describe("SmokedDialog tone", () => {
+	beforeEach(() => {
+		attach.mockClear();
+		attach.mockImplementation(() => view);
+		view.update.mockClear();
+		setReducedMotion(true);
+	});
+
+	afterEach(() => {
+		cleanup();
+		document.body.innerHTML = "";
+	});
+
+	it("passes the tone to the pane's engine and the fixed tone to its host", async () => {
+		const { rerender } = render(Harness, { props: { tone: "auto" } });
+		await openIt();
+		const paneCall = () =>
+			attach.mock.calls.find((c) =>
+				(c[0] as { host: HTMLElement }).host.classList.contains("fancy-smoked-dialog")
+			);
+		expect(paneCall()![0]).toMatchObject({ tone: "auto" });
+		const host = document.querySelector<HTMLElement>(".fancy-smoked-dialog")!;
+		expect(host.hasAttribute("data-glass-tone")).toBe(false);
+		await rerender({ tone: "day" });
+		expect(view.update).toHaveBeenLastCalledWith(expect.objectContaining({ tone: "day" }));
+		expect(host.getAttribute("data-glass-tone")).toBe("day");
+	});
+});

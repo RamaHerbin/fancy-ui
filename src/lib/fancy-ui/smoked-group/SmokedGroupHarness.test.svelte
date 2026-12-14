@@ -13,12 +13,13 @@
 		toolbar?: boolean;
 		orientation?: SmokedGroupOrientation;
 		glow?: string;
+		tone?: "auto" | "night" | "day";
 	}
 
-	let { count = 3, disabledIndex = -1, toolbar = false, orientation, glow }: Props = $props();
+	let { count = 3, disabledIndex = -1, toolbar = false, orientation, glow, tone }: Props = $props();
 </script>
 
-<SmokedGroup label="Transport" {toolbar} {orientation} {glow}>
+<SmokedGroup label="Transport" {toolbar} {orientation} {glow} {tone}>
 	{#each Array.from({ length: count }, (_, i) => i) as i (i)}
 		<SmokedGroupItem disabled={i === disabledIndex}>Item {i}</SmokedGroupItem>
 	{/each}

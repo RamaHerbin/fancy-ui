@@ -21,17 +21,19 @@
 		value = $bindable("a"),
 		onSelect,
 		dir,
+		tone,
 	}: {
 		open?: boolean;
 		checked?: boolean;
 		value?: string;
 		onSelect?: (label: string) => void;
 		dir?: "ltr" | "rtl";
+		tone?: "auto" | "night" | "day";
 	} = $props();
 </script>
 
 <div {dir} style={dir === "rtl" ? "direction: rtl" : undefined}>
-	<SmokedMenu bind:open>
+	<SmokedMenu bind:open {tone}>
 		<SmokedMenuTrigger>Actions</SmokedMenuTrigger>
 		<SmokedMenuContent>
 			<SmokedMenuItem shortcut="⌘N" onSelect={() => onSelect?.("New")}>New</SmokedMenuItem>
