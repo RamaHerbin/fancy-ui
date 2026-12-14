@@ -33,7 +33,15 @@
  *   back to the CSS fallback; a failed build is remembered per document.
  * - The engine never writes style on the host. Motion (swell, pull) goes to
  *   the optional `inner` element; the host only receives `data-glass="on"`
- *   after its first good frame, which is what the wrapper's CSS fallback keys on.
+ *   after its first good frame, which is what the wrapper's CSS fallback keys on,
+ *   and `data-glass-tone="night" | "day"` once its tone is resolved, which is
+ *   what the wrapper's text, icon and fallback colours key on.
+ * - Tone. `"night"` and `"day"` are fixed; `"auto"` reads what is behind each
+ *   view: the mean luminance of its blurred backdrop under the host when it
+ *   has one, else the nearest painted ancestor background (falling back to the
+ *   computed `color-scheme`). Hysteresis keeps it from flickering, a change
+ *   cross-fades (GLASS_TONE_SECONDS) and the attribute flips half way. A theme
+ *   change on `<html>` / `<body>` or of `prefers-color-scheme` re-reads it.
  * - Layout is read on attach, on resize, on a pixel-ratio change and on
  *   `refresh()`, never per frame. A resize redraws in the same callback, so
  *   the cleared canvas is never painted blank.
@@ -80,6 +88,8 @@ export type GlassImageSource = HTMLImageElement | HTMLCanvasElement | ImageBitma
 export interface GlassBackdropView {
 	host: HTMLElement;
 	canvas: HTMLCanvasElement;
+	/** The tone the view is heading to, for a provider that paints its own content. */
+	tone?: GlassResolvedTone;
 }
 
 export interface GlassBackdropProvider {
@@ -108,6 +118,16 @@ export type { GlassRefresh } from "./glass-capture.js";
  */
 export type GlassBackdrop = "none" | "page" | Element | GlassImageSource | GlassBackdropProvider;
 
+/**
+ * - `"night"`: smoked dark glass, ivory rim, for ivory text.
+ * - `"day"`: pale frosted glass, dark hairline and bright inner edge, for dark text.
+ * - `"auto"`: night or day per view, from what is behind it.
+ */
+export type GlassTone = "auto" | "night" | "day";
+
+/** The tone a view shows, as written to `data-glass-tone`. */
+export type GlassResolvedTone = "night" | "day";
+
 export interface GlassViewOptions {
 	backdrop?: GlassBackdrop;
 	/** Base smoke, 0..1. Never below the floor; under text the contrast cap wins. */
@@ -132,6 +152,14 @@ export interface GlassViewOptions {
 	 * live (at most 8 times a second), or only on `refresh()`.
 	 */
 	refresh?: GlassRefresh;
+	/** Night, day, or picked from what is behind the glass (default `"auto"`). */
+	tone?: GlassTone;
+	/**
+	 * What auto reads: the backdrop (default), or the page around the host for a
+	 * wrapper that paints its own backdrop (a slider's fill, a reel's band). With
+	 * `"page"` a day view also lays that backdrop over the page colour, not smoke.
+	 */
+	toneFrom?: "backdrop" | "page";
 }
 
 export interface GlassAttachOptions extends GlassViewOptions {
@@ -224,6 +252,12 @@ const BAND_REACH = 0.82;
 let bandSeed = 0;
 /** The flat colour behind an empty backdrop, matching the shader's smoke. */
 const BACKDROP_FILL = "#101014";
+/** Auto turns a night view to day above this backdrop luminance (WCAG relative luminance). */
+export const GLASS_TONE_DAY_ABOVE = 0.32;
+/** Auto turns a day view back to night below this one. */
+export const GLASS_TONE_NIGHT_BELOW = 0.2;
+/** Seconds a tone change takes to cross-fade. */
+export const GLASS_TONE_SECONDS = 0.28;
 
 /** The house glow hues (the `--g-*` tokens of the site). */
 export const GLASS_HUES: Readonly<Record<string, string>> = Object.freeze({
@@ -298,6 +332,22 @@ export function frostLevels(frost: number): number {
 	return f <= 0 ? 0 : 1 + Math.round(f * 2);
 }
 
+/** WCAG relative luminance of an sRGB colour, channels 0..1. */
+export function relativeLuminance(r: number, g: number, b: number): number {
+	const lin = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+	return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/**
+ * Night or day for a backdrop of relative luminance `lum`, with hysteresis:
+ * a view keeps its `previous` tone until the backdrop clearly crosses over.
+ */
+export function pickGlassTone(lum: number, previous?: GlassResolvedTone | null): GlassResolvedTone {
+	if (previous === "day") return lum < GLASS_TONE_NIGHT_BELOW ? "night" : "day";
+	if (previous === "night") return lum > GLASS_TONE_DAY_ABOVE ? "day" : "night";
+	return lum >= (GLASS_TONE_DAY_ABOVE + GLASS_TONE_NIGHT_BELOW) / 2 ? "day" : "night";
+}
+
 // ---- internal state ---------------------------------------------------------------
 
 interface Program {
@@ -363,6 +413,17 @@ interface View {
 	/** The page provider while `backdrop` is `"page"`. */
 	page: GlassPageProvider | null;
 	pendingImage: { img: HTMLImageElement; fn: () => void } | null;
+	/** Resolved tone the view is heading to, and the shown mix (0 night … 1 day). */
+	tone: GlassResolvedTone;
+	toneMix: number;
+	/** False until the first resolution, which snaps instead of fading. */
+	toneKnown: boolean;
+	/** Relative luminance of the uploaded backdrop under the host (auto only), or null. */
+	backLum: number | null;
+	/** Colour of the page behind, in the shader's luminance units (day without a backdrop). */
+	pageLum: number;
+	/** The page colour behind, as CSS, for a day view that paints its own backdrop. */
+	pageFill: string | null;
 }
 
 interface Shared {
@@ -382,6 +443,8 @@ interface Shared {
 	onFonts: () => void;
 	/** Watches the device pixel ratio while views are attached. */
 	dprQuery: { mq: MediaQueryList; fn: () => void } | null;
+	/** Watches the theme (root attributes, `prefers-color-scheme`) while views are attached. */
+	themeWatch: { mo: MutationObserver | null; mq: MediaQueryList | null; fn: () => void } | null;
 	/** Largest slot side (device px) the drawing buffer can hold. */
 	maxWidth: number;
 	maxHeight: number;
@@ -511,6 +574,7 @@ function getShared(doc: Document): Shared | null {
 			kick(s);
 		},
 		dprQuery: null,
+		themeWatch: null,
 		maxWidth: 4096,
 		maxHeight: 4096,
 	};
@@ -596,6 +660,14 @@ function tick(s: Shared, now: number): void {
 				changed = true;
 			}
 		}
+		const goal = v.tone === "day" ? 1 : 0;
+		if (v.toneMix !== goal) {
+			const step = v.options.reducedMotion || !v.visible ? 1 : dt / GLASS_TONE_SECONDS;
+			v.toneMix =
+				goal > v.toneMix ? Math.min(goal, v.toneMix + step) : Math.max(goal, v.toneMix - step);
+			writeTone(v);
+			changed = true;
+		}
 		if (changed) {
 			v.dirty = true;
 			if (!v.options.reducedMotion && v.visible) moving = true;
@@ -622,6 +694,14 @@ function writeInner(v: View): void {
 	if (t !== v.innerTransform) {
 		v.innerTransform = t;
 		v.inner.style.transform = t;
+	}
+}
+
+/** The tone on the host flips half way through the cross-fade. */
+function writeTone(v: View): void {
+	const shown: GlassResolvedTone = v.toneMix > 0.5 ? "day" : v.toneMix < 0.5 ? "night" : v.tone;
+	if (v.host.getAttribute("data-glass-tone") !== shown) {
+		v.host.setAttribute("data-glass-tone", shown);
 	}
 }
 
@@ -741,6 +821,8 @@ function drawView(s: Shared, v: View, vy: number, now: number): void {
 	gl.uniform1f(L.uShadow, v.options.shadow);
 	gl.uniform1f(L.uTime, (now % 1000) * 0.013);
 	gl.uniform4f(L.uTextRect, ...v.textRect);
+	gl.uniform1f(L.uTone, v.toneMix);
+	gl.uniform1f(L.uPageLum, v.pageLum);
 	gl.activeTexture(gl.TEXTURE0);
 	gl.bindTexture(gl.TEXTURE_2D, v.texture);
 	gl.uniform1i(L.uBack, 0);
@@ -852,10 +934,16 @@ function halve(
 	return cur;
 }
 
-/** Paint, blur and upload the view's backdrop. Event-driven, never per frame. */
+/** Paint, blur and upload the view's backdrop, then resolve its tone. Event-driven, never per frame. */
 function paintBackdrop(s: Shared, v: View): void {
+	uploadBackdrop(s, v);
+	resolveTone(s, v);
+}
+
+function uploadBackdrop(s: Shared, v: View): void {
 	const b = v.options.backdrop === "page" ? v.page : v.options.backdrop;
 	v.hasBack = false;
+	v.backLum = null;
 	v.dirty = true;
 	if (v.pendingImage) {
 		v.pendingImage.img.removeEventListener("load", v.pendingImage.fn);
@@ -880,13 +968,13 @@ function paintBackdrop(s: Shared, v: View): void {
 	if (!x) return;
 	x.setTransform(1, 0, 0, 1, 0, 0);
 	x.globalAlpha = 1;
-	x.fillStyle = BACKDROP_FILL;
+	x.fillStyle = v.tone === "day" && v.pageFill ? v.pageFill : BACKDROP_FILL;
 	x.fillRect(0, 0, pw, ph);
 
 	let ok = false;
 	if (isProvider(b)) {
 		try {
-			ok = b.paint(paint, rect, scale, { host: v.host, canvas: v.canvas });
+			ok = b.paint(paint, rect, scale, { host: v.host, canvas: v.canvas, tone: v.tone });
 		} catch {
 			ok = false;
 		}
@@ -946,6 +1034,184 @@ function paintBackdrop(s: Shared, v: View): void {
 	v.backRect = [-GLASS_SLACK, -GLASS_SLACK, small.width / texelsPerPx, small.height / texelsPerPx];
 	v.backTexel = [1 / small.width, 1 / small.height];
 	v.hasBack = true;
+	if (v.options.tone === "auto" && v.options.toneFrom === "backdrop") {
+		// The part of the blurred backdrop that lies under the host.
+		const inset = (GLASS_SLACK + GLASS_PAD) * texelsPerPx;
+		const x0 = Math.min(Math.floor(inset), small.width - 1);
+		const y0 = Math.min(Math.floor(inset), small.height - 1);
+		const span = (css: number, room: number) =>
+			Math.max(1, Math.min(room, Math.ceil((css - 2 * GLASS_PAD) * texelsPerPx)));
+		v.backLum = meanLuminance(
+			s,
+			small,
+			x0,
+			y0,
+			span(v.cssW, small.width - x0),
+			span(v.cssH, small.height - y0)
+		);
+	}
+}
+
+/** A small canvas kept for reading pixels, so the drawing canvases are never read back. */
+let probeCanvas: HTMLCanvasElement | null = null;
+const PROBE = 8;
+
+/**
+ * Mean relative luminance of a canvas region, or null when it cannot be read.
+ * The region is first scaled into a separate 8 × 8 probe: reading pixels back
+ * from a canvas can move it to a slower, differently rasterising path, and the
+ * backdrop canvases must draw exactly as they did before tones existed.
+ */
+function meanLuminance(
+	s: Shared,
+	c: HTMLCanvasElement,
+	x: number,
+	y: number,
+	w: number,
+	h: number
+): number | null {
+	try {
+		const probe = probeCanvas ?? (probeCanvas = s.doc.createElement("canvas"));
+		probe.width = probe.height = PROBE;
+		const p = probe.getContext("2d", { willReadFrequently: true });
+		if (!p) return null;
+		p.drawImage(c, x, y, w, h, 0, 0, PROBE, PROBE);
+		const data = p.getImageData(0, 0, PROBE, PROBE).data;
+		if (!data || data.length < 4) return null;
+		let sum = 0;
+		for (let i = 0; i < data.length; i += 4) {
+			sum += relativeLuminance(data[i]! / 255, data[i + 1]! / 255, data[i + 2]! / 255);
+		}
+		return sum / (data.length / 4);
+	} catch {
+		return null;
+	}
+}
+
+// ---- tone ---------------------------------------------------------------------------------
+
+const colourCache = new Map<string, [number, number, number, number] | null>();
+
+/** A computed CSS colour as sRGB 0..1 plus alpha, in any syntax a canvas understands. */
+function parseColour(s: Shared, value: string): [number, number, number, number] | null {
+	const m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+)(%?))?\s*\)$/.exec(
+		value
+	);
+	if (m) {
+		const a = m[4] === undefined ? 1 : Number(m[4]) / (m[5] ? 100 : 1);
+		return [Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255, a];
+	}
+	if (!value || value === "transparent") return [0, 0, 0, 0];
+	if (colourCache.has(value)) return colourCache.get(value)!;
+	let out: [number, number, number, number] | null = null;
+	try {
+		const c = s.doc.createElement("canvas");
+		c.width = c.height = 1;
+		const x = c.getContext("2d", { willReadFrequently: true });
+		if (x) {
+			x.fillStyle = value;
+			x.fillRect(0, 0, 1, 1);
+			const d = x.getImageData(0, 0, 1, 1).data;
+			out = [d[0]! / 255, d[1]! / 255, d[2]! / 255, d[3]! / 255];
+		}
+	} catch {
+		out = null;
+	}
+	colourCache.set(value, out);
+	return out;
+}
+
+/**
+ * The colour of the page right behind the host: its painted ancestors'
+ * backgrounds, nearest on top, over the canvas of the computed colour scheme.
+ */
+function ancestorColour(s: Shared, host: HTMLElement): [number, number, number] {
+	const w = win(s);
+	const layers: [number, number, number, number][] = [];
+	let dark: boolean | null = null;
+	for (let el = host.parentElement; el; el = el.parentElement) {
+		const cs = w.getComputedStyle(el);
+		if (dark === null) {
+			const scheme = cs.getPropertyValue("color-scheme");
+			if (/\bdark\b/.test(scheme) && !/\blight\b/.test(scheme)) dark = true;
+			else if (/\blight\b/.test(scheme) && !/\bdark\b/.test(scheme)) dark = false;
+		}
+		const c = parseColour(s, cs.backgroundColor);
+		if (!c || c[3] <= 0.01) continue;
+		layers.push(c);
+		if (c[3] >= 0.99) break;
+	}
+	if (dark === null) {
+		dark =
+			typeof w.matchMedia === "function" && !!w.matchMedia("(prefers-color-scheme: dark)")?.matches;
+	}
+	let rgb: [number, number, number] = dark ? [0.07, 0.07, 0.08] : [1, 1, 1];
+	for (let i = layers.length - 1; i >= 0; i--) {
+		const [r, g, b, a] = layers[i]!;
+		rgb = [r * a + rgb[0] * (1 - a), g * a + rgb[1] * (1 - a), b * a + rgb[2] * (1 - a)];
+	}
+	return rgb;
+}
+
+/** Resolve the view's tone; a first resolution snaps, a later change cross-fades. */
+function resolveTone(s: Shared, v: View): void {
+	const mode = v.options.tone;
+	const previous = v.toneKnown ? v.tone : null;
+	const fromPage = !v.hasBack || v.options.toneFrom === "page";
+	let target: GlassResolvedTone;
+	if (fromPage && mode !== "night") {
+		// The page colour also stands in for the backdrop in the day contrast floor.
+		const [r, g, b] = ancestorColour(s, v.host);
+		v.pageLum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+		v.pageFill = `rgb(${[r, g, b].map((c) => Math.round(c * 255)).join(" ")})`;
+		target = mode === "day" ? "day" : pickGlassTone(relativeLuminance(r, g, b), previous);
+	} else if (mode === "auto") {
+		target = v.backLum === null ? (previous ?? "night") : pickGlassTone(v.backLum, previous);
+	} else target = mode;
+	const snap = !v.toneKnown || !v.firstFrame || v.options.reducedMotion || !v.visible;
+	v.toneKnown = true;
+	if (target !== v.tone) {
+		v.tone = target;
+		// A self-painted backdrop sits on the page colour by day, on smoke by night.
+		if (v.hasBack && v.options.toneFrom === "page") uploadBackdrop(s, v);
+		v.dirty = true;
+		kick(s);
+	}
+	if (snap) v.toneMix = target === "day" ? 1 : 0;
+	writeTone(v);
+}
+
+/** Re-read the tone of every view that reads the page colour, on a theme change. */
+function watchTheme(s: Shared): void {
+	unwatchTheme(s);
+	const w = win(s);
+	const fn = () => {
+		for (const v of s.views) {
+			if (v.options.tone === "night" || v.hasBack) continue;
+			resolveTone(s, v);
+		}
+	};
+	let mo: MutationObserver | null = null;
+	if (typeof w.MutationObserver !== "undefined") {
+		mo = new w.MutationObserver(fn);
+		mo.observe(s.doc.documentElement, { attributes: true });
+		if (s.doc.body) mo.observe(s.doc.body, { attributes: true });
+	}
+	let mq: MediaQueryList | null = null;
+	if (typeof w.matchMedia === "function") {
+		mq = w.matchMedia("(prefers-color-scheme: dark)") ?? null;
+		if (mq && typeof mq.addEventListener === "function") mq.addEventListener("change", fn);
+		else mq = null;
+	}
+	s.themeWatch = { mo, mq, fn };
+}
+
+function unwatchTheme(s: Shared): void {
+	const t = s.themeWatch;
+	if (!t) return;
+	t.mo?.disconnect();
+	t.mq?.removeEventListener("change", t.fn);
+	s.themeWatch = null;
 }
 
 // ---- layout -------------------------------------------------------------------------------
@@ -1060,6 +1326,12 @@ function normalise(o: GlassViewOptions, prev?: View["options"]): View["options"]
 		union: Math.max(finite(o.union, prev?.union ?? GLASS_UNION_RADIUS), 0),
 		shadow: Math.min(Math.max(finite(o.shadow, prev?.shadow ?? 1), 0), 1),
 		refresh: o.refresh ?? prev?.refresh ?? "settle",
+		tone:
+			o.tone === "night" || o.tone === "day" || o.tone === "auto" ? o.tone : (prev?.tone ?? "auto"),
+		toneFrom:
+			o.toneFrom === "page" || o.toneFrom === "backdrop"
+				? o.toneFrom
+				: (prev?.toneFrom ?? "backdrop"),
 	};
 }
 
@@ -1125,12 +1397,19 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 		unsubscribe: null,
 		page: null,
 		pendingImage: null,
+		tone: "night",
+		toneMix: 0,
+		toneKnown: false,
+		backLum: null,
+		pageLum: 0,
+		pageFill: null,
 	};
 
 	if (!s.listening) {
 		s.doc.addEventListener("visibilitychange", s.onVisibility);
 		s.doc.fonts?.addEventListener?.("loadingdone", s.onFonts);
 		watchDpr(s);
+		watchTheme(s);
 		s.listening = true;
 	}
 	s.views.add(v);
@@ -1351,10 +1630,12 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			const backdropChanged = merged.backdrop !== prev.backdrop;
 			const frostChanged = merged.frost !== prev.frost;
 			const refreshChanged = merged.refresh !== prev.refresh;
+			const toneChanged = merged.tone !== prev.tone || merged.toneFrom !== prev.toneFrom;
 			if (
 				!backdropChanged &&
 				!frostChanged &&
 				!refreshChanged &&
+				!toneChanged &&
 				merged.smoke === prev.smoke &&
 				merged.reducedMotion === prev.reducedMotion &&
 				merged.union === prev.union &&
@@ -1365,7 +1646,10 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			v.options = merged;
 			if (backdropChanged) subscribe();
 			if (refreshChanged) v.page?.setRefresh(merged.refresh);
-			if (backdropChanged || frostChanged) paintBackdrop(s, v);
+			// Auto measures the backdrop while it uploads, so a switch to auto repaints.
+			if (backdropChanged || frostChanged || (toneChanged && merged.tone !== "night")) {
+				paintBackdrop(s, v);
+			} else if (toneChanged) resolveTone(s, v);
 			if (merged.reducedMotion) for (const sh of v.shapes) settle(sh);
 			v.dirty = true;
 			kick(s);
@@ -1396,6 +1680,10 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 			v.texture = null;
 			if (v.inner && v.innerTransform) v.inner.style.transform = "";
 			host.removeAttribute("data-glass");
+			// A fixed tone is the wrapper's to keep (its CSS fallback reads it); a
+			// resolved one goes with the engine.
+			if (v.options.tone === "auto") host.removeAttribute("data-glass-tone");
+			else host.setAttribute("data-glass-tone", v.options.tone);
 			s.views.delete(v);
 			if (s.views.size === 0) {
 				stop(s);
@@ -1405,6 +1693,7 @@ export function attachGlass(options: GlassAttachOptions): GlassView | null {
 					s.doc.removeEventListener("visibilitychange", s.onVisibility);
 					s.doc.fonts?.removeEventListener?.("loadingdone", s.onFonts);
 					unwatchDpr(s);
+					unwatchTheme(s);
 					s.listening = false;
 				}
 			}

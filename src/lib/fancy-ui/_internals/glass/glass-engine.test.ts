@@ -384,12 +384,14 @@ describe("glass engine", () => {
 		Object.defineProperty(window, "matchMedia", {
 			configurable: true,
 			value: (query: string) => {
-				queries.push(query);
+				// The theme watch asks for prefers-color-scheme: only the ratio counts here.
+				const ratio = query.startsWith("(resolution");
+				if (ratio) queries.push(query);
 				return {
 					matches: false,
 					media: query,
-					addEventListener: (_: string, fn: () => void) => (listener = fn),
-					removeEventListener: () => (listener = null),
+					addEventListener: (_: string, fn: () => void) => ratio && (listener = fn),
+					removeEventListener: () => ratio && (listener = null),
 				};
 			},
 		});
@@ -484,6 +486,7 @@ describe("glass engine", () => {
 		expect(paint).toHaveBeenCalledWith(expect.anything(), expect.anything(), expect.any(Number), {
 			host: h.host,
 			canvas: h.canvas,
+			tone: "night",
 		});
 		view.detach();
 		const add = vi.spyOn(h.host, "addEventListener");

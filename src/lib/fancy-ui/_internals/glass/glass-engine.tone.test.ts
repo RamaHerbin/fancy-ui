@@ -185,4 +185,183 @@ describe("glass tone", () => {
 		expect(log.filter(([n]) => !added.has(n))).toEqual(before);
 		for (const [n, values] of log) if (n === "uTone") expect(values).toEqual([0]);
 	});
+
+	it("draws auto on a dark page exactly as night", async () => {
+		document.body.style.backgroundColor = "#0b0b10";
+		const log = await scene({});
+		const before = JSON.parse(readFileSync(FIXTURE, "utf8")) as [string, number[]][];
+		expect(log.filter(([n]) => n !== "uTone" && n !== "uPageLum")).toEqual(before);
+		expect(log.filter(([n]) => n === "uTone").every(([, v]) => v[0] === 0)).toBe(true);
+		const hosts = [...document.querySelectorAll("body > div")];
+		expect(hosts.map((h) => h.getAttribute("data-glass-tone"))).toEqual(["night", "night"]);
+	});
+
+	it("auto picks day over a light backdrop and night over a dark one", async () => {
+		const { attachGlass } = await load();
+		const source = document.createElement("canvas");
+		source.width = source.height = 8;
+		backPixel = [236, 235, 230, 255];
+		const light = host();
+		attachGlass({ ...light, backdrop: source })!.addShape(null);
+		backPixel = [11, 11, 16, 255];
+		const dark = host();
+		attachGlass({ ...dark, backdrop: source })!.addShape(null);
+		calls = [];
+		flush();
+		const tones = uniformLog()
+			.filter(([n]) => n === "uTone")
+			.map(([, v]) => v[0]);
+		expect(tones).toEqual([1, 0]);
+		expect(light.host.getAttribute("data-glass-tone")).toBe("day");
+		expect(dark.host.getAttribute("data-glass-tone")).toBe("night");
+	});
+
+	it("keeps its tone inside the hysteresis band, then cross-fades and flips half way", async () => {
+		const { attachGlass, pickGlassTone, GLASS_TONE_DAY_ABOVE, GLASS_TONE_NIGHT_BELOW } =
+			await load();
+		expect(pickGlassTone(0.26, "day")).toBe("day");
+		expect(pickGlassTone(0.26, "night")).toBe("night");
+		expect(pickGlassTone(GLASS_TONE_NIGHT_BELOW - 0.01, "day")).toBe("night");
+		expect(pickGlassTone(GLASS_TONE_DAY_ABOVE + 0.01, "night")).toBe("day");
+
+		let invalidate: () => void = () => {};
+		const provider = {
+			paint: () => true,
+			subscribe: (fn: () => void) => ((invalidate = fn), () => {}),
+		};
+		backPixel = [236, 235, 230, 255]; // relative luminance ≈ 0.82
+		const h = host();
+		attachGlass({ ...h, backdrop: provider })!.addShape(null);
+		flush();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("day");
+		// A mid grey between the two thresholds (≈ 0.26): no change.
+		backPixel = [140, 140, 140, 255];
+		invalidate();
+		expect(frames.length).toBe(1); // the repaint, no fade
+		calls = [];
+		flush();
+		expect(lastUniform("uTone")).toEqual([1]);
+		// Clearly dark: night, cross-faded over GLASS_TONE_SECONDS.
+		backPixel = [12, 12, 16, 255];
+		invalidate();
+		calls = [];
+		const seen: [number, string | null][] = [];
+		while (frames.length) {
+			flush(1);
+			seen.push([lastUniform("uTone")?.[0] ?? -1, h.host.getAttribute("data-glass-tone")]);
+		}
+		const mixes = seen.map(([m]) => m);
+		expect(mixes.length).toBeGreaterThan(10);
+		expect(mixes.at(-1)).toBe(0);
+		for (let i = 1; i < mixes.length; i++) expect(mixes[i]!).toBeLessThanOrEqual(mixes[i - 1]!);
+		for (const [m, tone] of seen) expect(tone).toBe(m > 0.5 ? "day" : "night");
+	});
+
+	it("reads the nearest painted ancestor without a backdrop, then the colour scheme", async () => {
+		const { attachGlass } = await load();
+		const panel = document.createElement("div");
+		panel.style.backgroundColor = "rgba(255, 255, 255, 0.04)"; // a glaze, not a surface
+		const card = document.createElement("section");
+		card.style.backgroundColor = "rgb(236, 235, 230)";
+		card.append(panel);
+		document.body.append(card);
+		const a = host(panel);
+		attachGlass(a)!.addShape(null);
+		expect(a.host.getAttribute("data-glass-tone")).toBe("day");
+		// Nothing painted anywhere: the computed colour scheme decides.
+		const lone = document.createElement("div");
+		document.body.append(lone);
+		vi.stubGlobal("matchMedia", (q: string) => ({
+			matches: q.includes("dark"),
+			media: q,
+			addEventListener() {},
+			removeEventListener() {},
+		}));
+		const b = host(lone);
+		attachGlass(b)!.addShape(null);
+		expect(b.host.getAttribute("data-glass-tone")).toBe("night");
+		// Day without a backdrop draws the page luminance it read, for the floor.
+		calls = [];
+		flush();
+		const pageLums = uniformLog()
+			.filter(([n]) => n === "uPageLum")
+			.map(([, v]) => v[0]!);
+		expect(pageLums[0]!).toBeGreaterThan(0.85);
+	});
+
+	it("re-reads the tone when the theme changes", async () => {
+		const { attachGlass } = await load();
+		document.body.style.backgroundColor = "rgb(246, 246, 244)";
+		const h = host();
+		attachGlass(h)!.addShape(null);
+		flush();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("day");
+		// The theme toggle: a class on <html> repaints the page dark.
+		document.body.style.backgroundColor = "rgb(9, 9, 11)";
+		document.documentElement.className = "dark";
+		await Promise.resolve();
+		expect(frames.length).toBeGreaterThan(0); // a cross-fade is under way
+		flush();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("night");
+		expect(lastUniform("uTone")).toEqual([0]);
+	});
+
+	it("reads the page, not a self-painted backdrop, with toneFrom page, and tells the painter", async () => {
+		const { attachGlass } = await load();
+		document.body.style.backgroundColor = "rgb(246, 246, 244)";
+		backPixel = [16, 16, 20, 255]; // the wrapper's own dark paint
+		const tones: (string | undefined)[] = [];
+		const provider = {
+			paint: (_t: unknown, _r: unknown, _s: unknown, view: { tone?: string }) => {
+				tones.push(view.tone);
+				return true;
+			},
+		};
+		const h = host();
+		attachGlass({ ...h, backdrop: provider, toneFrom: "page" })!.addShape(null);
+		flush();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("day");
+		// Painted again once the tone is known, so the paint can follow it.
+		expect(tones.at(-1)).toBe("day");
+	});
+
+	it("keeps a fixed tone whatever is behind, and leaves it on the host after detach", async () => {
+		const { attachGlass } = await load();
+		document.body.style.backgroundColor = "rgb(9, 9, 11)";
+		const h = host();
+		const view = attachGlass({ ...h, tone: "day" })!;
+		view.addShape(null);
+		calls = [];
+		flush();
+		expect(lastUniform("uTone")).toEqual([1]);
+		expect(h.host.getAttribute("data-glass-tone")).toBe("day");
+		view.update({ tone: "night" });
+		calls = [];
+		flush();
+		expect(lastUniform("uTone")).toEqual([0]);
+		view.detach();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("night");
+		const auto = host();
+		attachGlass(auto)!.detach();
+		expect(auto.host.hasAttribute("data-glass-tone")).toBe(false);
+	});
+
+	it("holds dark ink at 4.5:1 or more on the day floor, ivory on the night cap", async () => {
+		const { relativeLuminance } = await load();
+		const { GLASS_DAY_TEXT_LUM_FLOOR, GLASS_DAY_INK, GLASS_NIGHT_TEXT_LUM_CAP } =
+			await import("./glass-shader.js");
+		const hex = (h: string) =>
+			[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
+		const ink = relativeLuminance(...hex(GLASS_DAY_INK));
+		// The shader's units weigh sRGB-coded channels; for any colour the real
+		// luminance is at least that of the grey of the same value (the transfer
+		// curve is convex), so the grey is the worst case.
+		const g = GLASS_DAY_TEXT_LUM_FLOOR;
+		expect((relativeLuminance(g, g, g) + 0.05) / (ink + 0.05)).toBeGreaterThanOrEqual(4.5);
+		// Night bounds from above: the real luminance never exceeds the value in
+		// the shader's units (each channel's linear value is at most its code).
+		const ivory = relativeLuminance(...hex("#f2f1ec"));
+		const c = GLASS_NIGHT_TEXT_LUM_CAP;
+		expect((ivory + 0.05) / (c + 0.05)).toBeGreaterThanOrEqual(4.5);
+	});
 });
