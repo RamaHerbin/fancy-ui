@@ -1,4 +1,4 @@
-// Mirrors src/lib/components/docs/examples/smoked-toast/BasicUsage.svelte (backdrop "none"; no toast is fired, so the capture is deterministic).
+// Mirrors src/lib/components/docs/examples/smoked-toast/BasicUsage.svelte (no toast is fired at rest, so the capture is deterministic; the toaster keeps its default page backdrop).
 import { useRef } from "react";
 import { SmokedButton, SmokedToaster, smokedToast } from "fancy-ui-react";
 
@@ -33,7 +33,7 @@ export default function Scenario() {
 					Fail
 				</SmokedButton>
 			</div>
-			<SmokedToaster backdrop="none" />
+			<SmokedToaster />
 		</>
 	);
 }

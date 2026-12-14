@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Mirrors src/lib/components/docs/examples/smoked-toast/BasicUsage.svelte (backdrop "none"; no toast is fired, so the capture is deterministic).
+// Mirrors src/lib/components/docs/examples/smoked-toast/BasicUsage.svelte (no toast is fired at rest, so the capture is deterministic; the toaster keeps its default page backdrop).
 import { SmokedButton, SmokedToaster, smokedToast } from "fancy-ui-vue";
 
 let count = 0;
@@ -31,5 +31,5 @@ function notify() {
 			Fail
 		</SmokedButton>
 	</div>
-	<SmokedToaster backdrop="none" />
+	<SmokedToaster />
 </template>
