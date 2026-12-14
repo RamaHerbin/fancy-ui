@@ -121,6 +121,22 @@ function resolveColor(doc: Document, c: string): Rgb {
 	return VIOLET;
 }
 
+/** A CSS colour in any syntax as sRGB 0..1, read back from a 1 px canvas. */
+function pixelOf(doc: Document, c: string): Rgb | null {
+	const direct = parseSweepColor(c);
+	if (direct) return direct;
+	try {
+		const x = doc.createElement("canvas").getContext("2d", { willReadFrequently: true });
+		if (!x) return null;
+		x.fillStyle = c;
+		x.fillRect(0, 0, 1, 1);
+		const d = x.getImageData(0, 0, 1, 1).data;
+		return [d[0]! / 255, d[1]! / 255, d[2]! / 255];
+	} catch {
+		return null;
+	}
+}
+
 /** Day or night for the page under the sweep: its background, else its colour scheme. */
 function pageIsLight(doc: Document, win: Window): boolean {
 	for (const el of [doc.body, doc.documentElement]) {
@@ -128,7 +144,8 @@ function pageIsLight(doc: Document, win: Window): boolean {
 		const bg = win.getComputedStyle(el).backgroundColor;
 		const alpha = /^rgba\(.*[,/]\s*([\d.]+)\s*\)$/.exec(bg);
 		if (!bg || bg === "transparent" || (alpha && Number(alpha[1]) < 0.5)) continue;
-		const c = resolveColor(doc, bg);
+		const c = pixelOf(doc, bg);
+		if (!c) continue;
 		const lin = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 		return 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]) >= 0.26;
 	}
