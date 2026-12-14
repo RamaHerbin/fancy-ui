@@ -471,12 +471,15 @@
 		margin-bottom: 0;
 	}
 
-	/* A hairline where two closed tiles join: the glass itself has no seam. */
+	/* A hairline where two closed tiles join: the glass itself has no seam.
+	   ::before sits inside the parentheses: written after them, the line break
+	   before ")" compiles to a descendant combinator and the rule lands on every
+	   positioned element inside the item instead of on the item. */
 	.fancy-smoked-accordion
 		> :global(
 			[data-smoked-accordion-item][data-state="closed"]
-				+ [data-smoked-accordion-item][data-state="closed"]
-		)::before {
+				+ [data-smoked-accordion-item][data-state="closed"]::before
+		) {
 		content: "";
 		position: absolute;
 		top: 0;
