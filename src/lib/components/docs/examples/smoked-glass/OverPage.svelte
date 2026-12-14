@@ -30,7 +30,11 @@
 			>
 				<div class="flex items-center justify-between gap-4">
 					<span class="text-sm font-semibold tracking-tight">Harbour log</span>
-					<span class="font-mono text-[11px] tracking-[0.2em] uppercase opacity-60">Scroll</span>
+					<!-- Muted ink per tone: by day a solid grey that keeps 4.5:1 at the contrast floor. -->
+					<span
+						class="font-mono text-[11px] tracking-[0.2em] text-[color:light-dark(#3a3a40,rgb(242_241_236/0.6))] uppercase"
+						>Scroll</span
+					>
 				</div>
 			</SmokedGlass>
 		</div>
