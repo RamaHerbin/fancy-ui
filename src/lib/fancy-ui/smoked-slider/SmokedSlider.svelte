@@ -748,4 +748,17 @@
 			border: 1px solid CanvasText;
 		}
 	}
+
+	/* A finger needs a 44 px target: the native input reaches 6 px above and
+	   below the 32 px slider, its invisible thumb still centred on the glass. */
+	@media (pointer: coarse) {
+		.fancy-smoked-slider-input {
+			inset: -6px 0;
+			height: calc(100% + 12px);
+		}
+
+		.fancy-smoked-slider-input::-webkit-slider-thumb {
+			margin-top: calc((44px - var(--fancy-smoked-slider-thumb-h)) / 2);
+		}
+	}
 </style>

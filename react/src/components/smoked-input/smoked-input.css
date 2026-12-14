@@ -233,3 +233,17 @@
 		box-shadow: inset 0 0 0 2px Mark;
 	}
 }
+
+/* A finger needs a 44 px target: the droplet keeps its size, an invisible
+   margin around it takes the tap. */
+@media (pointer: coarse) {
+	.fancy-smoked-input-clear {
+		position: relative;
+	}
+
+	.fancy-smoked-input-clear::before {
+		content: "";
+		position: absolute;
+		inset: min(0px, calc(50% - 22px));
+	}
+}

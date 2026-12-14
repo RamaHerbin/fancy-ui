@@ -1093,4 +1093,18 @@ const POSITIONS: Record<SmokedToastPosition, string> = {
 		border: 1px solid ButtonText;
 	}
 }
+
+/* A finger needs a 44 px target: the close button keeps its size, an
+	   invisible margin around it takes the tap. */
+@media (pointer: coarse) {
+	.fancy-smoked-toast-close {
+		position: relative;
+	}
+
+	.fancy-smoked-toast-close::before {
+		content: "";
+		position: absolute;
+		inset: min(0px, calc(50% - 22px));
+	}
+}
 </style>

@@ -149,3 +149,14 @@
 		outline-color: Highlight;
 	}
 }
+
+/* A finger needs a 44 px target. The box keeps its 22 px look; an invisible
+   margin around it, under the input, lands on the label, which toggles it. */
+@media (pointer: coarse) {
+	.fancy-smoked-checkbox::after {
+		content: "";
+		position: absolute;
+		inset: min(0px, calc(50% - 22px));
+		z-index: -1;
+	}
+}
