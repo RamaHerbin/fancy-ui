@@ -30,21 +30,22 @@ Inside a `FormField`, the field's id, `required`, `disabled`, `aria-describedby`
 
 ## Props
 
-| Prop              | Type                         | Default    | Description                                                     |
-| ----------------- | ---------------------------- | ---------- | --------------------------------------------------------------- |
-| `checked`         | `boolean`                    | `false`    | On or off; bindable                                             |
-| `onCheckedChange` | `(checked: boolean) => void` | —          | Called with the new value on every activation                   |
-| `size`            | `"sm" \| "md" \| "lg"`       | `"md"`     | Track 40 × 22, 52 × 28 or 64 × 34 px; knob 14, 20 or 26 px      |
-| `glow`            | `string`                     | `"violet"` | Light while on: house hue name or `#hex`                        |
-| `disabled`        | `boolean`                    | `false`    | Native disabled. Overridden by a FormField                      |
-| `required`        | `boolean`                    | `false`    | Native required. Overridden by a FormField                      |
-| `id`              | `string`                     | —          | Input id. Overridden by a FormField                             |
-| `name`            | `string`                     | —          | Form field name                                                 |
-| `value`           | `string`                     | —          | Value submitted while on (the browser sends `"on"` without one) |
-| `label`           | `string`                     | —          | `aria-label`, for a switch without visible `children` text      |
-| `class`           | `string`                     | —          | Classes on the wrapping `<label>`                               |
-| `ref`             | `HTMLInputElement`           | `null`     | Bindable native input                                           |
-| `children`        | `Snippet`                    | —          | Visible label text, after the track                             |
+| Prop              | Type                         | Default    | Description                                                              |
+| ----------------- | ---------------------------- | ---------- | ------------------------------------------------------------------------ |
+| `checked`         | `boolean`                    | `false`    | On or off; bindable                                                      |
+| `onCheckedChange` | `(checked: boolean) => void` | —          | Called with the new value on every activation                            |
+| `size`            | `"sm" \| "md" \| "lg"`       | `"md"`     | Track 40 × 22, 52 × 28 or 64 × 34 px; knob 14, 20 or 26 px               |
+| `glow`            | `string`                     | `"violet"` | Light while on: house hue name or `#hex`                                 |
+| `tone`            | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass |
+| `disabled`        | `boolean`                    | `false`    | Native disabled. Overridden by a FormField                               |
+| `required`        | `boolean`                    | `false`    | Native required. Overridden by a FormField                               |
+| `id`              | `string`                     | —          | Input id. Overridden by a FormField                                      |
+| `name`            | `string`                     | —          | Form field name                                                          |
+| `value`           | `string`                     | —          | Value submitted while on (the browser sends `"on"` without one)          |
+| `label`           | `string`                     | —          | `aria-label`, for a switch without visible `children` text               |
+| `class`           | `string`                     | —          | Classes on the wrapping `<label>`                                        |
+| `ref`             | `HTMLInputElement`           | `null`     | Bindable native input                                                    |
+| `children`        | `Snippet`                    | —          | Visible label text, after the track                                      |
 
 Other attributes go to the native input.
 

@@ -4021,6 +4021,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, captured and frosted), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object { paint(target, rect, scale, view), subscribe?(invalidate) } that paints the backdrop itself',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "refresh",
 				type: '"settle" | "live" | "manual"',
 				default: '"settle"',
@@ -4108,6 +4115,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "class",
 				type: "string",
 				default: '""',
@@ -4172,6 +4186,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"none"',
 				description:
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image that covers the glass, or a provider object (see SmokedGlass)',
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "class",
@@ -4250,6 +4271,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"none"',
 				description:
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "class",
@@ -4349,6 +4377,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "class",
 				type: "string",
 				default: '""',
@@ -4399,6 +4434,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"violet"',
 				description:
 					"Colour the track lights with while on: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "disabled",
@@ -4499,6 +4541,13 @@ export const registry: Record<string, ComponentMeta> = {
 					"Colour the cap lights with while checked: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "disabled",
 				type: "boolean",
 				default: "false",
@@ -4589,6 +4638,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"violet"',
 				description:
 					"Colour of the fill under the glass: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "disabled",
@@ -4734,6 +4790,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "class",
 				type: "string",
 				default: '""',
@@ -4842,6 +4905,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "label",
 				type: "string",
 				default: "undefined",
@@ -4945,6 +5015,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass, repainted once it settles), an <img> or <canvas> on the page (sampled where it sits), a detached image, or a provider object',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "class",
 				type: "string",
 				default: '""',
@@ -5039,6 +5116,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"none"',
 				description:
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "class",
@@ -5145,6 +5229,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "label",
 				type: "string",
 				default: "undefined",
@@ -5234,6 +5325,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'SmokedDialogContent: what the glass shows through. "page" reads the dimmed page behind the pane; "none" is flat smoke',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the panel as data-glass-tone',
+			},
+			{
 				name: "destructive",
 				type: "boolean",
 				default: "false",
@@ -5281,6 +5379,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"violet"',
 				description:
 					"Colour of the band of light: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "size",
@@ -5363,6 +5468,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"violet"',
 				description:
 					"Light colour: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb. The outcome answers in green or amber",
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
 			},
 			{
 				name: "size",
@@ -5464,6 +5576,13 @@ export const registry: Record<string, ComponentMeta> = {
 					'What the glass shows through: flat smoke, "page" (the live page behind the glass), an <img> or <canvas> on the page, a detached image, or a provider object',
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "class",
 				type: "string",
 				default: '""',
@@ -5555,6 +5674,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '"page"',
 				description:
 					'What the glass shows through; same values as SmokedGlass. The default `"page"` frosts the page behind the toasts',
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the toaster as data-glass-tone',
 			},
 			{
 				name: "glows",
@@ -5674,6 +5800,13 @@ export const registry: Record<string, ComponentMeta> = {
 					"Light of the lens: cyan, blue, violet, magenta, green, amber, or #rgb / #rrggbb",
 			},
 			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass, ivory text), day (pale frosted glass, dark text), or "auto": picked from what is behind the glass (its backdrop, else the page colour) and again when the theme changes. The resolved tone is on the glass host as data-glass-tone',
+			},
+			{
 				name: "class",
 				type: "string",
 				description: "Additional CSS classes on the outer group element",
@@ -5719,6 +5852,13 @@ export const registry: Record<string, ComponentMeta> = {
 				default: '["violet", "blue"]',
 				description:
 					"Up to four house hue names (cyan, blue, violet, magenta, green, amber) or CSS colours for the sheets of light that run ahead of the glass; the first also lights its leading edge",
+			},
+			{
+				name: "tone",
+				type: '"auto" | "night" | "day"',
+				default: '"auto"',
+				description:
+					'Night (smoked dark glass), day (pale frosted glass), or "auto": picked from the page background when the sweep starts',
 			},
 			{
 				name: "duration",

@@ -37,6 +37,7 @@ Inside a `FormField` the field takes its id, `aria-describedby`, `invalid`, `req
 | `label`                      | `string`                                                                    | —          | `aria-label`, for a field with no visible label                                 |
 | `glow`                       | `string`                                                                    | `"violet"` | Light of the clear droplet: a house hue or `#rgb` / `#rrggbb`                   |
 | `backdrop`                   | `GlassBackdrop`                                                             | `"none"`   | What the glass shows through, as for SmokedGlass                                |
+| `tone`                       | `"auto" \| "night" \| "day"`                                                | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass        |
 | `class`                      | `string`                                                                    | `""`       | Classes on the glass field (default `h-11 w-full rounded-full`)                 |
 | `ref`                        | `HTMLInputElement`                                                          | —          | Bindable native input                                                           |
 

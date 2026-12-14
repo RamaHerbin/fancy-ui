@@ -36,17 +36,18 @@ The root is `relative isolate` with `rounded-[20px]`; set your own radius with a
 
 ## Props
 
-| Prop          | Type                  | Default    | Description                                                                                                   |
-| ------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------------------------- |
-| `smoke`       | `number`              | `0.62`     | Smoke over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins               |
-| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                              |
-| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`               |
-| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, `"page"`, an `<img>`/`<canvas>` on the page, a detached image, canvas, `ImageBitmap`, or a provider |
-| `refresh`     | `SmokedGlassRefresh`  | `"settle"` | With `backdrop="page"`: `"settle"`, `"live"` or `"manual"` (see below)                                        |
-| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter on a focused root)       |
-| `class`       | `string`              | `""`       | Additional CSS classes on the root; set the corner radius here (`rounded-*`), read once on mount              |
-| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                                         |
-| `children`    | `Snippet`             | —          | The surface's content                                                                                         |
+| Prop          | Type                  | Default    | Description                                                                                                     |
+| ------------- | --------------------- | ---------- | --------------------------------------------------------------------------------------------------------------- |
+| `smoke`       | `number`              | `0.62`     | Smoke (by day, frost) over what is behind the glass, 0..1. Never below 0.44; under text the contrast floor wins |
+| `frost`       | `number`              | `0.5`      | How much the backdrop is frosted (blurred), 0..1                                                                |
+| `glow`        | `string`              | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`                 |
+| `backdrop`    | `SmokedGlassBackdrop` | `"none"`   | `"none"`, `"page"`, an `<img>`/`<canvas>` on the page, a detached image, canvas, `ImageBitmap`, or a provider   |
+| `refresh`     | `SmokedGlassRefresh`  | `"settle"` | With `backdrop="page"`: `"settle"`, `"live"` or `"manual"` (see below)                                          |
+| `tone`        | `SmokedGlassTone`     | `"auto"`   | `"night"`, `"day"`, or `"auto"`: picked from what is behind the glass (see [Tone](#tone))                       |
+| `interactive` | `boolean`             | `false`    | Swell on hover, light up on press (pointer position, or the centre for Space / Enter on a focused root)         |
+| `class`       | `string`              | `""`       | Additional CSS classes on the root; set the corner radius here (`rounded-*`), read once on mount                |
+| `ref`         | `HTMLDivElement`      | —          | Bindable root element                                                                                           |
+| `children`    | `Snippet`             | —          | The surface's content                                                                                           |
 
 Other attributes go to the root. Every prop is live.
 
@@ -74,9 +75,19 @@ With `backdrop="page"` the glass shows the page that is really behind it. There 
 - **Cost:** one capture is shared by every glass on the page. The page is walked in slices of at most 4 ms; each glass then repaints only what lies under it, at a quarter of its size, at most once a frame; when many glass surfaces repaint at once, those past a 3 ms budget wait for the next frame. Under a very busy area (more than 1,500 paint operations) the glass shows backgrounds only, then the flat page colour.
 - **Refresh:** a change on the page (a DOM mutation, a resize, an image or font that loads, a transition or animation) is picked up according to `refresh`. `"settle"` (default) repaints once the page has been quiet for 150 ms; while it keeps changing, after 1 s, then after 2, 4 and at most 8 s. `"live"` follows it at most 8 times a second (and repaints on every frame while a scroll moves what is under it); an animation that loops forever does not keep it rebuilding. `"manual"` only repaints on `refreshBackdrop()`. Nothing is rebuilt while the tab is hidden or the glass is off screen: it catches up once when it comes back. Scrolling never re-walks the page: fixed and sticky elements and nested scroll containers are re-measured when the glass repaints.
 
+## Tone
+
+The glass comes in two tones of one material:
+
+- `"night"`: smoked dark glass, a thin ivory rim, ivory text.
+- `"day"`: the same glass in daylight. Pale frost lets the page show through; the rim is a fine dark hairline outside a bright inner edge; the text is dark ink; the press light is laid into the thickness as tinted light; the shadow is lighter and softer.
+- `"auto"` (default): night or day, per glass, from what is behind it. With a page or image backdrop, from the luminance of the blurred backdrop under the glass; with `backdrop="none"`, from the nearest ancestor with a background colour, then the computed `color-scheme`. It holds its tone until the backdrop clearly crosses over (no flicker), cross-fades when it changes, and reads again when the theme changes on `<html>` or `<body>` or `prefers-color-scheme` changes.
+
+The resolved tone is on the root as `data-glass-tone="night"` or `"day"`, and sets the root's `color-scheme`. Content you put inside can follow it with `light-dark()`, or key on the attribute. Before the engine resolves a tone (SSR, first frame, no WebGL2) the CSS glass follows the page's `color-scheme`.
+
 ## Contrast
 
-The glass is always dark and the text on it ivory. The engine measures where the text sits, again whenever the content changes or web fonts load; under it, the smoke is raised until whatever is behind stays dark enough for ivory text to keep at least 4.5:1, even over white, and the press light is held under the same ceiling. Away from the text and on the bevel the smoke relaxes, so a light page still reads through the edges.
+The engine measures where the text sits, again whenever the content changes or web fonts load. By night, under the text the smoke is raised until whatever is behind stays dark enough for ivory text to keep at least 4.5:1, even over white, and the press light is held under the same ceiling. By day the frost is raised until whatever is behind stays light enough for dark ink to keep at least 4.5:1, even over a dark backdrop passing behind, and the tinted press light is held above the same floor. Away from the text and on the bevel the smoke or frost relaxes, so the page still reads through the edges.
 
 ## Fallback, reduced motion, forced colours
 

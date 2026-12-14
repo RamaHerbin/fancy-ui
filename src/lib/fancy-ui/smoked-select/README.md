@@ -36,6 +36,7 @@ It is part of the smoked-glass family (see [SmokedGlass](../smoked-glass/README.
 | `required`      | `boolean`                      | `false`    | Native validation through the hidden select. Overridden by a FormField              |
 | `glow`          | `string`                       | `"violet"` | Press-light colour (house hue or `#hex`)                                            |
 | `backdrop`      | `GlassBackdrop`                | `"none"`   | What the glass shows through, as for SmokedGlass                                    |
+| `tone`          | `"auto" \| "night" \| "day"`   | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass            |
 | `label`         | `string`                       | —          | Accessible name of the button and the list                                          |
 | `id`            | `string`                       | —          | Id of the button. Overridden by a FormField                                         |
 | `class`         | `string`                       | `""`       | Classes on the root, which reserves the button's place (set the width here, `w-56`) |

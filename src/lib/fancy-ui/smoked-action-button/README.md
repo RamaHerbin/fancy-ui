@@ -34,21 +34,22 @@ The droplet docks beside the button in a room the component reserves (28 / 33 / 
 
 ## Props
 
-| Prop           | Type                   | Default    | Description                                                                       |
-| -------------- | ---------------------- | ---------- | --------------------------------------------------------------------------------- |
-| `onAction`     | `() => unknown`        | —          | The action; a returned promise keeps the button busy until it settles             |
-| `pendingLabel` | `string`               | —          | Shown and announced while the action runs; unset keeps the label                  |
-| `successLabel` | `string`               | `"Done"`   | Shown and announced after it resolves                                             |
-| `errorLabel`   | `string`               | `"Failed"` | Shown and announced (assertively) after it rejects                                |
-| `resetAfter`   | `number`               | `1800`     | How long the outcome shows before returning to idle, ms                           |
-| `glow`         | `string`               | `"violet"` | Light colour (house hue or `#hex`); the outcome answers in green or amber         |
-| `size`         | `"sm" \| "md" \| "lg"` | `"md"`     | Height (36 / 44 / 56 px), padding and type size                                   |
-| `disabled`     | `boolean`              | `false`    | Native disabled                                                                   |
-| `icon`         | `Snippet`              | an arrow   | The trailing icon that leaves as the droplet (decorative)                         |
-| `class`        | `string`               | `""`       | Classes on the outer element (margins, width)                                     |
-| `ref`          | `HTMLButtonElement`    | —          | Bindable rendered button                                                          |
-| `children`     | `Snippet`              | —          | The label                                                                         |
-| `onclick`      | `(event) => void`      | —          | Fires on an activation that starts the action, after `onAction`; never while busy |
+| Prop           | Type                         | Default    | Description                                                                       |
+| -------------- | ---------------------------- | ---------- | --------------------------------------------------------------------------------- |
+| `onAction`     | `() => unknown`              | —          | The action; a returned promise keeps the button busy until it settles             |
+| `pendingLabel` | `string`                     | —          | Shown and announced while the action runs; unset keeps the label                  |
+| `successLabel` | `string`                     | `"Done"`   | Shown and announced after it resolves                                             |
+| `errorLabel`   | `string`                     | `"Failed"` | Shown and announced (assertively) after it rejects                                |
+| `resetAfter`   | `number`                     | `1800`     | How long the outcome shows before returning to idle, ms                           |
+| `glow`         | `string`                     | `"violet"` | Light colour (house hue or `#hex`); the outcome answers in green or amber         |
+| `tone`         | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass          |
+| `size`         | `"sm" \| "md" \| "lg"`       | `"md"`     | Height (36 / 44 / 56 px), padding and type size                                   |
+| `disabled`     | `boolean`                    | `false`    | Native disabled                                                                   |
+| `icon`         | `Snippet`                    | an arrow   | The trailing icon that leaves as the droplet (decorative)                         |
+| `class`        | `string`                     | `""`       | Classes on the outer element (margins, width)                                     |
+| `ref`          | `HTMLButtonElement`          | —          | Bindable rendered button                                                          |
+| `children`     | `Snippet`                    | —          | The label                                                                         |
+| `onclick`      | `(event) => void`            | —          | Fires on an activation that starts the action, after `onAction`; never while busy |
 
 Other attributes and listeners go to the `<button>`; `type` defaults to `"button"`.
 

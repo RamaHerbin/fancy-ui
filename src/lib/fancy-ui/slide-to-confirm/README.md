@@ -38,21 +38,22 @@ The hidden input exists only once confirmed, so a form submitted another way nev
 
 ## Props
 
-| Prop              | Type             | Default                    | Description                                                                         |
-| ----------------- | ---------------- | -------------------------- | ----------------------------------------------------------------------------------- |
-| `label`           | `string`         | `"Slide to confirm"`       | Shown on the track; also the group's and the thumb's accessible name                |
-| `armedLabel`      | `string`         | `"Press again to confirm"` | Shown and announced after a first press                                             |
-| `confirmLabel`    | `string`         | `"Confirmed"`              | Shown and announced once confirmed                                                  |
-| `onConfirm`       | `() => void`     | —                          | Called once, on confirm                                                             |
-| `threshold`       | `number`         | `0.9`                      | Fraction of the travel past which a released drag confirms; outside 0.5..1 → 0.9    |
-| `name`            | `string`         | —                          | Form field name of the hidden input rendered once confirmed                         |
-| `value`           | `string`         | `"on"`                     | Value of that hidden input                                                          |
-| `submitOnConfirm` | `boolean`        | `false`                    | `requestSubmit()` the enclosing form once confirmed; an invalid form blocks it      |
-| `disabled`        | `boolean`        | `false`                    | Disables the thumb; an armed or dragged thumb returns                               |
-| `glow`            | `string`         | `"violet"`                 | Press-light colour: house hue name or `#hex`                                        |
-| `backdrop`        | `GlassBackdrop`  | `"none"`                   | What the glass shows through, as for SmokedGlass                                    |
-| `class`           | `string`         | `""`                       | Classes on the track: width (default `w-full max-w-80`) and radius (`rounded-full`) |
-| `ref`             | `HTMLDivElement` | —                          | Bindable track element                                                              |
+| Prop              | Type                         | Default                    | Description                                                                         |
+| ----------------- | ---------------------------- | -------------------------- | ----------------------------------------------------------------------------------- |
+| `label`           | `string`                     | `"Slide to confirm"`       | Shown on the track; also the group's and the thumb's accessible name                |
+| `armedLabel`      | `string`                     | `"Press again to confirm"` | Shown and announced after a first press                                             |
+| `confirmLabel`    | `string`                     | `"Confirmed"`              | Shown and announced once confirmed                                                  |
+| `onConfirm`       | `() => void`                 | —                          | Called once, on confirm                                                             |
+| `threshold`       | `number`                     | `0.9`                      | Fraction of the travel past which a released drag confirms; outside 0.5..1 → 0.9    |
+| `name`            | `string`                     | —                          | Form field name of the hidden input rendered once confirmed                         |
+| `value`           | `string`                     | `"on"`                     | Value of that hidden input                                                          |
+| `submitOnConfirm` | `boolean`                    | `false`                    | `requestSubmit()` the enclosing form once confirmed; an invalid form blocks it      |
+| `disabled`        | `boolean`                    | `false`                    | Disables the thumb; an armed or dragged thumb returns                               |
+| `glow`            | `string`                     | `"violet"`                 | Press-light colour: house hue name or `#hex`                                        |
+| `backdrop`        | `GlassBackdrop`              | `"none"`                   | What the glass shows through, as for SmokedGlass                                    |
+| `tone`            | `"auto" \| "night" \| "day"` | `"auto"`                   | Night or day glass, or picked from what is behind it; as for SmokedGlass            |
+| `class`           | `string`                     | `""`                       | Classes on the track: width (default `w-full max-w-80`) and radius (`rounded-full`) |
+| `ref`             | `HTMLDivElement`             | —                          | Bindable track element                                                              |
 
 Exposed method (through `bind:this`): `reset()` returns the thumb to the start and clears the confirmation and its hidden input.
 

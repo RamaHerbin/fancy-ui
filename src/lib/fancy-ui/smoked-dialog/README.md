@@ -50,13 +50,14 @@ It is part of the smoked-glass family (see [SmokedGlass](../smoked-glass/README.
 
 **SmokedDialogContent** (portalled to `<body>` while open)
 
-| Prop           | Type                  | Default    | Description                                                                                |
-| -------------- | --------------------- | ---------- | ------------------------------------------------------------------------------------------ |
-| `initialFocus` | `HTMLElement \| null` | `null`     | Focused on open. Default: the first focusable element (alert: the least destructive Close) |
-| `glow`         | `string`              | `"violet"` | Colour of the light the rim catches on landing                                             |
-| `backdrop`     | `GlassBackdrop`       | `"page"`   | What the glass reads; `"none"` is flat smoke                                               |
-| `class`        | `string`              | `""`       | Classes on the glass pane (width, radius; default `max-w-md`, `rounded-[28px]`)            |
-| `ref`          | `HTMLDivElement`      | —          | Bindable dialog element                                                                    |
+| Prop           | Type                         | Default    | Description                                                                                |
+| -------------- | ---------------------------- | ---------- | ------------------------------------------------------------------------------------------ |
+| `initialFocus` | `HTMLElement \| null`        | `null`     | Focused on open. Default: the first focusable element (alert: the least destructive Close) |
+| `glow`         | `string`                     | `"violet"` | Colour of the light the rim catches on landing                                             |
+| `backdrop`     | `GlassBackdrop`              | `"page"`   | What the glass reads; `"none"` is flat smoke                                               |
+| `tone`         | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass                   |
+| `class`        | `string`                     | `""`       | Classes on the glass pane (width, radius; default `max-w-md`, `rounded-[28px]`)            |
+| `ref`          | `HTMLDivElement`             | —          | Bindable dialog element                                                                    |
 
 Other attributes go to the dialog element.
 

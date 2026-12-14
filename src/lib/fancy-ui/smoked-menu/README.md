@@ -54,6 +54,7 @@ Part of the smoked-glass family; draws through the shared WebGL2 engine. Inspire
 | `loop`         | `boolean`                                | `true`     | Arrow keys wrap at the ends                                                     |
 | `glow`         | `string`                                 | `"violet"` | Light under the active item and press colour, at every level                    |
 | `backdrop`     | `GlassBackdrop`                          | `"none"`   | What the glass shows through, at every level                                    |
+| `tone`         | `"auto" \| "night" \| "day"`             | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass        |
 | `class`        | `string`                                 | `""`       | Classes on the root, which holds the trigger's place                            |
 | `ref`          | `HTMLDivElement`                         | —          | Bindable root                                                                   |
 

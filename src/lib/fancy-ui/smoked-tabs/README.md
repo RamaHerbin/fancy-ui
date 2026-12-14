@@ -62,17 +62,18 @@ Without `controls`, use it as a filter or a view switch and leave `id` / `contro
 
 ## Props
 
-| Prop            | Type                      | Default       | Description                                                                                       |
-| --------------- | ------------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| `value`         | `string`                  | `undefined`   | The selected option's value. Bindable. A value no option holds means no selection and no lens     |
-| `options`       | `SmokedTabsOption[]`      | `[]`          | `{ value, label, disabled?, id?, controls? }`, in order                                           |
-| `onValueChange` | `(value: string) => void` | —             | Called whenever the selection changes                                                             |
-| `activation`    | `"automatic" \| "manual"` | `"automatic"` | `automatic`: arrows select as they move focus. `manual`: arrows move focus, Enter / Space selects |
-| `label`         | `string`                  | —             | Accessible name of the tablist                                                                    |
-| `glow`          | `string`                  | `"violet"`    | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`   |
-| `backdrop`      | `GlassBackdrop`           | `"none"`      | What the glass shows through, as for SmokedGlass                                                  |
-| `class`         | `string`                  | `""`          | Classes on the tablist; set the corner radius here (`rounded-*`, read once on mount)              |
-| `ref`           | `HTMLDivElement`          | —             | Bindable tablist element                                                                          |
+| Prop            | Type                         | Default       | Description                                                                                       |
+| --------------- | ---------------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| `value`         | `string`                     | `undefined`   | The selected option's value. Bindable. A value no option holds means no selection and no lens     |
+| `options`       | `SmokedTabsOption[]`         | `[]`          | `{ value, label, disabled?, id?, controls? }`, in order                                           |
+| `onValueChange` | `(value: string) => void`    | —             | Called whenever the selection changes                                                             |
+| `activation`    | `"automatic" \| "manual"`    | `"automatic"` | `automatic`: arrows select as they move focus. `manual`: arrows move focus, Enter / Space selects |
+| `label`         | `string`                     | —             | Accessible name of the tablist                                                                    |
+| `glow`          | `string`                     | `"violet"`    | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb`   |
+| `backdrop`      | `GlassBackdrop`              | `"none"`      | What the glass shows through, as for SmokedGlass                                                  |
+| `tone`          | `"auto" \| "night" \| "day"` | `"auto"`      | Night or day glass, or picked from what is behind it; as for SmokedGlass                          |
+| `class`         | `string`                     | `""`          | Classes on the tablist; set the corner radius here (`rounded-*`, read once on mount)              |
+| `ref`           | `HTMLDivElement`             | —             | Bindable tablist element                                                                          |
 
 Other attributes go to the tablist.
 

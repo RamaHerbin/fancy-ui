@@ -28,22 +28,23 @@ Inside a `FormField`, the field's id, `required`, `disabled`, `aria-describedby`
 
 ## Props
 
-| Prop              | Type                         | Default    | Description                                                          |
-| ----------------- | ---------------------------- | ---------- | -------------------------------------------------------------------- |
-| `checked`         | `boolean`                    | `false`    | Checked; bindable. The real state under `indeterminate`              |
-| `indeterminate`   | `boolean`                    | `false`    | Mixed, drawn as a dash; bindable. Cleared by any change              |
-| `onCheckedChange` | `(checked: boolean) => void` | —          | Called with the new value on every activation                        |
-| `invalid`         | `boolean`                    | `false`    | `aria-invalid` and a destructive ring. Overridden by a FormField     |
-| `glow`            | `string`                     | `"violet"` | Light while checked or mixed: house hue name or `#hex`               |
-| `disabled`        | `boolean`                    | `false`    | Native disabled. Overridden by a FormField                           |
-| `required`        | `boolean`                    | `false`    | Native required. Overridden by a FormField                           |
-| `id`              | `string`                     | —          | Input id. Overridden by a FormField                                  |
-| `name`            | `string`                     | —          | Form field name                                                      |
-| `value`           | `string`                     | —          | Value submitted while checked (the browser sends `"on"` without one) |
-| `label`           | `string`                     | —          | `aria-label`, for a box without visible `children` text              |
-| `class`           | `string`                     | —          | Classes on the wrapping `<label>`                                    |
-| `ref`             | `HTMLInputElement`           | `null`     | Bindable native input                                                |
-| `children`        | `Snippet`                    | —          | Visible label text, after the box                                    |
+| Prop              | Type                         | Default    | Description                                                              |
+| ----------------- | ---------------------------- | ---------- | ------------------------------------------------------------------------ |
+| `checked`         | `boolean`                    | `false`    | Checked; bindable. The real state under `indeterminate`                  |
+| `indeterminate`   | `boolean`                    | `false`    | Mixed, drawn as a dash; bindable. Cleared by any change                  |
+| `onCheckedChange` | `(checked: boolean) => void` | —          | Called with the new value on every activation                            |
+| `invalid`         | `boolean`                    | `false`    | `aria-invalid` and a destructive ring. Overridden by a FormField         |
+| `glow`            | `string`                     | `"violet"` | Light while checked or mixed: house hue name or `#hex`                   |
+| `tone`            | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass |
+| `disabled`        | `boolean`                    | `false`    | Native disabled. Overridden by a FormField                               |
+| `required`        | `boolean`                    | `false`    | Native required. Overridden by a FormField                               |
+| `id`              | `string`                     | —          | Input id. Overridden by a FormField                                      |
+| `name`            | `string`                     | —          | Form field name                                                          |
+| `value`           | `string`                     | —          | Value submitted while checked (the browser sends `"on"` without one)     |
+| `label`           | `string`                     | —          | `aria-label`, for a box without visible `children` text                  |
+| `class`           | `string`                     | —          | Classes on the wrapping `<label>`                                        |
+| `ref`             | `HTMLInputElement`           | `null`     | Bindable native input                                                    |
+| `children`        | `Snippet`                    | —          | Visible label text, after the box                                        |
 
 Other attributes go to the native input.
 

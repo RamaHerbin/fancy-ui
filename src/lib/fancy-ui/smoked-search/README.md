@@ -38,6 +38,7 @@ For a remote search, keep `items` set to the latest results, pass `filter={() =>
 | `debounceMs`  | `number`                                             | `0`            | Delay before typing filters the results                                     |
 | `glow`        | `string`                                             | `"violet"`     | Press-light colour (a press on the panel lights it)                         |
 | `backdrop`    | `GlassBackdrop`                                      | `"none"`       | What the glass shows through, as for SmokedGlass                            |
+| `tone`        | `"auto" \| "night" \| "day"`                         | `"auto"`       | Night or day glass, or picked from what is behind it; as for SmokedGlass    |
 | `label`       | `string`                                             | —              | Accessible name of the field and the list                                   |
 | `name`        | `string`                                             | —              | Native name of the text field: the query is submitted                       |
 | `id`          | `string`                                             | generated      | Id of the text field                                                        |

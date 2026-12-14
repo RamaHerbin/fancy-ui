@@ -36,6 +36,7 @@ It is part of the smoked-glass family (see [SmokedGlass](../smoked-glass/README.
 | `dismissible`  | `boolean`                                | `true`     | Escape and a press outside close the panel                                       |
 | `glow`         | `string`                                 | `"violet"` | Press-light colour of the trigger                                                |
 | `backdrop`     | `GlassBackdrop`                          | `"none"`   | What the glass shows through, as for SmokedGlass                                 |
+| `tone`         | `"auto" \| "night" \| "day"`             | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass         |
 | `class`        | `string`                                 | `""`       | Classes on the root, which holds the trigger's place                             |
 | `ref`          | `HTMLDivElement`                         | —          | Bindable root                                                                    |
 

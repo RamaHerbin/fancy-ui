@@ -48,6 +48,7 @@ Every call returns the toast id (`""` on the server, where it does nothing).
 | `label`      | `string`                                                                                          | `"Notifications"` | Accessible name of the list of toasts                                    |
 | `closeLabel` | `string`                                                                                          | `"Dismiss"`       | Accessible name of each close button                                     |
 | `backdrop`   | `SmokedGlassBackdrop`                                                                             | `"page"`          | What the glass shows through; `"page"` frosts the page behind the toasts |
+| `tone`       | `"auto" \| "night" \| "day"`                                                                      | `"auto"`          | Night or day glass, or picked from what is behind it; as for SmokedGlass |
 | `glows`      | `Partial<Record<variant, string>>`                                                                | —                 | Hue per variant over the defaults (`SMOKED_TOAST_GLOWS`)                 |
 | `class`      | `string`                                                                                          | `""`              | Additional classes on the toaster box                                    |
 | `ref`        | `HTMLDivElement`                                                                                  | —                 | Bindable toaster box                                                     |

@@ -44,6 +44,7 @@ Tiles take the root's corner radius (`rounded-[18px]` by default; pass a `rounde
 | `headingLevel`  | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | `3`        | Level of the heading that wraps each trigger                                                    |
 | `glow`          | `string`                     | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
 | `backdrop`      | `SmokedGlassBackdrop`        | `"none"`   | What the glass shows through; same values as SmokedGlass                                        |
+| `tone`          | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass                        |
 | `class`         | `string`                     | `""`       | Additional classes on the root; set the tile radius here                                        |
 | `ref`           | `HTMLDivElement`             | —          | Bindable root element                                                                           |
 | `children`      | `Snippet`                    | —          | The `SmokedAccordionItem`s                                                                      |

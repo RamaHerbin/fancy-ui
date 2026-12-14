@@ -43,6 +43,7 @@ The button is a pill (`rounded-full`); pass a `rounded-*` class for another radi
 | `glow`     | `string`                                 | `"violet"` | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
 | `pull`     | `boolean`                                | `true`     | Lean toward the pointer while hovered (5 px at most)                                            |
 | `backdrop` | `SmokedGlassBackdrop`                    | `"none"`   | What the glass shows through; same values as SmokedGlass                                        |
+| `tone`     | `"auto" \| "night" \| "day"`             | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass                        |
 | `href`     | `string`                                 | —          | Render an `<a>` instead of a `<button>`                                                         |
 | `loading`  | `boolean`                                | `false`    | `aria-busy`, a spinner over the label, clicks refused; the button keeps focus                   |
 | `disabled` | `boolean`                                | `false`    | Native `disabled` on a button; on a link, `href` is dropped and it leaves the tab order         |

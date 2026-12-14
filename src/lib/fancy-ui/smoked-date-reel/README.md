@@ -45,6 +45,7 @@ Inside a range, in a form:
 | `name`          | `string`                         | —          | Form field name; submits `YYYY-MM-DD`, `HH:mm` or `YYYY-MM-DDTHH:mm`, as native date, time and datetime-local inputs do             |
 | `required`      | `boolean`                        | `false`    | Blocks a submit while `value` is `null`                                                                                             |
 | `glow`          | `string`                         | `"violet"` | Lens light: house hue name or `#hex`                                                                                                |
+| `tone`          | `"auto" \| "night" \| "day"`     | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass                                                            |
 | `class`         | `string`                         | —          | Classes on the outer group                                                                                                          |
 | `ref`           | `HTMLDivElement \| null`         | `null`     | Bindable outer group element                                                                                                        |
 

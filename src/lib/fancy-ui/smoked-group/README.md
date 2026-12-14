@@ -39,6 +39,7 @@ A horizontal group is a pill (`rounded-full`), a vertical one `rounded-[22px]`; 
 | `size`        | `"sm" \| "md" \| "lg"`       | `"md"`         | Height (36 / 44 / 56 px), padding and type size of every item                                   |
 | `glow`        | `string`                     | `"violet"`     | Press-light colour: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
 | `backdrop`    | `SmokedGlassBackdrop`        | `"none"`       | What the glass shows through; same values as SmokedGlass                                        |
+| `tone`        | `"auto" \| "night" \| "day"` | `"auto"`       | Night or day glass, or picked from what is behind it; as for SmokedGlass                        |
 | `class`       | `string`                     | `""`           | Additional classes on the root; set the radius here                                             |
 | `ref`         | `HTMLDivElement`             | —              | Bindable root element                                                                           |
 | `children`    | `Snippet`                    | —              | The `SmokedGroupItem`s                                                                          |

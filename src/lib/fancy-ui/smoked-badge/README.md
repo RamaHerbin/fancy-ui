@@ -20,15 +20,16 @@ Keep the label short: the band is sized for a pill, not a paragraph. Do not put 
 
 ## Props
 
-| Prop       | Type              | Default    | Description                                                                                     |
-| ---------- | ----------------- | ---------- | ----------------------------------------------------------------------------------------------- |
-| `glow`     | `string`          | `"violet"` | Colour of the band: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
-| `size`     | `"sm" \| "md"`    | `"md"`     | Height (20 / 24 px), padding and type size                                                      |
-| `flow`     | `boolean`         | `true`     | Let the band drift; `false` holds it still, left of centre                                      |
-| `speed`    | `number`          | `1`        | Drift speed multiplier; `1` is one glide across and back in about 9 s                           |
-| `class`    | `string`          | `""`       | Additional classes                                                                              |
-| `ref`      | `HTMLSpanElement` | —          | Bindable rendered span                                                                          |
-| `children` | `Snippet`         | —          | The label                                                                                       |
+| Prop       | Type                         | Default    | Description                                                                                     |
+| ---------- | ---------------------------- | ---------- | ----------------------------------------------------------------------------------------------- |
+| `glow`     | `string`                     | `"violet"` | Colour of the band: `cyan`, `blue`, `violet`, `magenta`, `green`, `amber` or `#rgb` / `#rrggbb` |
+| `tone`     | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass                        |
+| `size`     | `"sm" \| "md"`               | `"md"`     | Height (20 / 24 px), padding and type size                                                      |
+| `flow`     | `boolean`                    | `true`     | Let the band drift; `false` holds it still, left of centre                                      |
+| `speed`    | `number`                     | `1`        | Drift speed multiplier; `1` is one glide across and back in about 9 s                           |
+| `class`    | `string`                     | `""`       | Additional classes                                                                              |
+| `ref`      | `HTMLSpanElement`            | —          | Bindable rendered span                                                                          |
+| `children` | `Snippet`                    | —          | The label                                                                                       |
 
 Other attributes and listeners go to the `<span>`.
 

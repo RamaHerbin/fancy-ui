@@ -28,21 +28,22 @@ Inside a `FormField`, the field's id, `disabled`, `aria-describedby` and invalid
 
 ## Props
 
-| Prop            | Type                      | Default    | Description                                                                               |
-| --------------- | ------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
-| `value`         | `number`                  | `0`        | Current value; bindable. Clamped to `[min, max]`                                          |
-| `onValueChange` | `(value: number) => void` | —          | Called with the new value on every input event                                            |
-| `min`           | `number`                  | `0`        | Lower bound                                                                               |
-| `max`           | `number`                  | `100`      | Upper bound                                                                               |
-| `step`          | `number`                  | `1`        | Increment, fractional steps included                                                      |
-| `showValue`     | `boolean`                 | `false`    | Shows the value above the thumb (hidden from assistive tech, which reads `aria-valuenow`) |
-| `glow`          | `string`                  | `"violet"` | Fill colour under the glass: house hue name or `#hex`                                     |
-| `disabled`      | `boolean`                 | `false`    | Native disabled. Overridden by a FormField                                                |
-| `id`            | `string`                  | —          | Input id. Overridden by a FormField                                                       |
-| `name`          | `string`                  | —          | Form field name                                                                           |
-| `label`         | `string`                  | —          | `aria-label`, for a slider with no visible label                                          |
-| `class`         | `string`                  | —          | Classes on the outer wrapper; set the width here                                          |
-| `ref`           | `HTMLInputElement`        | `null`     | Bindable native range input                                                               |
+| Prop            | Type                         | Default    | Description                                                                               |
+| --------------- | ---------------------------- | ---------- | ----------------------------------------------------------------------------------------- |
+| `value`         | `number`                     | `0`        | Current value; bindable. Clamped to `[min, max]`                                          |
+| `onValueChange` | `(value: number) => void`    | —          | Called with the new value on every input event                                            |
+| `min`           | `number`                     | `0`        | Lower bound                                                                               |
+| `max`           | `number`                     | `100`      | Upper bound                                                                               |
+| `step`          | `number`                     | `1`        | Increment, fractional steps included                                                      |
+| `showValue`     | `boolean`                    | `false`    | Shows the value above the thumb (hidden from assistive tech, which reads `aria-valuenow`) |
+| `glow`          | `string`                     | `"violet"` | Fill colour under the glass: house hue name or `#hex`                                     |
+| `tone`          | `"auto" \| "night" \| "day"` | `"auto"`   | Night or day glass, or picked from what is behind it; as for SmokedGlass                  |
+| `disabled`      | `boolean`                    | `false`    | Native disabled. Overridden by a FormField                                                |
+| `id`            | `string`                     | —          | Input id. Overridden by a FormField                                                       |
+| `name`          | `string`                     | —          | Form field name                                                                           |
+| `label`         | `string`                     | —          | `aria-label`, for a slider with no visible label                                          |
+| `class`         | `string`                     | —          | Classes on the outer wrapper; set the width here                                          |
+| `ref`           | `HTMLInputElement`           | `null`     | Bindable native range input                                                               |
 
 Other attributes go to the native input.
 
