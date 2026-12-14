@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// Mirrors src/lib/components/docs/examples/smoked-accordion/BasicUsage.svelte (backdrop "none" keeps the capture deterministic).
+// Mirrors src/lib/components/docs/examples/smoked-accordion/BasicUsage.svelte: the tiles read the page behind them.
 import { ref } from "vue";
 import {
 	SmokedAccordion,
@@ -54,7 +54,7 @@ const items = [
 			v-model:value="value"
 			type="single"
 			collapsible
-			backdrop="none"
+			backdrop="page"
 			class="max-w-md"
 		>
 			<SmokedAccordionItem v-for="item in items" :key="item.value" :value="item.value">

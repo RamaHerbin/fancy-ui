@@ -1,4 +1,4 @@
-// Mirrors src/lib/components/docs/examples/smoked-search/BasicUsage.svelte (backdrop "none" keeps the capture deterministic).
+// Mirrors src/lib/components/docs/examples/smoked-search/BasicUsage.svelte: the field and its panel read the page behind them.
 import { useState } from "react";
 import { SmokedSearch } from "fancy-ui-react";
 
@@ -19,7 +19,15 @@ export default function Scenario() {
 	const [query, setQuery] = useState("");
 	const [value, setValue] = useState<string | undefined>();
 	return (
-		<div className="flex min-h-[26rem] w-full justify-center px-6 pt-12 pb-6">
+		<div className="relative isolate flex min-h-[26rem] w-full justify-center overflow-hidden rounded-3xl bg-[#ecebe6] px-6 pt-12 pb-6 sm:px-10 dark:bg-[#0b0b10]">
+			<div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 select-none">
+				<div className="absolute top-[6%] right-[10%] size-56 rounded-full bg-[#f5b544] opacity-70 blur-3xl" />
+				<div className="absolute bottom-[6%] left-[4%] size-64 rounded-full bg-[#8b5cf6] opacity-70 blur-3xl" />
+				<p className="absolute right-[6%] bottom-4 text-[5rem] leading-none font-semibold tracking-tighter text-[#1b1a17]/80 sm:text-[7rem] dark:text-[#f2f1ec]/70">
+					go
+				</p>
+			</div>
+
 			<div className="flex w-full max-w-sm flex-col gap-3">
 				<SmokedSearch
 					items={cities}
@@ -29,9 +37,11 @@ export default function Scenario() {
 					onValueChange={setValue}
 					label="Find a city"
 					placeholder="Find a city: try “m” or “os”"
-					backdrop="none"
+					backdrop="page"
 				/>
-				<p className="text-xs opacity-70">Picked: {value ?? "nothing yet"}</p>
+				<p className="text-xs text-[#1b1a17]/70 dark:text-[#f2f1ec]/60">
+					Picked: {value ?? "nothing yet"}
+				</p>
 			</div>
 		</div>
 	);

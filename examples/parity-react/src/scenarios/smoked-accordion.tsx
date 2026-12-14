@@ -1,4 +1,4 @@
-// Mirrors src/lib/components/docs/examples/smoked-accordion/BasicUsage.svelte (backdrop "none" keeps the capture deterministic).
+// Mirrors src/lib/components/docs/examples/smoked-accordion/BasicUsage.svelte: the tiles read the page behind them.
 import {
 	SmokedAccordion,
 	SmokedAccordionContent,
@@ -43,7 +43,7 @@ export default function Scenario() {
 				type="single"
 				collapsible
 				defaultValue="part"
-				backdrop="none"
+				backdrop="page"
 				className="max-w-md"
 			>
 				{items.map((item) => (
