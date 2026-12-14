@@ -325,6 +325,30 @@ describe("glass tone", () => {
 		expect(tones.at(-1)).toBe("day");
 	});
 
+	it("re-reads a page-tone view with its own backdrop when the theme changes", async () => {
+		const { attachGlass } = await load();
+		document.body.style.backgroundColor = "rgb(246, 246, 244)";
+		backPixel = [16, 16, 20, 255];
+		const tones: (string | undefined)[] = [];
+		const provider = {
+			paint: (_t: unknown, _r: unknown, _s: unknown, view: { tone?: string }) => {
+				tones.push(view.tone);
+				return true;
+			},
+		};
+		const h = host();
+		attachGlass({ ...h, backdrop: provider, toneFrom: "page" })!.addShape(null);
+		flush();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("day");
+		document.body.style.backgroundColor = "rgb(9, 9, 11)";
+		document.documentElement.className = "dark";
+		await Promise.resolve();
+		flush();
+		expect(h.host.getAttribute("data-glass-tone")).toBe("night");
+		// The painter is asked again, for the new tone.
+		expect(tones.at(-1)).toBe("night");
+	});
+
 	it("keeps a fixed tone whatever is behind, and leaves it on the host after detach", async () => {
 		const { attachGlass } = await load();
 		document.body.style.backgroundColor = "rgb(9, 9, 11)";

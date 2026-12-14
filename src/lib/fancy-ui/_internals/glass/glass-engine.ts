@@ -1187,8 +1187,16 @@ function watchTheme(s: Shared): void {
 	const w = win(s);
 	const fn = () => {
 		for (const v of s.views) {
-			if (v.options.tone === "night" || v.hasBack) continue;
+			const fromPage = v.options.toneFrom === "page";
+			if (v.options.tone === "night" || (v.hasBack && !fromPage)) continue;
+			const tone = v.tone;
+			const fill = v.pageFill;
 			resolveTone(s, v);
+			// A tone flip already repainted a self-painted backdrop; a new page colour
+			// under the same day tone still has to reach its fill.
+			if (v.hasBack && fromPage && v.tone === tone && v.tone === "day" && v.pageFill !== fill) {
+				uploadBackdrop(s, v);
+			}
 		}
 	};
 	let mo: MutationObserver | null = null;
