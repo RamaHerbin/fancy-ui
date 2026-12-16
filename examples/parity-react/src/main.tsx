@@ -6,9 +6,9 @@
  */
 
 import "./parity.css";
-import type { ComponentType } from "react";
+import { StrictMode, type ComponentType } from "react";
 import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
+import { createRoot, type Root } from "react-dom/client";
 
 const scenarios = import.meta.glob<{ default: ComponentType }>("./scenarios/*.tsx");
 
@@ -18,6 +18,8 @@ const params = new URLSearchParams(location.search);
 const variant = params.get("variant");
 const slug = (params.get("slug") ?? "") + (variant ? `--${variant}` : "");
 document.documentElement.classList.toggle("dark", params.get("theme") === "dark");
+// ?strict=1 renders under StrictMode (double effects, double mount).
+const strict = params.get("strict") === "1";
 
 function Stage({ Scenario }: { Scenario: ComponentType | null }) {
 	return (
@@ -44,8 +46,24 @@ async function mount() {
 	const Scenario = load ? (await load()).default : null;
 	// Same random stream as the Svelte stage, whatever the imports drew.
 	(globalThis as { __parityReseed?: () => void }).__parityReseed?.();
-	const root = createRoot(document.getElementById("app")!);
-	flushSync(() => root.render(<Stage Scenario={Scenario} />));
+	let root: Root | null = null;
+	const render = () => {
+		root = createRoot(document.getElementById("app")!);
+		const stage = <Stage Scenario={Scenario} />;
+		flushSync(() => root!.render(strict ? <StrictMode>{stage}</StrictMode> : stage));
+	};
+	render();
+	// Lifecycle probes for behaviour scripts: tear the whole tree down and
+	// build it again, as a route change would.
+	(globalThis as { __parityStage?: object }).__parityStage = {
+		unmount: () => {
+			root?.unmount();
+			root = null;
+		},
+		mount: () => {
+			if (!root) render();
+		},
+	};
 	await document.fonts.ready;
 	// No rAF wait: capture.mjs freezes the clock (rAF included) until this flag
 	// is up, as the Svelte stage's t = 0 is also taken before any frame.
