@@ -1,4 +1,4 @@
-import { searchComponents } from "$lib/fancy-ui/registry.js";
+import { matchesQuery, searchComponents } from "$lib/fancy-ui/registry.js";
 import type { ComponentMeta } from "$lib/types.js";
 
 /**
@@ -18,7 +18,11 @@ export function scoreComponent(component: ComponentMeta, query: string): number 
 	const name = component.name.toLowerCase();
 	const slug = component.slug.toLowerCase();
 	const dashed = q.replace(/\s+/g, "-");
-	if (name === q || slug === q || slug === dashed) return 0;
+	const squashed = q.replace(/[\s_-]+/g, "");
+	const flat = name.replace(/[\s_-]+/g, "");
+	if (name === q || slug === q || slug === dashed || flat === squashed) return 0;
+	if (flat.startsWith(squashed)) return 1;
+	if (flat.includes(squashed)) return 2;
 	if (
 		name.startsWith(q) ||
 		slug.startsWith(dashed) ||
@@ -29,7 +33,7 @@ export function scoreComponent(component: ComponentMeta, query: string): number 
 	if (name.includes(q) || slug.includes(dashed)) return 2;
 	if (component.tags?.some((t) => t.toLowerCase().includes(q))) return 3;
 	if (component.description.toLowerCase().includes(q)) return 4;
-	return Number.POSITIVE_INFINITY;
+	return matchesQuery(component, query) ? 4 : Number.POSITIVE_INFINITY;
 }
 
 const groupWeight = (c: ComponentMeta) => (c.group === "core" ? 0 : 1);

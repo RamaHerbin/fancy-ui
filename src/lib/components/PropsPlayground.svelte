@@ -11,7 +11,7 @@
 </script>
 
 <script lang="ts">
-	import { onMount, type Snippet } from "svelte";
+	import { onMount, tick, type Snippet } from "svelte";
 	import CodeBlock from "$lib/components/docs/CodeBlock.svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
 	import type { Framework } from "$lib/inspiration/types.js";
@@ -101,18 +101,25 @@
 				})
 	);
 
-	$effect(() => {
-		if (panelOpen) {
-			closePanelButtonRef?.focus();
-		} else {
-			customizeButtonRef?.focus();
-		}
-	});
+	// Focus moves only on a real open or close, never on mount: a docs page must
+	// load at the top with nothing focused. The tick lets the panel drop `inert`
+	// before its close button takes focus.
+	async function openPanel() {
+		panelOpen = true;
+		await tick();
+		closePanelButtonRef?.focus({ preventScroll: true });
+	}
+
+	function closePanel() {
+		if (!panelOpen) return;
+		panelOpen = false;
+		customizeButtonRef?.focus({ preventScroll: true });
+	}
 </script>
 
 <svelte:window
 	onkeydown={(e) => {
-		if (e.key === "Escape") panelOpen = false;
+		if (e.key === "Escape") closePanel();
 	}}
 />
 
@@ -135,7 +142,7 @@
 			<span class="text-sm font-medium">Playground</span>
 			<button
 				bind:this={customizeButtonRef}
-				onclick={() => (panelOpen = true)}
+				onclick={openPanel}
 				class="bg-secondary text-secondary-foreground hover:bg-secondary/80 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors"
 			>
 				<svg
@@ -163,7 +170,7 @@
 	{#if panelOpen}
 		<button
 			class="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm"
-			onclick={() => (panelOpen = false)}
+			onclick={closePanel}
 			aria-label="Close panel"
 		></button>
 	{/if}
@@ -189,7 +196,8 @@
 					Reset
 				</button>
 				<button
-					onclick={() => (panelOpen = false)}
+					bind:this={closePanelButtonRef}
+					onclick={closePanel}
 					class="text-muted-foreground hover:text-foreground transition-colors"
 					aria-label="Close"
 				>

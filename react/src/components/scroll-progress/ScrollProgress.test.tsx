@@ -21,10 +21,6 @@ function mockWindowScroll(scrollY: number) {
 	Object.defineProperty(window, "scrollY", { value: scrollY, configurable: true });
 }
 
-function bar(container: HTMLElement): HTMLElement {
-	return container.querySelector(".ft-scrollprogress-bar") as HTMLElement;
-}
-
 function root(container: HTMLElement): HTMLElement {
 	return container.querySelector(".ft-scrollprogress") as HTMLElement;
 }

@@ -2,7 +2,6 @@ import {
 	forwardRef,
 	useCallback,
 	useEffect,
-	useRef,
 	useState,
 	useSyncExternalStore,
 	type FocusEvent as ReactFocusEvent,

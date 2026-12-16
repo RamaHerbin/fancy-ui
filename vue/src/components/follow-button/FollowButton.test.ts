@@ -5,7 +5,6 @@ import FollowButton from "./FollowButton.vue";
 import { sound } from "../../sound/sound.js";
 
 const button = (c: Element) => c.querySelector("button") as HTMLButtonElement;
-const live = (c: Element) => c.querySelector(".ft-follow__live") as HTMLElement;
 const text = (c: Element) => c.querySelector(".ft-follow__rest")?.textContent;
 const preview = (c: Element) => c.querySelector(".ft-follow__preview") as HTMLElement | null;
 const morph = (c: Element) => c.querySelector(".ft-statusmorph") as HTMLElement | null;

@@ -5,6 +5,7 @@ vi.mock("$lib/fancy-ui/registry.js", () => ({
 		{ slug: "alpha", name: "Alpha" },
 		{ slug: "old-thing", name: "Old", deprecated: true },
 	],
+	getComponentCount: () => 1,
 }));
 
 import { getAllRecipes } from "$lib/docs/recipes/registry.js";

@@ -55,7 +55,7 @@ _The night-shift release._
 
 This one was built between two mornings. On the evening of 21 October the lights went on in every room of the house, and they stayed on: a hundred and more pull requests in forty-eight hours, twenty to forty agents working side by side with one conductor, reviews reading reviews, a merge every few minutes, and a verification of the whole tree before anyone went to sleep.
 
-What is left behind is a tidy house. Every preview on the documentation site renders again and a sweep now checks all 152 of them on every pull request. The brand mark takes you home. Every page says where you are, how to edit it, and where to report what is wrong. Fifteen catalogs were read, line by line, by people who speak those languages — plurals, right-to-left, punctuation and all — so the same library now speaks in sixteen voices without an accent.
+What is left behind is a tidy house. Every preview on the documentation site renders again and a sweep now checks all 152 of them on every pull request. The brand mark takes you home. Every page says where you are, how to edit it, and where to report what is wrong. Fifteen catalogs were reviewed and corrected line by line — plurals, right-to-left, punctuation and all — so the same library now speaks in sixteen voices without an accent.
 
 Then the sun came up, and we shipped.
 

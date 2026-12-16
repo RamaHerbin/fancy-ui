@@ -18,7 +18,7 @@
  * from the real exports, so none of it can drift from the site.
  */
 
-import { registry, categories, categoryLabels } from "$lib/fancy-ui/registry.js";
+import { registry, categories, categoryLabels, countComponents } from "$lib/fancy-ui/registry.js";
 import { examplesRegistry } from "$lib/components/docs/examples/registry.js";
 import { toConsumerImports } from "$lib/docs/code.js";
 import { getUsageSnippet } from "$lib/docs/framework-snippets.js";
@@ -399,7 +399,7 @@ function nestedRecipeMarkdown(recipe: Recipe): string[] {
 export function generateLlmsTxt(): string {
 	const components = doneComponents();
 	const lines: string[] = [
-		header(components.length),
+		header(countComponents(components)),
 		"",
 		USAGE_GUIDE,
 		"",
@@ -477,7 +477,7 @@ function typesLine(component: ComponentMeta, framework: DocsFramework): string[]
 export function generateLlmsFullTxt(): string {
 	const components = doneComponents();
 	const lines: string[] = [
-		header(components.length),
+		header(countComponents(components)),
 		"",
 		USAGE_GUIDE,
 		"",
