@@ -13168,13 +13168,31 @@ export function searchComponents(query: string): ComponentMeta[] {
  * any tag, case-insensitive. An empty query matches everything.
  */
 export function matchesQuery(component: ComponentMeta, query: string): boolean {
-	const q = query.trim().toLowerCase();
-	if (!q) return true;
+	const words = query
+		.toLowerCase()
+		.split(/[\s_-]+/)
+		.filter(Boolean);
+	if (words.length === 0) return true;
+	// Names are PascalCase, slugs are kebab-case: index the name both as written and
+	// split into words so "hover card", "hover-card" and "HoverCard" all agree.
+	const name = component.name.toLowerCase();
+	const spaced = component.name
+		.replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+		.replace(/([A-Z]+)([A-Z][a-z])/g, "$1 $2")
+		.toLowerCase();
+	const haystack = [
+		name,
+		spaced,
+		component.slug,
+		component.slug.replace(/-/g, " "),
+		component.description.toLowerCase(),
+		...(component.tags ?? []).map((tag) => tag.toLowerCase()),
+	].join("\n");
+	const squashed = words.join("");
 	return (
-		component.name.toLowerCase().includes(q) ||
-		component.slug.includes(q) ||
-		component.description.toLowerCase().includes(q) ||
-		(component.tags?.some((tag) => tag.toLowerCase().includes(q)) ?? false)
+		words.every((w) => haystack.includes(w)) ||
+		name.includes(squashed) ||
+		component.slug.replace(/-/g, "").includes(squashed)
 	);
 }
 
@@ -13233,4 +13251,19 @@ export function hasSoundProp(slug: string): boolean {
  */
 export function getListedComponents(): ComponentMeta[] {
 	return Object.values(registry).filter((c) => !c.deprecated);
+}
+
+/**
+ * How many entries of `list` are components. The `sound` entry is a family
+ * shipped from src/sound/, not a component folder, so it is left out, as in
+ * scripts/check-readme-count.mjs and the READMEs. Every "N components" in the
+ * copy goes through this so the numbers agree.
+ */
+export function countComponents(list: readonly ComponentMeta[]): number {
+	return list.filter((c) => c.slug !== "sound").length;
+}
+
+/** The component count quoted in the site copy, the gallery and llms.txt. */
+export function getComponentCount(): number {
+	return countComponents(getListedComponents());
 }

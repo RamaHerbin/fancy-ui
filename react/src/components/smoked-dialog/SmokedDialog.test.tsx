@@ -1,5 +1,5 @@
 import { StrictMode, createRef } from "react";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	SmokedDialog,

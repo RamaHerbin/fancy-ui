@@ -64,7 +64,7 @@ function startAnimation() {
 	}, EXIT_MS);
 }
 
-function scheduleNext(index: number, d: number) {
+function scheduleNext(_index: number, d: number) {
 	if (words.length < 2) return;
 	if (timeoutId) clearTimeout(timeoutId);
 	timeoutId = setTimeout(startAnimation, d);

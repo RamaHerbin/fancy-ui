@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render } from "@testing-library/vue";
 import { renderToString } from "vue/server-renderer";
-import { createSSRApp, defineComponent, h, nextTick, ref, watch, type PropType } from "vue";
+import { createSSRApp, defineComponent, h, nextTick, ref, type PropType } from "vue";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { compileStyle, parse } from "vue/compiler-sfc";
