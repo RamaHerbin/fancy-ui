@@ -241,6 +241,8 @@ export default {
 	"install.step2.title": "스타일시트 가져오기",
 	"install.step2.desc": "Tailwind import 문 바로 다음에 FancyUI 스타일시트를 추가하세요.",
 	"install.step2.caption": "전역 스타일시트(보통 src/app.css)에 추가합니다.",
+	"install.step2.scheme":
+		"이 스타일시트는 :root의 color-scheme 속성을 light dark로 설정하므로 폼 컨트롤과 스크롤바를 포함해 페이지가 방문자의 시스템 테마를 따릅니다. 라이트 전용 앱은 직접 작성한 CSS에 아래 줄을 넣어 고정하거나(라이브러리 기본값을 덮어씁니다), <html>에 light 클래스를 지정하세요.",
 	"install.step3.title": "컴포넌트 렌더링",
 	"install.step3.desc": "패키지 루트에서 가져와 마크업에 넣으세요.",
 	"install.tailwind.heading": "Tailwind CSS 설정",
@@ -297,12 +299,6 @@ export default {
 	"theming.dark.heading": "다크 모드",
 	"theming.dark.body":
 		"다크 모드는 기본적으로 운영체제 설정을 따릅니다. <html> 또는 임의의 상위 요소에 .dark 클래스를 지정하면 다크 모드로, .light를 지정하면 라이트 모드로 고정되며, dark: 유틸리티와 모든 토큰이 이를 따릅니다. 다크 값을 직접 지정하려면 .dark 아래에서 재정의하세요:",
-	"theming.motion.heading": "애니메이션 토큰",
-	"theming.motion.body": "애니메이션 타이밍을 전역으로 제어하세요:",
-	"theming.easing.heading": "이징 함수",
-	"theming.easing.body": "이징 곡선도 토큰이며, 모든 컴포넌트 트랜지션에서 공유됩니다:",
-	"theming.rainbow.heading": "무지개 그레이디언트",
-	"theming.rainbow.body": "RainbowButton, GradientButton 및 기타 그레이디언트 효과에서 사용됩니다:",
 	"theming.customizing.heading": "커스터마이징",
 	"theming.customizing.body": "직접 작성한 CSS에서 토큰을 재정의해 모양을 바꾸세요:",
 	"theming.customizing.note":

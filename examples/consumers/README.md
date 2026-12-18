@@ -1,6 +1,6 @@
 # Consumer apps
 
-Eight minimal apps that install a fancy-ui package the way someone outside the repo does: from the packed tarball, with `npm install`, with nothing but the setup the package README documents. They test the published artifact, not the monorepo source, and catch what the in-repo examples cannot:
+Nine minimal apps that install a fancy-ui package the way someone outside the repo does: from the packed tarball, with `npm install`, with nothing but the setup the package README documents. They test the published artifact, not the monorepo source, and catch what the in-repo examples cannot:
 
 - a dependency the package imports but does not declare,
 - a file missing from the `files` allow-list, or a broken `exports` entry,
@@ -9,11 +9,12 @@ Eight minimal apps that install a fancy-ui package the way someone outside the r
 
 None of them is a workspace member (`pnpm-workspace.yaml` globs `examples/*`, not `examples/consumers/*`), and the repo never installs them.
 
-A ninth consumer, `sv-addon`, has no app of its own: it creates apps with the Svelte CLI and sets them up with the `fancy-ui-sv` add-on (see [The Svelte CLI add-on](#the-svelte-cli-add-on)).
+A tenth consumer, `sv-addon`, has no app of its own: it creates apps with the Svelte CLI and sets them up with the `fancy-ui-sv` add-on (see [The Svelte CLI add-on](#the-svelte-cli-add-on)).
 
 | App           | Package           | Framework                                            |
 | ------------- | ----------------- | ---------------------------------------------------- |
-| `sveltekit`   | `fancy-ui-svelte` | SvelteKit, server-rendered then hydrated             |
+| `sveltekit`   | `fancy-ui-svelte` | SvelteKit 2 project shape (`$lib`, `src/app.css`), server-rendered then hydrated |
+| `sveltekit3`  | `fancy-ui-svelte` | SvelteKit 3 as `npx sv create` makes it today (`#lib`, `src/routes/layout.css`, no `svelte.config.js`) |
 | `svelte-vite` | `fancy-ui-svelte` | Svelte 5 + Vite, no SvelteKit                        |
 | `react-vite`  | `fancy-ui-react`  | React 19 + Vite, strict `tsc`, `skipLibCheck: false` |
 | `next`        | `fancy-ui-react`  | Next.js App Router, server-rendered then hydrated    |
@@ -90,11 +91,12 @@ The smoke then fails in `expectPrimaryBackground`: `var(--primary)` resolves to 
 
 ## Svelte apps: what they add
 
-`sveltekit` and `svelte-vite` run the shared assertions above plus the ones in `svelte-helpers.ts`:
+`sveltekit`, `sveltekit3` and `svelte-vite` run the shared assertions above plus the ones in `svelte-helpers.ts`:
 
 - **Dark theme**: a toggle adds `.dark` to a wrapper element (no OS preference involved) and a `Button`'s background must follow the flipped `--primary`, then return when the class is removed.
 - **Events**: the consumer's `onclick` on `Button` and `onOpenChange` on `Dialog` run, with the `true` then `false` the component reports when opened with Enter and closed with Escape.
-- **Install snippets**: the stylesheet, first-component and usage snippets from `src/lib/docs/install-snippets.ts` live in each app (`src/app.css`, `src/snippets/`) and render in the page. The types snippet (`src/snippets/types.ts`) renders nothing, so the `sveltekit` app type-checks it with strict `svelte-check` before building: a removed `BorderBeamProps` export or a wrong prop name fails the run. `src/lib/docs/consumer-snippets.test.ts` fails when they drift from the docs.
+- **Install snippets**: the stylesheet, first-component and usage snippets from `src/lib/docs/install-snippets.ts` live in each app (`src/app.css`, or `src/routes/layout.css` in `sveltekit3`; `src/snippets/`) and render in the page. The types snippet (`src/snippets/types.ts`) renders nothing, so the `sveltekit` and `sveltekit3` apps type-check it with strict `svelte-check` before building: a removed `BorderBeamProps` export or a wrong prop name fails the run. `src/lib/docs/consumer-snippets.test.ts` fails when they drift from the docs.
+- **SvelteKit 3** (`sveltekit3` only): the app keeps the current scaffold shape (`package.json` `imports` for `#lib`, the root layout importing `./layout.css`, the SvelteKit options passed to the Vite plugin), so a setup step that only works on the older shape fails here. Dark mode is checked with `.dark` on `<html>`. A `.dark` class on a wrapper below `<html>` does not flip the tokens in this app's production build (Vite 8 minifies CSS with lightningcss, which lowers `light-dark()` to variables resolved at `:root`); that test is marked as an expected failure (`test.fail`), so it turns red once the tokens follow again.
 - **Cameleon** (`svelte-vite` only): `FancyProvider` from `fancy-ui-svelte/cameleon` with a skin builds and mounts in a plain Vite app, so a build failure is a defect, not a known gap.
 
 ## Astro: what it adds

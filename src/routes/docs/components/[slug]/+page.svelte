@@ -24,6 +24,7 @@
 	import { sourcePathForRoute } from "$lib/docs/page-sources.js";
 	import { toConsumerImports } from "$lib/docs/code.js";
 	import { getUsageSnippet } from "$lib/docs/framework-snippets.js";
+	import { usageSnippet } from "$lib/docs/usage-snippet.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
 	import type { Framework } from "$lib/inspiration/types.js";
 	import { portEventName, portSlotName } from "$lib/docs/port-names.js";
@@ -152,11 +153,7 @@
 		data.importNames.includes(component.name) ? component.name : data.importNames[0]
 	);
 
-	let basicUsageCode = $derived(`<script lang="ts">
-  import { ${importList} } from 'fancy-ui-svelte';
-<\/script>
-
-<${usageTag} />`);
+	let basicUsageCode = $derived(usageSnippet({ slug: component.slug, importList, tag: usageTag }));
 
 	// Raw source of every docs example, so the Code tab can mirror whatever the Preview
 	// actually renders (a PREVIEW_EXAMPLE override, a BasicUsage.svelte for skipDirectRender
@@ -199,12 +196,12 @@
 		// the Code tab reproduces what the Preview actually renders.
 		const props = defaultProps[slug];
 		if (props && Object.keys(props).length > 0) {
-			const attrs = serializeProps(props);
-			return `<script lang="ts">
-  import { ${importList} } from 'fancy-ui-svelte';
-<\/script>
-
-<${usageTag} ${attrs} />`;
+			return usageSnippet({
+				slug,
+				importList,
+				tag: usageTag,
+				attrs: serializeProps(props),
+			});
 		}
 
 		// 4. Fallback: generic single-tag usage.

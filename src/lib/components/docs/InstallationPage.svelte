@@ -21,6 +21,9 @@
 	onMount(() => (mounted = true));
 	const framework = $derived<Framework>(mounted ? frameworkState.framework : "svelte");
 	const snippets = $derived(INSTALL_SNIPPETS[framework]);
+	// The library sets `color-scheme: light dark` in a cascade layer, so this unlayered
+	// rule in the app wins whatever the import order.
+	const schemeOptOut = ":root { color-scheme: light; }";
 
 	// The few headline strings that name the framework.
 	const copy = $derived(
@@ -119,6 +122,8 @@
 					<p class="step-desc">{t("install.step2.desc")}</p>
 					<CodeBlock lang="css" code={snippets.stylesheet} />
 					<p class="caption">{t("install.step2.caption")}</p>
+					<p class="caption scheme">{t("install.step2.scheme")}</p>
+					<CodeBlock lang="css" code={schemeOptOut} />
 				</div>
 			</li>
 			<li class="step">
@@ -460,6 +465,12 @@
 		font-size: 12.5px;
 		color: var(--muted-foreground);
 		margin: 0;
+	}
+
+	.install p.caption.scheme {
+		margin-top: 8px;
+		max-width: 640px;
+		line-height: 1.55;
 	}
 
 	/* Note callout ---------------------------------------------------------- */

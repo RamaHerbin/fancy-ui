@@ -247,6 +247,8 @@ export default {
 	"install.step2.title": "استورد ملف الأنماط",
 	"install.step2.desc": "أضف ملف أنماط FancyUI مباشرةً بعد استيراد Tailwind.",
 	"install.step2.caption": "في ملف الأنماط العام لديك، عادةً src/app.css.",
+	"install.step2.scheme":
+		"تضبط هذه الأنماط الخاصية color-scheme على light dark في :root، فتتبع الصفحة سمة نظام الزائر، بما في ذلك عناصر النماذج وأشرطة التمرير. يمكن لتطبيق بالوضع الفاتح فقط تثبيتها بالسطر أدناه في أنماطه الخاصة، فهو يتغلب على القيمة الافتراضية للمكتبة، أو وضع الفئة light على <html>.",
 	"install.step3.title": "اعرض مكوّنًا",
 	"install.step3.desc": "استورده من جذر الحزمة وضعه في ترميز صفحتك.",
 	"install.tailwind.heading": "إعداد Tailwind CSS",
@@ -301,12 +303,6 @@ export default {
 	"theming.dark.heading": "الوضع الداكن",
 	"theming.dark.body":
 		"يتبع الوضع الداكن تفضيل نظام التشغيل افتراضيًا. ضع الصنف .dark على <html> أو على أي عنصر سلف لفرض الوضع الداكن، أو .light لفرض الوضع الفاتح؛ وتتبعه أدوات dark: وكل الرموز. لتخصيص القيم الداكنة، أعد تعريفها ضمن .dark:",
-	"theming.motion.heading": "رموز الحركة",
-	"theming.motion.body": "تحكّم في توقيت الحركة على مستوى التطبيق كله:",
-	"theming.easing.heading": "دوال التسهيل",
-	"theming.easing.body": "منحنيات التسهيل رموز أيضًا، تشترك فيها انتقالات جميع المكوّنات:",
-	"theming.rainbow.heading": "تدرّجات قوس قزح",
-	"theming.rainbow.body": "يستخدمها RainbowButton وGradientButton وتأثيرات تدرّج أخرى:",
 	"theming.customizing.heading": "التخصيص",
 	"theming.customizing.body": "أعد تعريف أي رمز في ملف CSS الخاص بك لتغيير الطابع البصري:",
 	"theming.customizing.note":

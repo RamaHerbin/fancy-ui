@@ -37,7 +37,7 @@ describe("framework variants", () => {
 		expect(svelte.copyLine).toBe(copyCommandFor("pulse-beam", "svelte"));
 		expect(svelte.copyLine).toMatch(/\/r\/svelte\/pulse-beam\.json$/);
 		expect(svelte.copyImportLine).toBe(
-			'import { PulseBeam } from "$lib/components/ui/fancy/pulse-beam";'
+			'import { PulseBeam } from "#lib/components/ui/fancy/pulse-beam/index.js";'
 		);
 		expect(vue.copyLine).toBe(copyCommandFor("pulse-beam", "vue"));
 		expect(vue.copyLine).toMatch(/\/r\/vue\/pulse-beam\.json$/);
@@ -61,7 +61,9 @@ describe("framework variants", () => {
 
 	it("imports the sound module from where the copy lands and links its real source folder", () => {
 		const [svelte, react, vue] = variantsFor("sound");
-		expect(svelte.copyImportLine).toMatch(/ from "\$lib\/components\/ui\/fancy\/sound";$/);
+		expect(svelte.copyImportLine).toMatch(
+			/ from "#lib\/components\/ui\/fancy\/sound\/index\.js";$/
+		);
 		expect(react.copyImportLine).toMatch(/ from "@\/components\/ui\/fancy\/sound";$/);
 		expect(vue.copyImportLine).toMatch(/ from "@\/components\/ui\/fancy\/sound";$/);
 		expect(react.sourceUrl).toMatch(/\/react\/src\/sound$/);

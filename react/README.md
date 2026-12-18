@@ -111,6 +111,12 @@ The npm package stays the canonical way to use these components. If you would ra
 npx shadcn@latest add https://fancy-ui.rama.app/r/rainbow-button.json
 ```
 
+The registry is also listed in the CLI's public directory as `@fancy-ui`, so the short form installs the same item with no configuration (the CLI records the namespace in your `components.json`):
+
+```bash
+npx shadcn@latest add @fancy-ui/rainbow-button
+```
+
 The index of all items is at <https://fancy-ui.rama.app/r/registry.json>. The CLI writes the component folder and the shared modules it needs under a `fancy/` folder inside your project's `ui` alias (`components/ui` by default), keeping the package's own tree one level deeper so the relative imports stay untouched:
 
 ```
@@ -192,6 +198,7 @@ The docs site serves documentation built for coding agents, following the [llms.
 - [fancy-ui.rama.app/llms-full.txt](https://fancy-ui.rama.app/llms-full.txt) &mdash; full reference: import, props and a working example per component
 - `https://fancy-ui.rama.app/docs/components/react/<slug>.md` &mdash; one component as Markdown, written for React: the names the React port takes, its props and its React example when there is one (e.g. [react/compare.md](https://fancy-ui.rama.app/docs/components/react/compare.md)); each docs page also has a **Copy as Markdown** button
 - [fancy-ui.rama.app/registry.json](https://fancy-ui.rama.app/registry.json) &mdash; every component as JSON: for each framework (Svelte, React, Vue) the import names, Markdown page, copy-source item and availability, plus props, snippets and links
+- [fancy-ui.rama.app/r/registry.json](https://fancy-ui.rama.app/r/registry.json) &mdash; the copy-source registry index: an agent that should give the project its own copy installs an item with `npx shadcn@latest add @fancy-ui/<name>` (see [Copy the source](#copy-the-source-into-your-project))
 
 To make your coding agent use fancy-ui correctly, add this to your project's `CLAUDE.md`, `AGENTS.md`, or `.cursorrules`:
 

@@ -22,7 +22,7 @@ describe("copySourceFor", () => {
 		expect(svelte?.command).toBe(copyCommandFor("rainbow-button", "svelte"));
 		expect(react?.command).toBe(copyCommandFor("rainbow-button", "react"));
 		expect(vue?.command).toBe(copyCommandFor("rainbow-button", "vue"));
-		expect(svelte?.importPath).toBe("$lib/components/ui/fancy/rainbow-button");
+		expect(svelte?.importPath).toBe("#lib/components/ui/fancy/rainbow-button/index.js");
 		expect(react?.importPath).toBe("@/components/ui/fancy/components/rainbow-button");
 		expect(vue?.importPath).toBe("@/components/ui/fancy/components/rainbow-button");
 	});
@@ -32,7 +32,9 @@ describe("copySourceFor", () => {
 		// next to `components/`, not inside it.
 		expect(copySourceFor("sound", "react")?.importPath).toBe("@/components/ui/fancy/sound");
 		expect(copySourceFor("sound", "vue")?.importPath).toBe("@/components/ui/fancy/sound");
-		expect(copySourceFor("sound", "svelte")?.importPath).toBe("$lib/components/ui/fancy/sound");
+		expect(copySourceFor("sound", "svelte")?.importPath).toBe(
+			"#lib/components/ui/fancy/sound/index.js"
+		);
 	});
 
 	it("returns null when the stack ships no item for the slug", () => {
