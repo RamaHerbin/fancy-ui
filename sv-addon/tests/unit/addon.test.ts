@@ -230,12 +230,12 @@ describe("setup", () => {
 
 	it("refuses a recognisable Svelte below the peer floor of fancy-ui-svelte", async () => {
 		const cwd = fs.mkdtempSync(path.join(root, "setup-"));
-		for (const svelte of ["5.0.0", "^5.19.3", "~5.1.0"]) {
+		for (const svelte of ["5.0.0", "^5.19.3", "~5.1.0", "5.20.0", "^5.38.10"]) {
 			const calls = await setup(cwd, { svelte, tailwindcss: "4.1.0" });
-			expect(calls.unsupported[0]).toMatch(/Svelte 5\.20/);
+			expect(calls.unsupported[0]).toMatch(/Svelte 5\.39/);
 			expect(calls.dependsOn).toEqual([]);
 		}
-		for (const svelte of ["5.20.0", "^5.45.6", "catalog:", "workspace:*", "latest"])
+		for (const svelte of ["5.39.0", "^5.45.6", "catalog:", "workspace:*", "latest"])
 			expect((await setup(cwd, { svelte, tailwindcss: "4.1.0" })).unsupported).toEqual([]);
 	});
 

@@ -45,7 +45,9 @@
 	 * Run one sweep; swap the page in `onCovered`. Resolves once the new page is
 	 * revealed. Calls queue behind one another.
 	 */
-	export function sweep(onCovered?: () => void | Promise<void>): Promise<void> {
+	export function sweep(
+		onCovered: (() => void | Promise<void>) | undefined = undefined
+	): Promise<void> {
 		const own = new AbortController();
 		pending.add(own);
 		return smokedSweep({

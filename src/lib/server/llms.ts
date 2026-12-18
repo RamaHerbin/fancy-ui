@@ -188,7 +188,7 @@ function sentence(text: string): string {
 
 const USAGE_GUIDE = `## Setup
 
-Requirements: Svelte 5.20+, Tailwind CSS v4, Node 20.19+. Works in any SvelteKit or Vite + Svelte project.
+Requirements: Svelte 5.39+, Tailwind CSS v4, Node 20.19+. Works in any SvelteKit or Vite + Svelte project.
 
 ### Starting a new project
 

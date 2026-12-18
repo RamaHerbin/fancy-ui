@@ -3,7 +3,7 @@
 	import type { Snippet } from "svelte";
 	import type { HTMLButtonAttributes } from "svelte/elements";
 	import confetti from "canvas-confetti";
-	import type { Options as ConfettiOptions } from "canvas-confetti";
+	import type { ConfettiOptions } from "./types.js";
 	import { sound as soundFx } from "../sound/sound.svelte.js";
 	import { soundFeedback } from "../sound/sound-feedback.js";
 

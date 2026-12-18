@@ -93,7 +93,7 @@
 	function presenceTransition(
 		node: Element,
 		_params: unknown,
-		_options?: { direction: "in" | "out" | "both" }
+		_options: { direction: "in" | "out" | "both" }
 	): TransitionConfig {
 		const entering = open;
 		return makePreset(preset)(

@@ -229,7 +229,11 @@
 	 * target and spring, so it moves with the DOM thumb; with reduced motion
 	 * both jump.
 	 */
-	function moveTo(offset: number, spring: readonly [number, number], velocity?: number): void {
+	function moveTo(
+		offset: number,
+		spring: readonly [number, number],
+		velocity: number | undefined = undefined
+	): void {
 		measure();
 		const target = Math.min(Math.max(offset, 0), travel);
 		pos.target = target;
@@ -267,7 +271,7 @@
 		return phase;
 	}
 
-	async function confirm(velocity?: number): Promise<void> {
+	async function confirm(velocity: number | undefined = undefined): Promise<void> {
 		measure();
 		moveTo(travel, SLIDE_SEND_SPRING, velocity);
 		lightAt(travel, false);
