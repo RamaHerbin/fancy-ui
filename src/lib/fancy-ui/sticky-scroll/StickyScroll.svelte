@@ -46,7 +46,7 @@
 	import { cn } from "$lib/utils.js";
 	import { inView } from "../_internals/motion/in-view.js";
 	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
-	import { preset } from "../_internals/motion/transitions.js";
+	import { preset } from "../_internals/motion/anchored.js";
 	import { DURATIONS } from "../_internals/motion/tokens.js";
 
 	let {

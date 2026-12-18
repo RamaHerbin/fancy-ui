@@ -40,6 +40,59 @@ export async function encodeWebp(encoderPage, png, { width, height, maxBytes, qu
 }
 
 /**
+ * Effects that only exist while they run or once something fires: click the
+ * named buttons in the stage, optionally stop the page clock a set time after the first frame that
+ * follows the last click
+ * so an animation timed on `performance.now` holds one frame, wait, and move
+ * a portalled viewport-fixed overlay onto the stage so the stage capture
+ * includes it. A no-op without `press`.
+ *
+ * @param {import("@playwright/test").Page} page
+ * @param {import("@playwright/test").Locator} stage
+ * @param {{ press?: string[], freezeAt?: number, settle?: number, pin?: string }} hint
+ */
+export async function applyPressHint(page, stage, hint = {}) {
+	if (!hint.press?.length) return;
+	if (hint.freezeAt !== undefined) {
+		// Counted in the page from the first frame after the click: the effect has
+		// done its synchronous setup (a shader compile can take a while on a
+		// software renderer) and started its clock by then, so the frame held does
+		// not depend on setup time or on the click's round trip to the script.
+		await page.evaluate((ms) => {
+			const real = performance.now.bind(performance);
+			let at = Infinity;
+			document.addEventListener(
+				"click",
+				() => requestAnimationFrame(() => (at = real() + ms)),
+				true
+			);
+			performance.now = () => Math.min(real(), at);
+		}, hint.freezeAt);
+	}
+	for (const name of hint.press) {
+		await stage.getByRole("button", { name, exact: true }).click();
+	}
+	await page.waitForTimeout(hint.settle ?? 900);
+	if (hint.pin) {
+		const box = await stage.boundingBox();
+		await page
+			.locator(hint.pin)
+			.first()
+			.evaluate((el, s) => {
+				const r = el.getBoundingClientRect();
+				Object.assign(el.style, {
+					left: `${s.x + (s.width - r.width) / 2}px`,
+					top: `${s.y + s.height - r.height}px`,
+					right: "auto",
+					bottom: "auto",
+				});
+			}, box);
+		// Let the glass follow the move.
+		await page.waitForTimeout(400);
+	}
+}
+
+/**
  * Pointer-driven demos: rest the pointer on a point, or sweep it across the
  * stage so a trail is mid-flight when the frame is taken.
  *

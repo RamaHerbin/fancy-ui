@@ -35,6 +35,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { COMPONENT_CARD_FRAMEWORKS } from "./check-readme-count.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, "..");
@@ -181,7 +182,7 @@ function cardHtml(markSvg, { name, category, description }) {
     <div class="description">${escapeHtml(description)}</div>
   </div>
   <div class="strip">
-    <span class="accent">Svelte 5</span><span>&middot;</span><span>MIT</span><span>&middot;</span><span>fancy-ui-svelte</span>
+    ${COMPONENT_CARD_FRAMEWORKS.map((f) => `<span class="accent">${f}</span>`).join("<span>&middot;</span>")}<span>&middot;</span><span>MIT</span>
   </div>
 </body></html>`;
 }

@@ -28,6 +28,7 @@
 	}
 
 	let sidebarOpen = $state(false);
+	let menuButton: HTMLButtonElement | undefined = $state();
 	let searchOpen = $state(false);
 
 	const skinState = createSkinState();
@@ -101,11 +102,17 @@
 		<div class="retro-desktop">
 			<div class="retro-frame">
 				<DocHeader
+					bind:menuButton
+					menuOpen={sidebarOpen}
 					onMenuClick={() => (sidebarOpen = !sidebarOpen)}
 					onSearchClick={() => (searchOpen = true)}
 				/>
 				<div class="retro-body">
-					<Sidebar bind:open={sidebarOpen} onclose={() => (sidebarOpen = false)} />
+					<Sidebar
+						bind:open={sidebarOpen}
+						onclose={() => (sidebarOpen = false)}
+						toggle={menuButton}
+					/>
 					<div class="retro-main">
 						{@render docBody()}
 					</div>
@@ -114,10 +121,12 @@
 			</div>
 		</div>
 	{:else}
-		<Sidebar bind:open={sidebarOpen} onclose={() => (sidebarOpen = false)} />
+		<Sidebar bind:open={sidebarOpen} onclose={() => (sidebarOpen = false)} toggle={menuButton} />
 
 		<div class="lg:ps-64">
 			<DocHeader
+				bind:menuButton
+				menuOpen={sidebarOpen}
 				onMenuClick={() => (sidebarOpen = !sidebarOpen)}
 				onSearchClick={() => (searchOpen = true)}
 			/>

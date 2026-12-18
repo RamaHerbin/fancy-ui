@@ -18,10 +18,6 @@ import {
 	type SoundThemeName,
 } from "./types.js";
 
-function env(attack: number, decay: number, sustain: number, release: number): SoundEnvelope {
-	return { attack, decay, sustain, release };
-}
-
 function exp(attack: number, decay: number, sustain: number, release: number): SoundEnvelope {
 	return { attack, decay, sustain, release, curve: "exponential" };
 }

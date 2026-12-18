@@ -22,7 +22,7 @@
 		{
 			n: "03",
 			title: "Implementation",
-			body: "The closest component, with its import line for React, Svelte, or Vue.",
+			body: "The closest component, with its import line for Svelte, React, or Vue.",
 		},
 	];
 </script>

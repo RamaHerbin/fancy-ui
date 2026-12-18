@@ -35,6 +35,12 @@
 import type { Side, Align } from "../anchor-position.js";
 import { DURATIONS, JS_EASINGS } from "./tokens.js";
 import { PRESETS } from "./presets.js";
+import {
+	preset as basePreset,
+	type PresetParams,
+	type TransitionDirection,
+} from "./transitions.js";
+import type { PresetName } from "./presets.js";
 import { REDUCED_MOTION_QUERY } from "./media-query.svelte.js";
 
 /** Params for `anchored`. Every field is optional; the defaults ARE the
@@ -176,8 +182,34 @@ export function anchored(
 		// of 1 emits no `transform` at all rather than a no-op `scale(1)`,
 		// which keeps an opacity-only panel from acquiring a compositing
 		// layer and a stacking context it never asked for.
-		css: (t) =>
-			floor === 1 ? `opacity: ${t}` : `opacity: ${t}; transform: scale(${floor + (1 - floor) * t})`,
+		// A zero-duration spec carries no `css`: newer Svelte runtimes hold an
+		// outro's end state with a zero-length `Element.animate` whenever `css`
+		// exists, which breaks the "reduced motion never animates" contract.
+		css: reduced
+			? undefined
+			: (t) =>
+					floor === 1
+						? `opacity: ${t}`
+						: `opacity: ${t}; transform: scale(${floor + (1 - floor) * t})`,
+	};
+}
+
+/**
+ * `preset()` for Svelte call sites: identical, except a zero-duration spec
+ * (reduced motion, or an explicit `duration: 0`) is returned without `css`, so
+ * the runtime takes its synchronous path and never calls `Element.animate`.
+ */
+export function preset(
+	name: PresetName
+): (
+	node: Element,
+	params?: PresetParams,
+	options?: { direction: TransitionDirection }
+) => TransitionConfig {
+	const fn = basePreset(name);
+	return (node, params, options) => {
+		const spec = fn(node, params, options);
+		return spec.duration === 0 ? { ...spec, css: undefined } : spec;
 	};
 }
 

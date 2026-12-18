@@ -18,6 +18,22 @@ describe("InstallationPage", () => {
 		expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Installation");
 	});
 
+	it("explains the color-scheme default and its opt-out at the stylesheet step", () => {
+		const { container } = render(InstallationPage);
+		const note = container.querySelector("p.scheme");
+		expect(note).toHaveTextContent("color-scheme property to light dark");
+		expect(container.textContent).toContain(":root { color-scheme: light; }");
+	});
+
+	it("keeps the documented opt-out valid: the library default sits in a cascade layer", () => {
+		// An unlayered `:root { color-scheme: light }` in the app beats any layered rule,
+		// whatever the import order, so the one-liner in the callout always wins.
+		const css = readFileSync("src/lib/fancy-ui/tailwind.css", "utf8");
+		const layer = css.indexOf("@layer base {");
+		expect(layer).toBeGreaterThan(-1);
+		expect(css.indexOf("color-scheme: light dark;")).toBeGreaterThan(layer);
+	});
+
 	it("renders the seven section headings with stable ids", () => {
 		render(InstallationPage);
 		expect(document.querySelector("h2#prerequisites")).toBeInTheDocument();
@@ -33,8 +49,8 @@ describe("InstallationPage", () => {
 		const { container } = render(InstallationPage);
 		expect(document.querySelector("h2#astro")).toHaveTextContent("Astro");
 		expect(container.textContent).toContain("npx astro add svelte");
-		expect(container.textContent).toContain("about 101 KB of JavaScript (37 KB gzipped");
-		expect(container.textContent).toContain("about 1.66 MB (481 KB gzipped)");
+		expect(container.textContent).toContain("about 96 KB of JavaScript (36 KB gzipped");
+		expect(container.textContent).toContain("about 2.14 MB (640 KB gzipped)");
 		expect(container.querySelector("section[lang='en'] code.chip")).toHaveTextContent("client:*");
 		expect(container.textContent).toContain("transition:persist");
 	});
@@ -127,9 +143,9 @@ describe("InstallationPage", () => {
 		setFramework("svelte");
 	});
 
-	it("pins Svelte to ^5.20.0 in the Svelte peer table", () => {
+	it("pins Svelte to ^5.39.0 in the Svelte peer table", () => {
 		const { container } = render(InstallationPage);
-		expect(container.querySelector(".peer-table")!.textContent).toContain("^5.20.0");
+		expect(container.querySelector(".peer-table")!.textContent).toContain("^5.39.0");
 	});
 
 	it("keeps the prerequisites card neutral about SvelteKit", () => {

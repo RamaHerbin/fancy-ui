@@ -35,6 +35,11 @@ export const SVELTE_SHARED_ITEMS: Readonly<Record<string, SharedItem>> = Object.
 		title: "Shared internals (motion)",
 		description: "Animation primitives: easing, presence, stagger, in-view and motion tokens.",
 	},
+	"internals-glass": {
+		title: "Shared internals (glass)",
+		description:
+			"The smoked-glass engine: one WebGL2 context for every glass surface, its shader and its springs.",
+	},
 	sound: {
 		title: "Sound",
 		description: "The opt-in interface sound engine, its themes, the sound action and toggle.",
@@ -53,7 +58,8 @@ export function svelteComponentOf(relPath: string): string | null {
 
 /**
  * The item a source file belongs to: `_internals/<file>` → `internals`,
- * `_internals/motion/<file>` → `internals-motion`, `sound/…` → `sound`,
+ * `_internals/motion/<file>` → `internals-motion`, `_internals/glass/<file>` →
+ * `internals-glass`, `sound/…` → `sound`,
  * `<slug>/…` → `<slug>`; root files and `_template/` → null.
  */
 export function svelteGroupOf(relPath: string): string | null {
@@ -61,6 +67,7 @@ export function svelteGroupOf(relPath: string): string | null {
 	if (parts[0] === "_internals") {
 		if (parts.length === 2) return "internals";
 		if (parts.length === 3 && parts[1] === "motion") return "internals-motion";
+		if (parts.length === 3 && parts[1] === "glass") return "internals-glass";
 		return null;
 	}
 	if (parts[0] === "sound" && parts.length >= 2) return "sound";

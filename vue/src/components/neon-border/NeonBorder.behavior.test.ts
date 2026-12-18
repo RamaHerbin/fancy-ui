@@ -1,5 +1,5 @@
 import { render, cleanup } from "@testing-library/vue";
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect } from "vitest";
 import NeonBorder from "./NeonBorder.vue";
 
 describe("NeonBorder style merge", () => {

@@ -5,6 +5,8 @@
 		"module": "ESNext",
 		"moduleResolution": "bundler",
 		"strict": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
 		"noUncheckedIndexedAccess": true,
 		"verbatimModuleSyntax": true,
 		"isolatedModules": true,

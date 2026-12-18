@@ -1,6 +1,10 @@
 import { describe, it, expect, vi } from "vitest";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import { TextGenerateEffect } from "./TextGenerateEffect.js";
+
+// The reveal is state-driven: advance fake time inside act so each word's
+// update commits before the assertions read the DOM.
+const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 
 describe("TextGenerateEffect", () => {
 	it("renders all words as spans", () => {
@@ -29,17 +33,17 @@ describe("TextGenerateEffect", () => {
 		const spans = container.querySelectorAll("span");
 
 		// Flush the outer setTimeout(fn, 0) + first word setTimeout(fn, 0)
-		await vi.advanceTimersByTimeAsync(1);
+		await advance(1);
 		expect(spans[0]!.style.opacity).toBe("1");
 		expect(spans[1]!.style.opacity).toBe("");
 
 		// After 100ms — second word
-		await vi.advanceTimersByTimeAsync(100);
+		await advance(100);
 		expect(spans[1]!.style.opacity).toBe("1");
 		expect(spans[2]!.style.opacity).toBe("");
 
 		// After 200ms — third word
-		await vi.advanceTimersByTimeAsync(100);
+		await advance(100);
 		expect(spans[2]!.style.opacity).toBe("1");
 
 		vi.useRealTimers();
@@ -50,10 +54,10 @@ describe("TextGenerateEffect", () => {
 		const { container } = render(<TextGenerateEffect words="delayed text" delay={500} />);
 		const spans = container.querySelectorAll("span");
 
-		await vi.advanceTimersByTimeAsync(499);
+		await advance(499);
 		expect(spans[0]!.style.opacity).toBe("");
 
-		await vi.advanceTimersByTimeAsync(2);
+		await advance(2);
 		expect(spans[0]!.style.opacity).toBe("1");
 
 		vi.useRealTimers();
@@ -78,13 +82,13 @@ describe("TextGenerateEffect", () => {
 		);
 		const spans = container.querySelectorAll("span");
 
-		await vi.advanceTimersByTimeAsync(1);
+		await advance(1);
 		expect(spans[0]!.style.filter).toBe("blur(0px)");
 
 		rerender(<TextGenerateEffect words="one two three" stagger={100} filter={false} />);
 
 		// The word revealed after the change uses the current filter value.
-		await vi.advanceTimersByTimeAsync(100);
+		await advance(100);
 		expect(spans[1]!.style.opacity).toBe("1");
 		expect(spans[1]!.style.filter).toBe("none");
 
@@ -100,15 +104,45 @@ describe("TextGenerateEffect", () => {
 
 		rerender(<TextGenerateEffect words="one two three" delay={500} stagger={1000} />);
 
-		await vi.advanceTimersByTimeAsync(501);
+		await advance(501);
 		expect(spans[0]!.style.opacity).toBe("1");
 
 		// The old 100ms spacing would have revealed the second word by now.
-		await vi.advanceTimersByTimeAsync(100);
+		await advance(100);
 		expect(spans[1]!.style.opacity).toBe("");
 
-		await vi.advanceTimersByTimeAsync(900);
+		await advance(900);
 		expect(spans[1]!.style.opacity).toBe("1");
+
+		vi.useRealTimers();
+	});
+
+	it("reveals every word of a new words value and drops the old ones", async () => {
+		vi.useFakeTimers();
+		const { container, rerender } = render(<TextGenerateEffect words="alpha beta" stagger={100} />);
+
+		// Let the first reveal finish.
+		await advance(1000);
+		for (const span of container.querySelectorAll("span")) {
+			expect(span.style.opacity).toBe("1");
+		}
+
+		rerender(<TextGenerateEffect words="gamma delta epsilon" stagger={100} />);
+
+		// The new words reveal with the same stagger, starting hidden.
+		let spans = container.querySelectorAll("span");
+		expect(spans[0]!.style.opacity).toBe("");
+		await advance(1);
+		expect(spans[0]!.style.opacity).toBe("1");
+		expect(spans[1]!.style.opacity).toBe("");
+
+		await advance(1000);
+		spans = container.querySelectorAll("span");
+		expect([...spans].map((s) => s.textContent?.trim())).toEqual(["gamma", "delta", "epsilon"]);
+		for (const span of spans) {
+			expect(span.style.opacity).toBe("1");
+		}
+		expect(container.textContent).not.toMatch(/alpha|beta/);
 
 		vi.useRealTimers();
 	});

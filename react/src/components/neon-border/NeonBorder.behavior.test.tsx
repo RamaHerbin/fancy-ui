@@ -1,5 +1,5 @@
 import { render, cleanup } from "@testing-library/react";
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect } from "vitest";
 import { NeonBorder } from "./NeonBorder.js";
 
 describe("NeonBorder style merge", () => {

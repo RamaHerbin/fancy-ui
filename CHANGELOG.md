@@ -1,5 +1,48 @@
 # Changelog
 
+## 0.20.0
+
+_The smoked-glass release._
+
+Twenty components drawn by one glass engine: a dark, smoked glass with a thin ivory rim that reads the page behind it, swells under the pointer and lights up from inside where you press. Surfaces, buttons and groups, tabs, switches, sliders, fields, menus, selects, dialogs, toasts, date wheels and a page sweep, each over a real native control and each with a plain CSS fallback. On light pages the glass turns to a pale frosted day tone.
+
+This release also repairs builds on Svelte 5.35 to 5.56: fresh installs of those versions could not compile the previous version of the Svelte package. The supported range is now Svelte 5.39 or later.
+
+### Minor Changes
+
+- 741d2be: Add SmokedAccordion and SmokedToaster on the shared glass engine. The accordion draws its closed items as one slab of glass that parts around the item you open. Toasts are glass tiles you raise with `smokedToast()`, stacked and dismissible by drag or swipe. Without WebGL both fall back to plain CSS, and reduced motion removes the sliding, the overshoot and the toast spring.
+- 9f26f3b: Add SmokedBadge and SmokedActionButton on the shared glass engine. SmokedBadge is a small smoked-glass label with a band of light that drifts across it and rests still under reduced motion. SmokedActionButton runs an async action and shows its pending, success and error states, detaching a droplet of glass that melts back into the button when the action settles. Both fall back to plain CSS without WebGL.
+- 25ca791: Add SmokedButton, SmokedGroup and SmokedGroupItem, a smoked-glass button and a joined group of them. The button swells and leans toward the pointer and lights up where you press, with a loading state and an anchor form through `href`. The group draws one glass pill for all its items, passes the light from one item to the next on press, and can act as a toolbar with arrow-key navigation. Both share the one WebGL2 glass engine, reduced motion shows a still surface, and they fall back to plain CSS when WebGL is unavailable.
+
+  Their `backdrop` takes the same values as SmokedGlass, `"page"` included: over the live page they repaint once it settles.
+
+- 7730db8: Add SmokedDateReel, date and time wheels behind a smoked-glass lens: flick a wheel and it glides onto a value, drag past an end and it stretches and springs back, and every wheel works from the keyboard and submits through a native form field. Add smokedSweep and SmokedSweep, a page-turn of smoked glass that covers the screen while your own swap runs, with a cross-fade under reduced motion and a Canvas 2D fallback when WebGL is unavailable.
+- 132bbe0: Add SmokedInput and SmokedSearch, two form fields on the smoked glass engine. SmokedInput is a text field with a clear button that pours out of the glass and a rose line plus one shake when it turns invalid. SmokedSearch grows a results panel out of the field, with arrow-key navigation, a live status message for screen readers and form submission of the query. Both fall back to plain CSS without WebGL, and both honour reduced motion.
+- a0ea268: SmokedGlass can now read the page behind it: set `backdrop="page"` and the glass blurs and smokes what is painted underneath, without an image or canvas of your own. The new `refresh` prop picks how it follows the page (`settle`, `live` or `manual`), and `refreshBackdrop()` re-reads it on demand.
+- 039a1e8: Add SmokedGlass, a dark glass surface for panels and cards. Give it an image or a canvas as backdrop and it blurs and smokes it; it swells under the pointer and lights up where you press, with the light spreading through the glass. Every glass surface on a page shares one WebGL2 engine, reduced motion shows a still surface, and the component falls back to plain CSS when WebGL is unavailable.
+- f688549: The smoked glass family now follows light pages with a day tone: a pale frosted glass with a darker hairline and dark ink, instead of a near-opaque dark slab. A new `tone` prop picks `auto` (the default, chosen per glass from what sits behind it), `night` (the existing look, unchanged) or `day`.
+- 4058cad: Add SmokedPopover and SmokedMenu on the shared glass engine. SmokedPopover is a panel of smoked glass that unfolds out of its trigger on a small neck of glass and retracts into it when it closes. SmokedMenu opens the same way and adds arrow-key navigation with typeahead, checkbox and radio items, and submenus that pour out of their row; a lens follows the active row. Both fall back to plain CSS without WebGL, and reduced motion shows a still surface.
+- 9e1ec79: Add SmokedSelect and SmokedDialog on the smoked-glass engine. SmokedSelect is a listbox select whose list swells out of its button on a glass neck and retracts into it, with a native select behind it for forms. SmokedDialog is a modal built from a trigger, a content pane, a title, a description and close buttons: the pane rises from the page with a glass rim, `alert` makes it an alert dialog, and both fall back to plain CSS without WebGL.
+- b236d48: Add SmokedTabs and SlideToConfirm, two controls on the shared glass engine. SmokedTabs is a tab selector whose smoked-glass lens slides to the active tab with a small overshoot, and the arrow keys move focus and selection. SlideToConfirm is a drag-to-confirm control with a glass thumb that reveals the confirmed text, springs back when released early, and can also be confirmed from the keyboard by pressing Enter twice. Both fall back to plain CSS without WebGL and show a still surface under reduced motion.
+
+  Their `backdrop` takes the same values as SmokedGlass, `"page"` included: over the live page they repaint once it settles.
+
+- 4bc0c13: Add SmokedSwitch, SmokedCheckbox and SmokedSlider, three form controls on the shared glass engine, each over a native input so keyboard, forms and labels work as usual. The switch knob and the slider thumb are glass lenses that swell while pressed, and the switch, checkbox and slider light up when on, ticked or filled. Without WebGL they fall back to plain CSS, and reduced motion removes the knob's stretch.
+
+### Patch Changes
+
+- d31882c: TextGenerateEffect reveals the new text when `words` changes after mount, instead of leaving it invisible (Svelte and React). The NavigationMenu trigger and link, the Slider thumb and the NumberInput step buttons now show a keyboard focus indicator, including in forced-colors mode.
+- f06b344: Overlays that trap focus (dialogs, popovers, sheets, drawers, menus) now keep a Tab inside the panel when the browser's own Tab order skips the panel's controls. With Safari's default keyboard setting, buttons are not Tab stops, so Tab from a field could leave an open dialog for the page behind it; focus now moves to the next control in the panel instead.
+- 7e986af: Compare no longer stacks a new animation loop each time autoplay restarts, and autoplay now stays off under reduced motion. Source copied from the registries compiles under `noUnusedLocals` and `noUnusedParameters`. Component search matches names typed with spaces or hyphens ("hover card", "hover-card").
+- fcf24ec: README: the Svelte install steps name the stylesheet and the import alias of both the current and the previous SvelteKit scaffold, and the React README shows the short registry command next to the full URL.
+- 29c170c: The supported Svelte range is now `^5.39.0` (Svelte 5.39.0 or any later 5.x). The previous `^5.20.0` was not true: on a fresh install, Svelte versions below 5.39.0 could not run the package as shipped. Below 5.25.6, server rendering threw on components such as Accordion, Collapsible and the Smoked dialogs and popovers. Below 5.39.0, a closed SmokedAccordion panel was rendered as plain `hidden`, so find-in-page could not open it before hydration. If your project is on an older Svelte 5, upgrade Svelte to 5.39.0 or later.
+
+  Presence, SlideToConfirm, ComposerCommandMenu, SmokedGroup and SmokedSweep also build again on Svelte 5.35.0 to 5.56.3. Fresh installs of those versions emitted invalid JavaScript for them, which failed the build of any app that imported the package.
+
+  The type declarations of Confetti and ConfettiButton no longer import from `canvas-confetti`, which ships no types: their `options` and `globalOptions` props now use the package's own types with the same fields, so a project that type-checks dependencies no longer fails on them without installing `@types/canvas-confetti`.
+
+- 25f2ff1: Transitions with a zero duration (reduced motion) no longer hand the Svelte runtime a `css` function, so newer Svelte releases do not create a zero-length `Element.animate` call to hold the outro state, and the submenu of a closing DropdownMenu or ContextMenu leaves on the exit curve again.
+
 ## 0.19.0
 
 _The first-snow release._
@@ -55,7 +98,7 @@ _The night-shift release._
 
 This one was built between two mornings. On the evening of 21 October the lights went on in every room of the house, and they stayed on: a hundred and more pull requests in forty-eight hours, twenty to forty agents working side by side with one conductor, reviews reading reviews, a merge every few minutes, and a verification of the whole tree before anyone went to sleep.
 
-What is left behind is a tidy house. Every preview on the documentation site renders again and a sweep now checks all 152 of them on every pull request. The brand mark takes you home. Every page says where you are, how to edit it, and where to report what is wrong. Fifteen catalogs were read, line by line, by people who speak those languages — plurals, right-to-left, punctuation and all — so the same library now speaks in sixteen voices without an accent.
+What is left behind is a tidy house. Every preview on the documentation site renders again and a sweep now checks all 152 of them on every pull request. The brand mark takes you home. Every page says where you are, how to edit it, and where to report what is wrong. Fifteen catalogs were reviewed and corrected line by line — plurals, right-to-left, punctuation and all — so the same library now speaks in sixteen voices without an accent.
 
 Then the sun came up, and we shipped.
 

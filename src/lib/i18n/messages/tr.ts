@@ -245,6 +245,8 @@ export default {
 	"install.step2.title": "Stil dosyasını içe aktarın",
 	"install.step2.desc": "FancyUI stil dosyasını Tailwind içe aktarımınızın hemen ardından ekleyin.",
 	"install.step2.caption": "Genel stil dosyanızda, genellikle src/app.css.",
+	"install.step2.scheme":
+		"Stil dosyası :root üzerinde color-scheme özelliğini light dark olarak ayarlar; böylece sayfa, form denetimleri ve kaydırma çubukları dahil ziyaretçinin sistem temasını izler. Yalnızca açık temalı bir uygulama bunu kendi CSS'indeki aşağıdaki satırla sabitleyebilir, bu satır kitaplığın varsayılanını geçersiz kılar, ya da <html> öğesine light sınıfını verebilir.",
 	"install.step3.title": "Bir bileşen render edin",
 	"install.step3.desc": "Paket kökünden içe aktarın ve işaretlemenize yerleştirin.",
 	"install.tailwind.heading": "Tailwind CSS kurulumu",
@@ -302,14 +304,6 @@ export default {
 	"theming.dark.heading": "Koyu mod",
 	"theming.dark.body":
 		"Koyu mod varsayılan olarak işletim sistemi tercihini izler. Koyu modu zorlamak için .dark sınıfını <html> öğesine veya herhangi bir üst öğeye, açık modu zorlamak için .light sınıfını ekleyin; dark: yardımcı sınıfları ve tüm belirteçler buna uyar. Koyu değerleri özelleştirmek için bunları .dark altında geçersiz kılın:",
-	"theming.motion.heading": "Animasyon belirteçleri",
-	"theming.motion.body": "Animasyon zamanlamasını genel olarak denetleyin:",
-	"theming.easing.heading": "Easing fonksiyonları",
-	"theming.easing.body":
-		"Easing eğrileri de birer belirteçtir; tüm bileşen geçişleri bunları ortak kullanır:",
-	"theming.rainbow.heading": "Gökkuşağı gradyanları",
-	"theming.rainbow.body":
-		"RainbowButton, GradientButton ve diğer gradyan efektleri tarafından kullanılır:",
 	"theming.customizing.heading": "Özelleştirme",
 	"theming.customizing.body":
 		"Görünümü değiştirmek için kendi CSS'inizde herhangi bir belirteci geçersiz kılın:",

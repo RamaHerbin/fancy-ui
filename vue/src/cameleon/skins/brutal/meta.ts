@@ -36,7 +36,7 @@ export const brutalMeta: SkinMeta = {
 			style: "font-size:13.5px;font-weight:600;",
 		},
 		{
-			sample: "Lede — 50+ animated, interactive components you can drop into any page.",
+			sample: "Lede — animated, interactive components you can drop into any page.",
 			spec: "ARCHIVO 500 · CLAMP(15, 1.4VW, 18) · LH 1.55",
 			style: "font-size:18px;font-weight:500;line-height:1.55;max-width:56ch;",
 		},

@@ -34,7 +34,7 @@
 
 <script lang="ts">
 	import { cn } from "$lib/utils.js";
-	import { preset as makePreset } from "../_internals/motion/transitions.js";
+	import { preset as makePreset } from "../_internals/motion/anchored.js";
 	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
 
 	let {
@@ -93,7 +93,7 @@
 	function presenceTransition(
 		node: Element,
 		_params: unknown,
-		_options?: { direction: "in" | "out" | "both" }
+		_options: { direction: "in" | "out" | "both" }
 	): TransitionConfig {
 		const entering = open;
 		return makePreset(preset)(

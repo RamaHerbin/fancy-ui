@@ -251,6 +251,8 @@ export default {
 	"install.step2.title": "Zaimportuj arkusz stylów",
 	"install.step2.desc": "Dodaj arkusz stylów FancyUI zaraz po imporcie Tailwind.",
 	"install.step2.caption": "W globalnym arkuszu stylów, zwykle src/app.css.",
+	"install.step2.scheme":
+		"Arkusz stylów ustawia właściwość color-scheme na light dark w :root, więc strona podąża za motywem systemowym odwiedzającego, łącznie z kontrolkami formularzy i paskami przewijania. Aplikacja tylko jasna może ją przypiąć linią poniżej we własnym CSS, która nadpisuje domyślną wartość biblioteki, albo nadać <html> klasę light.",
 	"install.step3.title": "Wyrenderuj komponent",
 	"install.step3.desc": "Zaimportuj go z głównego punktu wejścia pakietu i wstaw do kodu szablonu.",
 	"install.tailwind.heading": "Konfiguracja Tailwind CSS",
@@ -308,13 +310,6 @@ export default {
 	"theming.dark.heading": "Tryb ciemny",
 	"theming.dark.body":
 		"Tryb ciemny domyślnie podąża za ustawieniem systemu operacyjnego. Dodaj klasę .dark do <html> lub dowolnego przodka, aby wymusić tryb ciemny, albo .light, aby wymusić jasny; klasy narzędziowe dark: i wszystkie tokeny dostosowują się do tego. Aby zmienić wartości trybu ciemnego, nadpisz je w .dark:",
-	"theming.motion.heading": "Tokeny animacji",
-	"theming.motion.body": "Globalne sterowanie czasem animacji:",
-	"theming.easing.heading": "Funkcje wygładzania",
-	"theming.easing.body":
-		"Krzywe wygładzania to również tokeny, wspólne dla wszystkich przejść komponentów:",
-	"theming.rainbow.heading": "Gradienty tęczowe",
-	"theming.rainbow.body": "Używane przez RainbowButton, GradientButton i inne efekty gradientowe:",
 	"theming.customizing.heading": "Dostosowywanie",
 	"theming.customizing.body": "Nadpisz dowolny token we własnym CSS, aby zmienić wygląd:",
 	"theming.customizing.note":

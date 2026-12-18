@@ -11,6 +11,34 @@ vi.mock("shiki", () => ({
 	createHighlighter: async () => ({ codeToHtml: () => "", loadLanguage: async () => {} }),
 }));
 
+describe("PropsPlayground focus", () => {
+	afterEach(cleanup);
+
+	it("leaves focus alone on mount", async () => {
+		const focus = vi.spyOn(HTMLElement.prototype, "focus");
+		render(PropsPlaygroundHarness);
+		await tick();
+		expect(focus).not.toHaveBeenCalled();
+		expect(document.activeElement).toBe(document.body);
+		focus.mockRestore();
+	});
+
+	it("moves focus into the panel on open and back to Customize on close", async () => {
+		const { getByRole } = render(PropsPlaygroundHarness);
+		const customize = getByRole("button", { name: "Customize" });
+		await fireEvent.click(customize);
+		await tick();
+		expect(document.activeElement).toBe(getByRole("button", { name: "Close" }));
+
+		const focus = vi.spyOn(HTMLElement.prototype, "focus");
+		await fireEvent.keyDown(window, { key: "Escape" });
+		await tick();
+		expect(document.activeElement).toBe(customize);
+		expect(focus).toHaveBeenCalledWith({ preventScroll: true });
+		focus.mockRestore();
+	});
+});
+
 describe("PropsPlayground export", () => {
 	afterEach(cleanup);
 

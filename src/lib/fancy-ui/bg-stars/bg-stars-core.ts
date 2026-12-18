@@ -75,7 +75,7 @@ export function createBgStars(
 	el: BgStarsElements,
 	options: BgStarsInitOptions & BgStarsLiveOptions,
 	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	random: () => number = Math.random
+	_random: () => number = Math.random
 ): BgStarsEngine | null {
 	let factor = options.factor ?? DEFAULT_FACTOR;
 	let stiffness = options.stiffness ?? DEFAULT_STIFFNESS;

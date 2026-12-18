@@ -161,12 +161,12 @@ function setPercent(p: number): void {
 }
 
 function startAutoplay(): void {
-	// Upstream fix: one loop at a time. The mount path, the autoplay watcher and
+	// One loop at a time. The mount path, the autoplay watcher and
 	// the leave/drag-end handlers can each call this while a loop already runs;
 	// without the stop, the orphaned loop keeps its own rAF chain (double
 	// `onpercentagechange` per frame, and it outlives unmount).
 	stopAutoplay();
-	if (!autoplay || isMouseOver.value || isDragging.value) return;
+	if (!autoplay || reducedMotion.current || isMouseOver.value || isDragging.value) return;
 
 	const startTime = Date.now();
 	function animate(): void {
@@ -345,7 +345,7 @@ watch(() => initialSliderPercentage, syncInitialPercentage, { flush: "post" });
 // so it also reads `autoplayDuration` and `onpercentagechange`: both are sources
 // here so a change restarts the loop the same way.
 function syncAutoplay(): void {
-	if (autoplay && !isMouseOver.value && !isDragging.value) {
+	if (autoplay && !reducedMotion.current && !isMouseOver.value && !isDragging.value) {
 		startAutoplay();
 	} else {
 		stopAutoplay();
@@ -358,6 +358,7 @@ watch(
 		isMouseOver,
 		isDragging,
 		() => autoplayDuration,
+		() => reducedMotion.current,
 		() => onPercentageChange,
 		() => onpercentagechange,
 	],

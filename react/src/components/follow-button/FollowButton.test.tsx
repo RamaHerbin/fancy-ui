@@ -5,7 +5,6 @@ import { FollowButton } from "./FollowButton.js";
 import { sound } from "../../sound/sound.js";
 
 const button = (c: HTMLElement) => c.querySelector("button") as HTMLButtonElement;
-const live = (c: HTMLElement) => c.querySelector(".ft-follow__live") as HTMLElement;
 const text = (c: HTMLElement) => c.querySelector(".ft-follow__rest")?.textContent;
 const preview = (c: HTMLElement) => c.querySelector(".ft-follow__preview") as HTMLElement | null;
 const morph = (c: HTMLElement) => c.querySelector(".ft-statusmorph") as HTMLElement | null;

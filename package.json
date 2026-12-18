@@ -1,8 +1,8 @@
 {
 	"name": "fancy-ui-svelte",
 	"private": false,
-	"version": "0.19.0",
-	"description": "160 UI components for Svelte 5 — core primitives plus WebGL, GSAP and CSS motion, styled with Tailwind CSS v4.",
+	"version": "0.20.0",
+	"description": "180 UI components for Svelte 5 — core primitives plus WebGL, GSAP and CSS motion, styled with Tailwind CSS v4. Also published for React and Vue.",
 	"author": "Rama Herbin",
 	"funding": "https://github.com/sponsors/RamaHerbin",
 	"type": "module",
@@ -116,7 +116,7 @@
 	},
 	"peerDependencies": {
 		"@sveltejs/kit": ">=2.0.0",
-		"svelte": "^5.20.0",
+		"svelte": "^5.39.0",
 		"tailwindcss": "^4.0.0"
 	},
 	"peerDependenciesMeta": {
@@ -170,7 +170,7 @@
 		"publint": "^0.3.18",
 		"shiki": "^4.0.2",
 		"storybook": "^10.4.6",
-		"svelte": "^5.45.6",
+		"svelte": "^5.61.1",
 		"svelte-check": "^4.3.4",
 		"tailwind-variants": "^3.2.2",
 		"tailwindcss": "^4.1.17",
