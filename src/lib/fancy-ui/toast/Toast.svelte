@@ -14,8 +14,7 @@
 <script lang="ts">
 	import { cn } from "$lib/utils.js";
 	import { dismissToast, pauseToast, resumeToast, settleToastAction } from "./store.svelte.js";
-	import { preset } from "../_internals/motion/transitions.js";
-	import { prefersReducedMotion } from "../_internals/motion/anchored.js";
+	import { preset, prefersReducedMotion } from "../_internals/motion/anchored.js";
 	import { DURATIONS, JS_EASINGS } from "../_internals/motion/tokens.js";
 
 	let { item, class: className, ref = $bindable(null) }: ToastProps = $props();

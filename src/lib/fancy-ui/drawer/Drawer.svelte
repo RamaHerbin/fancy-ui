@@ -260,7 +260,11 @@
 			// drawer animated out at all.
 			duration: reduced ? 0 : entering ? DURATIONS.base : DURATIONS.exit,
 			easing: entering ? JS_EASINGS.out : JS_EASINGS.in,
-			css: (t, u) => `transform: translateY(calc(${from}px * ${t} + 100% * ${u}))`,
+			// No `css` at zero duration: newer Svelte runtimes would otherwise
+			// hold the outro's end state with a zero-length `animate()`.
+			css: reduced
+				? undefined
+				: (t, u) => `transform: translateY(calc(${from}px * ${t} + 100% * ${u}))`,
 		};
 	}
 

@@ -2,8 +2,7 @@
 	import { setContext } from "svelte";
 	import { cn } from "$lib/utils.js";
 	import { FIELD_KEY, createFieldState } from "../_internals/field.svelte.js";
-	import { preset } from "../_internals/motion/transitions.js";
-	import { prefersReducedMotion } from "../_internals/motion/anchored.js";
+	import { preset, prefersReducedMotion } from "../_internals/motion/anchored.js";
 	import { DURATIONS } from "../_internals/motion/tokens.js";
 	import Label from "../label/Label.svelte";
 	import type { FormFieldProps } from "./types.js";

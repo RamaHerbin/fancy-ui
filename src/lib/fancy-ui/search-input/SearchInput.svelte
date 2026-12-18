@@ -59,8 +59,7 @@
 	import { cn } from "$lib/utils.js";
 	import { getField } from "../_internals/field.svelte.js";
 	import { mergeIds } from "../_internals/merge-ids.js";
-	import { preset } from "../_internals/motion/transitions.js";
-	import { prefersReducedMotion } from "../_internals/motion/anchored.js";
+	import { preset, prefersReducedMotion } from "../_internals/motion/anchored.js";
 	import { DURATIONS } from "../_internals/motion/tokens.js";
 	import { sound as soundFx } from "../sound/sound.svelte.js";
 

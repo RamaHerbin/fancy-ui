@@ -47,6 +47,10 @@
 	// `rootOpen` below is also what makes the answer compose down a chain of
 	// nested submenus.
 	const live = $derived(sub.open && parentMenu.rootOpen);
+	// The `transition:` below reads the two signals inline instead of `live`: the
+	// params are resolved when the outro starts, by which point this branch is
+	// paused and a cached derived can still hold the pre-close answer, which
+	// plays the entrance curve on the way out.
 
 	const focus = createMenuFocus();
 	const { registerOpenSub, closeSiblingSubs } = createOpenSubRegistry();
@@ -193,7 +197,10 @@
 			exclude: () => [sub.triggerRef],
 			active: () => live,
 		}}
-		transition:anchored|global={{ side: sub.resolvedSide, entering: live }}
+		transition:anchored|global={{
+			side: sub.resolvedSide,
+			entering: sub.open && parentMenu.rootOpen,
+		}}
 		data-state="open"
 		data-side={sub.resolvedSide}
 		data-align="start"
