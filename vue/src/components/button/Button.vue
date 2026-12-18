@@ -128,7 +128,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 	// Tailwind token, so it is a family-level CSS custom property instead.
 	accent: "ft-btn--accent",
 	destructive:
-		"border border-destructive/35 bg-destructive/10 text-destructive hover:bg-destructive/20",
+		"border border-destructive/35 bg-destructive/10 text-destructive-foreground-soft hover:bg-destructive/20",
 };
 
 const classes = computed(() =>
@@ -365,7 +365,7 @@ function handleClick(event: MouseEvent) {
 .ft-btn {
 	--ft-btn-accent: var(
 		--ft-accent,
-		light-dark(oklch(0.5432 0.2528 300.22), oklch(0.604 0.2606 301.75))
+		light-dark(oklch(0.5432 0.2528 300.22), oklch(0.59 0.2606 301.75))
 	);
 	/* 150ms = tokens.DURATIONS.fast, cubic-bezier(0.4, 0, 0.2, 1) =
 	   tokens.EASINGS.inout — the reversible-state pair. It runs the colour

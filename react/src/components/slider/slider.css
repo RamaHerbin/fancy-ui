@@ -22,6 +22,7 @@
 	 * oklch(0.7196 0.1305 223.96). Light mode takes the darker end.
 	 */
 	--ft-slider-accent-end: light-dark(oklch(0.7196 0.1305 223.96), oklch(0.8001 0.1345 225.49));
+	--ft-slider-bubble-fg: var(--foreground, currentColor);
 }
 
 /*
