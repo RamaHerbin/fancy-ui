@@ -18,7 +18,7 @@
  * from the real exports, so none of it can drift from the site.
  */
 
-import { registry, categories, categoryLabels } from "$lib/fancy-ui/registry.js";
+import { registry, categories, categoryLabels, countComponents } from "$lib/fancy-ui/registry.js";
 import { examplesRegistry } from "$lib/components/docs/examples/registry.js";
 import { toConsumerImports } from "$lib/docs/code.js";
 import { getUsageSnippet } from "$lib/docs/framework-snippets.js";
@@ -38,7 +38,13 @@ import {
 	vueTypesBySlug,
 } from "./barrels.js";
 import { REGISTRY_BASE, copyCommandFor } from "./registry/constants.js";
-import { REGISTRY_BASE_SVELTE, REGISTRY_BASE_VUE } from "$lib/copy-source.js";
+import {
+	COPY_IMPORT_ROOT_SVELTE,
+	COPY_IMPORT_ROOT_SVELTE_KIT2,
+	REGISTRY_BASE_SVELTE,
+	REGISTRY_BASE_VUE,
+	copyShortCommandFor,
+} from "$lib/copy-source.js";
 import {
 	portEventName,
 	portPropName,
@@ -192,7 +198,9 @@ cd my-app
 npm install fancy-ui-svelte
 \`\`\`
 
-Then add the library stylesheet to \`src/app.css\`:
+Then add the library stylesheet to the CSS file that imports Tailwind:
+\`src/routes/layout.css\` in a project made by the current \`sv create\`
+(SvelteKit 3), \`src/app.css\` in older ones:
 
 \`\`\`css
 @import "tailwindcss";
@@ -202,8 +210,8 @@ Then add the library stylesheet to \`src/app.css\`:
 ### Adding to an existing project (layout and styles already in place)
 
 1. \`npm install fancy-ui-svelte\` (or pnpm/bun).
-2. Find the CSS file that contains \`@import "tailwindcss";\` (usually \`src/app.css\`)
-   and add ONE line right after it: \`@import "fancy-ui-svelte/tailwind.css";\`
+2. Find the CSS file that contains \`@import "tailwindcss";\` (\`src/routes/layout.css\` or \`src/app.css\`
+   in SvelteKit) and add ONE line right after it: \`@import "fancy-ui-svelte/tailwind.css";\`
    Do not restructure the existing CSS, theme tokens, or layout files.
 3. Import components where needed: \`import { BorderBeam } from 'fancy-ui-svelte';\`
    Components are self-contained — drop them into existing markup; no provider,
@@ -214,10 +222,13 @@ Then add the library stylesheet to \`src/app.css\`:
 To own the source instead of depending on the package, every component is also a
 registry item: \`${copyCommandFor("<slug>", "svelte")}\` (the index is at
 ${REGISTRY_BASE_SVELTE}/registry.json). The files land in
-\`$lib/components/ui/fancy/<slug>/\`; the shared \`_internals\` and \`sound\`
-modules it needs are pulled in automatically. Import from there
-(\`$lib/components/ui/fancy/<slug>\`) instead of \`fancy-ui-svelte\`; \`cn\` comes
-from the project's own \`$lib/utils\`. The components' \`light-dark()\` colours
+\`src/lib/components/ui/fancy/<slug>/\`; the shared \`_internals\` and \`sound\`
+modules it needs are pulled in automatically. Import from there instead of
+\`fancy-ui-svelte\`, with the alias the project has (\`init\` writes the same
+one into \`components.json\`): SvelteKit 3 (\`#lib\` in \`package.json\` \`imports\`,
+no \`$lib\`) needs the entry file, \`${COPY_IMPORT_ROOT_SVELTE}/<slug>/index.js\`;
+SvelteKit 2 uses \`${COPY_IMPORT_ROOT_SVELTE_KIT2}/<slug>\`. \`cn\` comes from the
+project's own utils file. The components' \`light-dark()\` colours
 follow \`color-scheme\`: add \`:root { color-scheme: light dark } .dark { color-scheme: dark }\`
 to the project CSS if it does not declare it. Setup, updates and limits:
 ${SITE_URL}/docs/getting-started/copy-source.
@@ -293,7 +304,8 @@ Package is ESM only, with four entry points: \`fancy-ui-react\`,
 \`fancy-ui-react/cameleon\`, \`fancy-ui-react/styles.css\`, \`fancy-ui-react/tailwind.css\`.
 
 Prefer the package. To own the source instead, every component is also a
-registry item: \`${copyCommandFor("<slug>")}\` (the index is at
+registry item: \`${copyCommandFor("<slug>")}\`, or the short form
+\`${copyShortCommandFor("<slug>")}\` (the index is at
 ${REGISTRY_BASE}/registry.json). The files land in \`fancy/\` under the project's
 \`ui\` alias; import from there (\`@/components/ui/fancy/components/<slug>\`), not
 from \`fancy-ui-react\`, and skip \`fancy-ui-react/styles.css\` (each component
@@ -399,7 +411,7 @@ function nestedRecipeMarkdown(recipe: Recipe): string[] {
 export function generateLlmsTxt(): string {
 	const components = doneComponents();
 	const lines: string[] = [
-		header(components.length),
+		header(countComponents(components)),
 		"",
 		USAGE_GUIDE,
 		"",
@@ -477,7 +489,7 @@ function typesLine(component: ComponentMeta, framework: DocsFramework): string[]
 export function generateLlmsFullTxt(): string {
 	const components = doneComponents();
 	const lines: string[] = [
-		header(components.length),
+		header(countComponents(components)),
 		"",
 		USAGE_GUIDE,
 		"",

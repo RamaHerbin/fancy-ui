@@ -430,6 +430,10 @@ describe("HoverCard", () => {
 
 		pressEscape();
 		flushSync();
+		// The outro starts one microtask after the flush in current Svelte
+		// runtimes (the animation stub finishes it on the next), so exactly
+		// one microtask hop lands inside the exit window.
+		await Promise.resolve();
 
 		const closing = panel();
 		expect(closing).toBeTruthy();
@@ -483,6 +487,10 @@ describe("HoverCard", () => {
 
 		pressEscape();
 		flushSync();
+		// The outro starts one microtask after the flush in current Svelte
+		// runtimes (the animation stub finishes it on the next), so exactly
+		// one microtask hop lands inside the exit window.
+		await Promise.resolve();
 		expect(panel()!.getAttribute("data-state")).toBe("closing");
 
 		// Back on the trigger before the fade is over. `advanceTimersByTime` is
@@ -492,6 +500,8 @@ describe("HoverCard", () => {
 		pointerEnter(triggerWrapper());
 		vi.advanceTimersByTime(0);
 		flushSync();
+		// The intro that resumes the branch starts one microtask after the flush.
+		await Promise.resolve();
 
 		expect(document.body.querySelectorAll(".ft-hover-card-panel")).toHaveLength(1);
 		expect(panel()).toBe(first);

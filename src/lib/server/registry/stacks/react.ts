@@ -40,6 +40,11 @@ export const SHARED_ITEMS: Readonly<Record<string, SharedItem>> = Object.freeze(
 		title: "Shared internals (motion)",
 		description: "Animation primitives: easing, presence, stagger, in-view and motion tokens.",
 	},
+	"internals-glass": {
+		title: "Shared internals (glass)",
+		description:
+			"The smoked-glass engine: one WebGL2 context for every glass surface, its shader and its springs.",
+	},
 	"internals-markdown": {
 		title: "Shared internals (markdown)",
 		description: "The streaming-safe markdown renderer and its styles.",
@@ -66,7 +71,12 @@ export function groupOf(relPath: string): string | null {
 	if (parts[0] === "sound" && parts.length >= 2) return "sound";
 	if (parts[0] === "internals") {
 		if (parts.length === 2) return "internals";
-		if (parts[1] === "dom" || parts[1] === "motion" || parts[1] === "markdown") {
+		if (
+			parts[1] === "dom" ||
+			parts[1] === "motion" ||
+			parts[1] === "markdown" ||
+			parts[1] === "glass"
+		) {
 			return `internals-${parts[1]}`;
 		}
 	}

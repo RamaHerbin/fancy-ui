@@ -6,7 +6,7 @@
  */
 
 import "./parity.css";
-import { createApp, markRaw, type Component } from "vue";
+import { createApp, markRaw, type App, type Component } from "vue";
 import Stage from "./Stage.vue";
 
 const scenarios = import.meta.glob<{ default: Component }>("./scenarios/*.vue");
@@ -23,7 +23,23 @@ async function mount() {
 	const scenario = load ? markRaw((await load()).default) : null;
 	// Same random stream as the Svelte stage, whatever the imports drew.
 	(globalThis as { __parityReseed?: () => void }).__parityReseed?.();
-	createApp(Stage, { scenario, slug }).mount("#app");
+	let app: App | null = null;
+	const render = () => {
+		app = createApp(Stage, { scenario, slug });
+		app.mount("#app");
+	};
+	render();
+	// Lifecycle probes for behaviour scripts: tear the whole tree down and
+	// build it again, as a route change would.
+	(globalThis as { __parityStage?: object }).__parityStage = {
+		unmount: () => {
+			app?.unmount();
+			app = null;
+		},
+		mount: () => {
+			if (!app) render();
+		},
+	};
 	await document.fonts.ready;
 	// No rAF wait: capture.mjs freezes the clock (rAF included) until this flag
 	// is up, as the Svelte stage's t = 0 is also taken before any frame.

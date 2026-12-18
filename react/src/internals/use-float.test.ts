@@ -4,8 +4,6 @@ import { renderHook, cleanup } from "@testing-library/react";
 import { attachFloat, useFloat } from "./use-float.js";
 import type { FloatHandle, FloatOptions, FloatPlacement, FloatRect } from "./use-float.js";
 
-const OFFSET = 6;
-const PADDING = 8;
 const VIEWPORT = { width: 1000, height: 800 };
 
 function rect(x: number, y: number, width: number, height: number): FloatRect {

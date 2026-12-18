@@ -251,6 +251,8 @@ export default {
 	"install.step2.title": "Importer la feuille de style",
 	"install.step2.desc": "Ajoutez la feuille de style FancyUI juste après votre import Tailwind.",
 	"install.step2.caption": "Dans votre feuille de style globale, généralement src/app.css.",
+	"install.step2.scheme":
+		"La feuille de style définit la propriété color-scheme à light dark sur :root, si bien que la page suit le thème du système du visiteur, y compris les contrôles de formulaire et les barres de défilement. Une application uniquement claire peut la figer avec la ligne ci-dessous dans son propre CSS, qui remplace la valeur par défaut de la bibliothèque, ou placer la classe light sur <html>.",
 	"install.step3.title": "Afficher un composant",
 	"install.step3.desc": "Importez-le depuis la racine du paquet et placez-le dans votre balisage.",
 	"install.tailwind.heading": "Configuration de Tailwind CSS",
@@ -309,14 +311,6 @@ export default {
 	"theming.dark.heading": "Mode sombre",
 	"theming.dark.body":
 		"Par défaut, le mode sombre suit la préférence du système d'exploitation. Placez la classe .dark sur <html> ou sur n'importe quel ancêtre pour forcer le mode sombre, ou .light pour forcer le mode clair ; les utilitaires de variante sombre (dark:) et tous les jetons suivent. Pour personnaliser les valeurs sombres, redéfinissez-les sous .dark :",
-	"theming.motion.heading": "Jetons d'animation",
-	"theming.motion.body": "Réglez la durée des animations de façon globale :",
-	"theming.easing.heading": "Fonctions d'accélération",
-	"theming.easing.body":
-		"Les courbes d'accélération sont elles aussi des jetons, communs à toutes les transitions des composants :",
-	"theming.rainbow.heading": "Dégradés arc-en-ciel",
-	"theming.rainbow.body":
-		"Utilisés par RainbowButton, GradientButton et d'autres effets de dégradé :",
 	"theming.customizing.heading": "Personnalisation",
 	"theming.customizing.body":
 		"Redéfinissez n'importe quel jeton dans votre propre CSS pour changer l'apparence :",
@@ -347,6 +341,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Changer de skin",
 	"a11y.sound": "Son",
+	"a11y.season": "Décorations d'hiver",
 	// Retro OS docs chrome
 	"retro.explorer": "Explorateur",
 	"retro.start": "Démarrer",

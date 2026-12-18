@@ -1,4 +1,9 @@
-import { getAllComponents, categoryLabels, categories } from "$lib/fancy-ui/registry.js";
+import {
+	getAllComponents,
+	getComponentCount,
+	categoryLabels,
+	categories,
+} from "$lib/fancy-ui/registry.js";
 
 function buildSystemPrompt(): string {
 	const byCategory: Record<string, string[]> = {};
@@ -11,7 +16,7 @@ function buildSystemPrompt(): string {
 		.map((cat) => `## ${categoryLabels[cat]}\n${byCategory[cat].join("\n")}`)
 		.join("\n\n");
 
-	const count = getAllComponents().length;
+	const count = getComponentCount();
 
 	return `You are FancyUI Copilot, an expert assistant for the FancyUI Svelte 5 component library.
 FancyUI provides ${count} animated, interactive components built with Svelte 5 runes and Tailwind CSS v4.

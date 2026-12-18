@@ -12,7 +12,8 @@ describe("component page data", () => {
 		const [svelte, react, vue] = run("rainbow-button").variants;
 		expect(svelte).toMatchObject({
 			copyLine: copyCommandFor("rainbow-button", "svelte"),
-			copyImportLine: 'import { RainbowButton } from "$lib/components/ui/fancy/rainbow-button";',
+			copyImportLine:
+				'import { RainbowButton } from "#lib/components/ui/fancy/rainbow-button/index.js";',
 		});
 		expect(react).toMatchObject({
 			copyLine: copyCommandFor("rainbow-button", "react"),

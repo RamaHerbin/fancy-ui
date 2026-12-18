@@ -38,7 +38,6 @@
 
 import {
 	STRETCH,
-	EXPOSURE_AMBIENT,
 	SDR_KNEE_START,
 	SDR_CORE_SCALE,
 	SDR_SAT_BOOST,
@@ -361,9 +360,6 @@ export function startWebGl2Fireworks(
 
 	let renderScale = opts.renderScale ?? 1;
 	const instanceCapacity = Math.max(1, opts.maxInstances);
-	// Accepted for API parity; the SDR path never applies exposure (§7.1), so it
-	// is only stored for potential diagnostics.
-	let exposure = clampExposure(opts.exposure ?? EXPOSURE_AMBIENT);
 
 	let destroyed = false;
 	let lost = false;
@@ -559,10 +555,9 @@ export function startWebGl2Fireworks(
 		dt: number,
 		instanceData: Float32Array<ArrayBuffer>,
 		liveCount: number,
-		uniforms: FrameUniforms
+		_uniforms: FrameUniforms
 	) {
 		if (destroyed || lost) return;
-		exposure = clampExposure(uniforms.exposure);
 		const count = Math.max(0, Math.min(liveCount, instanceCapacity));
 		const fade = Math.exp(-TRAIL_FADE_RATE * Math.max(0, dt));
 		const aspect = canvas.width / Math.max(1, canvas.height);
@@ -679,11 +674,6 @@ export function startWebGl2Fireworks(
 			cleanupPartial();
 		},
 	};
-}
-
-function clampExposure(v: number): number {
-	if (!Number.isFinite(v)) return 1;
-	return Math.max(1, Math.min(4, v));
 }
 
 export { STRETCH };

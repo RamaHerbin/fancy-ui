@@ -10,13 +10,20 @@
 	import { getRecipe } from "$lib/docs/recipes/registry.js";
 	import { GITHUB_URL } from "$lib/site.js";
 	import { SoundToggle } from "$lib/fancy-ui/sound/index.js";
+	import SeasonToggle from "$lib/components/season/SeasonToggle.svelte";
+	import SeasonStrand from "$lib/components/season/SeasonStrand.svelte";
+	import { SIDEBAR_ID } from "$lib/components/docs/Sidebar.svelte";
 
 	interface Props {
 		onMenuClick?: () => void;
 		onSearchClick?: () => void;
+		/** Whether the sidebar drawer is open (below `lg`), for the toggle's `aria-expanded`. */
+		menuOpen?: boolean;
+		/** The menu toggle, for the sidebar to hand focus back to. */
+		menuButton?: HTMLButtonElement;
 	}
 
-	let { onMenuClick, onSearchClick }: Props = $props();
+	let { onMenuClick, onSearchClick, menuOpen = false, menuButton = $bindable() }: Props = $props();
 
 	const skinState = createSkinState();
 	const isRetro = $derived(skinState.skin === "retro-os");
@@ -69,11 +76,15 @@
 >
 	<!-- Mobile hamburger -->
 	<button
+		bind:this={menuButton}
 		class="border-border text-foreground flex h-9 w-9 items-center justify-center rounded-md border lg:hidden"
 		onclick={onMenuClick}
 		aria-label={t("a11y.toggleSidebar")}
+		aria-expanded={menuOpen}
+		aria-controls={SIDEBAR_ID}
 	>
 		<svg
+			aria-hidden="true"
 			xmlns="http://www.w3.org/2000/svg"
 			width="18"
 			height="18"
@@ -143,6 +154,10 @@
 
 	<!-- Right side -->
 	<div data-docs-controls class="ms-auto flex shrink-0 items-center justify-end gap-2">
+		<!-- Seasonal switch: first in the row, so when it appears after mount only
+		     the breadcrumb's free space shrinks and no other control moves. Phones
+		     skip it, like the sound switch: the current crumb needs the room. -->
+		<SeasonToggle class="hidden sm:flex" />
 		<!-- Search trigger: icon only below sm -->
 		<button
 			onclick={onSearchClick}
@@ -218,6 +233,9 @@
 			<ThemeSwitcher />
 		</div>
 	</div>
+
+	<!-- Seasonal light strand: hangs under the header, takes no room. -->
+	{#if !isRetro}<SeasonStrand />{/if}
 </header>
 
 <style>

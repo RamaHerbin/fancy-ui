@@ -10,6 +10,7 @@
 	import { createCopy } from "$lib/fancy-ui/_internals/clipboard.svelte.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
 	import type { Framework } from "$lib/inspiration/types.js";
+	import { INSTALL_SNIPPETS } from "$lib/docs/install-snippets.js";
 	import {
 		PACKAGE_NAME,
 		REACT_PACKAGE_NAME,
@@ -32,6 +33,11 @@
 	const pkg = $derived(PACKAGES[framework]);
 	const installable = $derived(framework !== "vue" || VUE_PACKAGE_PUBLISHED);
 	const install = $derived(`pnpm add ${pkg}`);
+	// The stylesheet lines the package adds after Tailwind's own import: without them
+	// the components render unstyled.
+	const stylesheet = $derived(
+		INSTALL_SNIPPETS[framework].stylesheet.split("\n").filter((line) => line.includes(pkg))
+	);
 
 	const clipboard = createCopy();
 	let failed = $state(false);
@@ -67,6 +73,13 @@
 	<p class="import fx-mono">
 		<span class="kw">import</span>
 		{"{ Button }"} <span class="kw">from</span> "{pkg}";
+	</p>
+	<p class="import sheet fx-mono" data-install-stylesheet>
+		<span class="kw">/* app.css */</span>
+		{#each stylesheet as line (line)}
+			<span class="line">{line}</span>
+		{/each}
+		<a href="/docs/getting-started/installation">Full setup →</a>
 	</p>
 	<span class="sr-only" aria-live="polite"
 		>{clipboard.copied ? "Copied to clipboard" : failed ? "Copy failed" : ""}</span
@@ -147,6 +160,25 @@
 		color: var(--fx-ink-2);
 		overflow-x: auto;
 		white-space: nowrap;
+	}
+
+	.sheet {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 4px 16px;
+	}
+
+	.sheet .line {
+		color: var(--fx-ink);
+	}
+
+	.sheet a {
+		margin-inline-start: auto;
+		font-family: var(--fx-font-sans);
+		color: var(--fx-ink);
+		text-decoration: underline;
+		text-underline-offset: 3px;
 	}
 
 	.kw {

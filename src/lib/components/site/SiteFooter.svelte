@@ -82,7 +82,7 @@
 	<div class="grid">
 		<div class="brand-cell">
 			<a href="/" class="brand"><Logo size={18} /> FancyUI</a>
-			<p>UI inspiration and expressive components for React, Svelte, and Vue.</p>
+			<p>UI inspiration and expressive components for Svelte, React, and Vue.</p>
 		</div>
 
 		{#each COLUMNS as column (column.title)}

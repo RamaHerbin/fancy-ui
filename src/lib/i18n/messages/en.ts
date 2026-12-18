@@ -58,6 +58,8 @@ export const en = {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Change skin",
 	"a11y.sound": "Sound",
+	/** @context Name of the header button that switches the seasonal snow and lights on or off. Shown only from 1 December to 6 January. */
+	"a11y.season": "Winter decorations",
 
 	// Command search
 	"search.placeholder": "Search components and pages...",
@@ -298,6 +300,8 @@ export const en = {
 	"install.step2.title": "Import the stylesheet",
 	"install.step2.desc": "Add the FancyUI stylesheet right after your Tailwind import.",
 	"install.step2.caption": "In your global stylesheet, usually src/app.css.",
+	"install.step2.scheme":
+		"The stylesheet sets the color-scheme property to light dark on :root, so the page follows the visitor's system theme, including form controls and scrollbars. A light-only app can pin it with the line below in its own CSS, which overrides the library default, or put the light class on <html>.",
 	"install.step3.title": "Render a component",
 	"install.step3.desc": "Import from the package root and drop it into your markup.",
 	"install.tailwind.heading": "Tailwind CSS setup",
@@ -354,12 +358,6 @@ export const en = {
 	"theming.dark.heading": "Dark mode",
 	"theming.dark.body":
 		"Dark mode follows the operating-system preference by default. Put the .dark class on <html> or any ancestor to force dark, or .light to force light; the dark: utilities and every token follow. To customise the dark values, override them under .dark:",
-	"theming.motion.heading": "Animation tokens",
-	"theming.motion.body": "Control animation timing globally:",
-	"theming.easing.heading": "Easing functions",
-	"theming.easing.body": "Easing curves are tokens too, shared by every component transition:",
-	"theming.rainbow.heading": "Rainbow gradients",
-	"theming.rainbow.body": "Used by RainbowButton, GradientButton and other gradient effects:",
 	"theming.customizing.heading": "Customizing",
 	"theming.customizing.body": "Override any token in your own CSS to change the look:",
 	"theming.customizing.note":

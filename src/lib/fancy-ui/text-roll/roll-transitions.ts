@@ -87,11 +87,12 @@ function cssForRoll(sign: 1 | -1, t: number, u: number): string {
  */
 export function rollIn(_node: Element, params: RollTransitionParams): TransitionConfig {
 	const sign = params.direction === "up" ? 1 : -1;
+	const duration = params.duration ?? DURATIONS.base;
 	return {
-		duration: params.duration ?? DURATIONS.base,
+		duration,
 		delay: delayFor(params),
 		easing: JS_EASINGS.out,
-		css: (t, u) => cssForRoll(sign, t, u),
+		css: duration === 0 ? undefined : (t, u) => cssForRoll(sign, t, u),
 	};
 }
 
@@ -104,10 +105,13 @@ export function rollIn(_node: Element, params: RollTransitionParams): Transition
  */
 export function rollOut(_node: Element, params: RollTransitionParams): TransitionConfig {
 	const sign = params.direction === "up" ? -1 : 1;
+	const duration = params.duration ?? DURATIONS.base;
 	return {
-		duration: params.duration ?? DURATIONS.base,
+		duration,
 		delay: delayFor(params),
 		easing: JS_EASINGS.in,
-		css: (t, u) => cssForRoll(sign, t, u),
+		// No `css` at zero duration: newer Svelte runtimes would otherwise hold
+		// the outro's end state with a zero-length `animate()`.
+		css: duration === 0 ? undefined : (t, u) => cssForRoll(sign, t, u),
 	};
 }

@@ -1,5 +1,16 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// Specs that also run under WebKit and Firefox. WebKit on macOS follows the
+// platform default where buttons and links are not Tab stops, which is where
+// focus traps have broken before.
+const CROSS_ENGINE_SPECS = [
+	"overlays-focus-trap.spec.ts",
+	"overlays-keyboard.spec.ts",
+	"docs-initial-focus.spec.ts",
+	"docs-narrow-viewport.spec.ts",
+	"error-pages.spec.ts",
+];
+
 export default defineConfig({
 	testDir: "./tests/e2e",
 	// The preview-health sweep builds the site and has its own config
@@ -15,7 +26,13 @@ export default defineConfig({
 		baseURL: "http://localhost:5174",
 		trace: "on-first-retry",
 	},
-	projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+	projects: [
+		{ name: "chromium", use: { ...devices["Desktop Chrome"] } },
+		// The other engines run a small set of keyboard and focus specs that are
+		// stable in all three, not the whole suite.
+		{ name: "webkit", testMatch: CROSS_ENGINE_SPECS, use: { ...devices["Desktop Safari"] } },
+		{ name: "firefox", testMatch: CROSS_ENGINE_SPECS, use: { ...devices["Desktop Firefox"] } },
+	],
 	webServer: {
 		command: "pnpm dev --port 5174 --mode test",
 		port: 5174,

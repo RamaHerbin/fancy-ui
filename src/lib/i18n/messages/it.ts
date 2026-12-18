@@ -247,6 +247,8 @@ export default {
 	"install.step2.title": "Importa il foglio di stile",
 	"install.step2.desc": "Aggiungi il foglio di stile di FancyUI subito dopo l'import di Tailwind.",
 	"install.step2.caption": "Nel tuo foglio di stile globale, di solito src/app.css.",
+	"install.step2.scheme":
+		"Il foglio di stile imposta la proprietà color-scheme su light dark in :root, quindi la pagina segue il tema di sistema del visitatore, compresi i controlli dei moduli e le barre di scorrimento. Un'app solo chiara può fissarla con la riga qui sotto nel proprio CSS, che sostituisce il valore predefinito della libreria, oppure mettere la classe light su <html>.",
 	"install.step3.title": "Renderizza un componente",
 	"install.step3.desc": "Importalo dalla radice del pacchetto e inseriscilo nel tuo markup.",
 	"install.tailwind.heading": "Configurazione di Tailwind CSS",
@@ -304,13 +306,6 @@ export default {
 	"theming.dark.heading": "Modalità scura",
 	"theming.dark.body":
 		"La modalità scura segue per impostazione predefinita la preferenza del sistema operativo. Metti la classe .dark su <html> o su un qualsiasi elemento antenato per forzare lo scuro, oppure .light per forzare il chiaro; le utility dark: e ogni token si adeguano. Per personalizzare i valori scuri, sovrascrivili sotto .dark:",
-	"theming.motion.heading": "Token di animazione",
-	"theming.motion.body": "Controlla i tempi di animazione a livello globale:",
-	"theming.easing.heading": "Funzioni di easing",
-	"theming.easing.body":
-		"Anche le curve di easing sono token, condivisi da ogni transizione dei componenti:",
-	"theming.rainbow.heading": "Gradienti arcobaleno",
-	"theming.rainbow.body": "Usati da RainbowButton, GradientButton e altri effetti a gradiente:",
 	"theming.customizing.heading": "Personalizzazione",
 	"theming.customizing.body": "Sovrascrivi qualsiasi token nel tuo CSS per cambiare l'aspetto:",
 	"theming.customizing.note":
@@ -340,6 +335,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Cambia skin",
 	"a11y.sound": "Suono",
+	"a11y.season": "Decorazioni invernali",
 	"retro.explorer": "Esplora risorse",
 	"retro.start": "Start",
 	"retro.tagline": "Componenti animati per Svelte 5 — pronti da copiare e incollare.",

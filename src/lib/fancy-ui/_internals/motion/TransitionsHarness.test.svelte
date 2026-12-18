@@ -10,7 +10,8 @@
   transitions.test.ts.
 -->
 <script lang="ts">
-	import { preset, type PresetParams } from "./transitions.js";
+	import { type PresetParams } from "./transitions.js";
+	import { preset } from "./anchored.js";
 	import type { PresetName } from "./presets.js";
 
 	interface Props {

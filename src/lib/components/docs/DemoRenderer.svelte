@@ -4,24 +4,26 @@
 	export const PREVIEW_EXAMPLE: Record<string, string> = {
 		"frosted-glass": "Navbar",
 		"liquid-glass": "Navbar",
+		// Richer than BasicUsage on a cold page: rings that read at a glance, a
+		// sentence that shows what the marks do, all four looks side by side, three
+		// colours instead of one faint grid, and a titled card under the shower.
+		ripple: "StyledCircles",
+		toggle: "TextFormatting",
+		"copy-button": "Variants",
+		"flickering-grid": "CustomColors",
+		meteors: "CardExample",
+		"password-input": "NewPassword",
 	};
 
 	// Default props per slug. Exported so the component page can enrich the generic
 	// Code tab snippet with the same props the Preview renders with.
 	export const defaultProps: Record<string, Record<string, any>> = {
-		"flip-words": { words: ["beautiful", "animated", "interactive", "composable"] },
 		focus: { sentence: "Build beautiful interfaces with FancyUI" },
-		"hyper-text": { text: "Hover Me!" },
-		"colourful-text": { text: "Colourful" },
 		"sparkles-text": { text: "Sparkles", sparklesCount: 8 },
 		"letter-pullup": { words: "Letter Pullup" },
-		"line-shadow-text": { text: "Shadow" },
-		"text-generate-effect": { words: "The quick brown fox jumps over the lazy dog" },
-		"number-ticker": { value: 1234 },
 		"terminal-text": { lines: ["$ npm install fancy-ui", "Installing...", "Done!"] },
 		"container-text-flip": { words: ["better", "faster", "stronger", "beautiful"] },
 		"displacement-text": { text: "Hover Me" },
-		"flickering-grid": { color: "#6366f1", maxOpacity: 0.2, squareSize: 4, gridGap: 6 },
 		// currentColor particles follow the text colour, so pair the opaque dark backdrop with text-white:
 		// otherwise they are invisible on a white page.
 		sparkles: {
@@ -31,20 +33,14 @@
 			class: "text-white",
 		},
 		"matrix-rain": { color: "#00ff00" },
-		ripple: {},
-		meteors: { count: 15 },
 		"glow-border": {},
-		"neon-border": {},
-		"glowing-effect": { disabled: false },
 		"interactive-grid-pattern": { width: 60, height: 60 },
 		"interactive-hover-button": { text: "Hover Me" },
-		"copy-button": { value: "pnpm add fancy-ui-svelte" },
 		input: { label: "Email", placeholder: "name@example.com" },
 		textarea: { label: "Message", placeholder: "Tell us what you think…" },
 		slider: { label: "Volume", value: 60, showValue: true, showBounds: true },
 		"number-input": { label: "Quantity", value: 12, min: 0, max: 99 },
 		"search-input": { label: "Search", placeholder: "Search components" },
-		"password-input": { label: "Password", showStrength: true },
 		"date-picker": { label: "Date", placeholder: "Pick a date" },
 		"time-picker": { label: "Time", placeholder: "Pick a time" },
 		skeleton: { variant: "text", lines: 3, class: "w-72 text-base" },
@@ -68,6 +64,26 @@
 	// component page knows when to source the Code tab from BasicUsage.svelte instead
 	// of the generic single-tag usage.
 	export const skipDirectRender = new Set([
+		"smoked-glass",
+		"smoked-button",
+		"smoked-group",
+		"smoked-tabs",
+		"slide-to-confirm",
+		"smoked-switch",
+		"smoked-checkbox",
+		"smoked-slider",
+		"smoked-input",
+		"smoked-search",
+		"smoked-select",
+		"smoked-dialog",
+		"smoked-badge",
+		"smoked-action-button",
+		"smoked-popover",
+		"smoked-menu",
+		"smoked-accordion",
+		"smoked-toast",
+		"smoked-date-reel",
+		"smoked-sweep",
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",
@@ -98,6 +114,11 @@
 		"smooth-cursor",
 		"liquid-glass",
 		"noise-reveal",
+		"snowfall",
+		"string-lights",
+		"frost-glass",
+		"ornament",
+		"gift-reveal",
 		"line-reveal",
 		"editorial-engine",
 		"frosted-glass",
@@ -210,6 +231,28 @@
 		// the image that make them read.
 		"badge",
 		"avatar",
+		// Effects and text effects whose bare render was a single 16 px word, an
+		// empty frame (the glow only answers a pointer) or a label that sat outside
+		// its own frame. Their examples set the size, the context and the colours
+		// that make the effect read; PREVIEW_EXAMPLE picks a richer one where
+		// BasicUsage is not the best scene.
+		"glowing-effect",
+		"ripple",
+		"meteors",
+		"flickering-grid",
+		"neon-border",
+		"glare-card",
+		"hyper-text",
+		"flip-words",
+		"number-ticker",
+		"line-shadow-text",
+		"colourful-text",
+		"text-generate-effect",
+		// Core controls whose bare render is a lone glyph or an unlabelled field.
+		"label",
+		"toggle",
+		"copy-button",
+		"password-input",
 	]);
 </script>
 
@@ -316,19 +359,15 @@
 
 	// Component name mapping (slug → export name)
 	const componentNames: Record<string, string> = {
-		// Core / actions. Only the three that preview standalone need a name here —
-		// the other four resolve through their BasicUsage example instead.
+		// Core / actions. Only Button previews standalone; the others resolve
+		// through an example instead.
 		button: "Button",
-		toggle: "Toggle",
-		"copy-button": "CopyButton",
 		// Core / forms that stand on their own with no props.
-		label: "Label",
 		input: "Input",
 		textarea: "Textarea",
 		slider: "Slider",
 		"number-input": "NumberInput",
 		"search-input": "SearchInput",
-		"password-input": "PasswordInput",
 		"date-picker": "DatePicker",
 		"time-picker": "TimePicker",
 		"apple-card-carousel": "AppleCardCarousel",
@@ -356,14 +395,7 @@
 		"gradient-button": "GradientButton",
 		"interactive-hover-button": "InteractiveHoverButton",
 		marquee: "Marquee",
-		meteors: "Meteors",
-		"flickering-grid": "FlickeringGrid",
-		"neon-border": "NeonBorder",
-		"colourful-text": "ColourfulText",
-		"flip-words": "FlipWords",
-		"hyper-text": "HyperText",
 		"letter-pullup": "LetterPullup",
-		"number-ticker": "NumberTicker",
 		"sparkles-text": "SparklesText",
 		"box-reveal": "BoxReveal",
 		"card-3d": "CardContainer",
@@ -371,19 +403,14 @@
 		"bento-grid": "BentoGrid",
 		"flip-card": "FlipCard",
 		book: "Book",
-		"glare-card": "GlareCard",
 		"text-reveal-card": "TextRevealCard",
 		"container-scroll": "ContainerScroll",
 		"container-text-flip": "ContainerTextFlip",
 		focus: "Focus",
 		"liquid-glass": "LiquidGlass",
 		"smooth-cursor": "SmoothCursor",
-		"glowing-effect": "GlowingEffect",
 		sparkles: "Sparkles",
 		confetti: "ConfettiButton",
-		ripple: "Ripple",
-		"text-generate-effect": "TextGenerateEffect",
-		"line-shadow-text": "LineShadowText",
 		"tracing-beam": "TracingBeam",
 		"displacement-text": "DisplacementText",
 		"matrix-rain": "MatrixRain",
@@ -448,10 +475,6 @@
 				<Comp {...props}>Gradient Button</Comp>
 			{:else if slug === "button"}
 				<Comp {...props}>Button</Comp>
-			{:else if slug === "toggle"}
-				<Comp {...props} label="Bold"><span class="font-bold">B</span></Comp>
-			{:else if slug === "label"}
-				<Comp {...props}>Email address</Comp>
 			{:else if slug === "confetti"}
 				<Comp {...props}
 					><button class="bg-foreground text-background rounded-md px-4 py-2 text-sm font-medium"
@@ -474,18 +497,6 @@
 						<p class="text-muted-foreground mt-2 text-sm">
 							Mouse-following radial gradient effect.
 						</p>
-					</div>
-				</Comp>
-			{:else if slug === "glare-card"}
-				<Comp>
-					<div class="flex h-full items-center justify-center p-6">
-						<p class="text-foreground text-lg font-bold">Glare Card</p>
-					</div>
-				</Comp>
-			{:else if slug === "neon-border"}
-				<Comp {...props}>
-					<div class="rounded-xl p-8 text-center">
-						<p class="text-foreground font-semibold">Neon Border</p>
 					</div>
 				</Comp>
 			{:else if slug === "line-hover-link"}

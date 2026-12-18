@@ -11,7 +11,7 @@ Fancy UI (FancyUI): animated UI components for **Svelte 5**, **React** and **Vue
 [![npm fancy-ui-vue](https://img.shields.io/npm/v/fancy-ui-vue?label=fancy-ui-vue&color=42B883)](https://www.npmjs.com/package/fancy-ui-vue)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-155-8B5CF6)
+![Components](https://img.shields.io/badge/Components-180-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -41,10 +41,10 @@ Fancy UI (FancyUI): animated UI components for **Svelte 5**, **React** and **Vue
 
 ## Features
 
-- **155 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **180 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Svelte 5 runes** &mdash; built with `$state`, `$derived`, `$effect` and `$props`; snippets, no legacy syntax
-- **React and Vue editions** &mdash; [`fancy-ui-react`](./react/README.md) (React 18 and 19) and [`fancy-ui-vue`](./vue/README.md) (Vue 3.5+) ship the same components under the same names, ported from the Svelte source and kept at parity by CI
+- **React and Vue editions** &mdash; [`fancy-ui-react`](./react/README.md) (React 18 and 19) and [`fancy-ui-vue`](./vue/README.md) (Vue 3.5+) ship the same components under the same names, built from the Svelte source and kept at parity by CI
 - **Tailwind CSS v4** &mdash; one CSS import, theme tokens, light and dark themes
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and a `soundFeedback` action; silent until the user turns it on
@@ -61,7 +61,7 @@ npm install fancy-ui-svelte
 
 Peer dependencies: `svelte` 5.20 or later, `tailwindcss` 4 (`@sveltejs/kit` is declared as an optional peer, any version from 2 up, only so the packager stays quiet about docs site code that does not ship; nothing in the package imports it). It works in SvelteKit and in a plain Svelte + Vite app alike.
 
-Add the Tailwind integration to your app's CSS (e.g. `src/app.css`):
+Add the Tailwind integration to the CSS file that imports Tailwind: `src/routes/layout.css` in a project made by the current `npx sv create` (SvelteKit 3), `src/app.css` in older SvelteKit and Vite projects:
 
 ```css
 @import "tailwindcss";
@@ -115,8 +115,19 @@ The path is relative to your CSS file location.
 npx shadcn-svelte@latest add https://fancy-ui.rama.app/r/svelte/rainbow-button.json
 ```
 
+Run `npx shadcn-svelte@latest init` first; it writes your project's aliases into `components.json`.
 The files land under your `ui` alias (`src/lib/components/ui/fancy/` by default), with the
-shared modules and sibling components they need. The index of every component is at
+shared modules and sibling components they need. Import them through your project's alias:
+
+```ts
+// SvelteKit 3 (the current `npx sv create`: `#lib` in package.json `imports`, no `$lib`)
+import { RainbowButton } from "#lib/components/ui/fancy/rainbow-button/index.js";
+// SvelteKit 2
+import { RainbowButton } from "$lib/components/ui/fancy/rainbow-button";
+```
+
+On SvelteKit 3 the path names `index.js`: TypeScript does not resolve a folder behind `#lib`.
+The index of every component is at
 `https://fancy-ui.rama.app/r/svelte/registry.json`. The components' `light-dark()` colours follow
 `color-scheme`: add `:root { color-scheme: light dark } .dark { color-scheme: dark }` to your CSS if
 it does not declare it.
@@ -235,6 +246,7 @@ The docs site serves documentation built for coding agents, following the [llms.
 - [fancy-ui.rama.app/llms-full.txt](https://fancy-ui.rama.app/llms-full.txt) — full reference: import, props and a working example per component
 - `https://fancy-ui.rama.app/docs/components/<slug>.md` — one component as Markdown, with every docs example (e.g. [compare.md](https://fancy-ui.rama.app/docs/components/compare.md)); each docs page also has a **Copy as Markdown** button
 - [fancy-ui.rama.app/registry.json](https://fancy-ui.rama.app/registry.json) — every component as JSON: for each framework (Svelte, React, Vue) the import names, Markdown page, copy-source item and availability, plus props, snippets and links
+- the copy-source registry indexes, [Svelte](https://fancy-ui.rama.app/r/svelte/registry.json), [React](https://fancy-ui.rama.app/r/registry.json) and [Vue](https://fancy-ui.rama.app/r/vue/registry.json) — the items an agent installs with the CLI add command when the project should own the source (React also takes the short form `npx shadcn@latest add @fancy-ui/<name>`)
 
 To make your coding agent use fancy-ui correctly, add this to your project's `CLAUDE.md`, `AGENTS.md`, or `.cursorrules`:
 
@@ -297,7 +309,7 @@ Component tests are colocated with their component (see `RainbowButton.test.ts` 
 
 ## Contributing
 
-Contributions are welcome! 155 components and counting — PRs for new components, bug fixes, and improvements are appreciated.
+Contributions are welcome! 180 components and counting — PRs for new components, bug fixes, and improvements are appreciated.
 
 ### Adding a new component
 

@@ -244,6 +244,8 @@ export default {
 	"install.step2.title": "Impor stylesheet",
 	"install.step2.desc": "Tambahkan stylesheet FancyUI tepat setelah impor Tailwind Anda.",
 	"install.step2.caption": "Di stylesheet global Anda, biasanya src/app.css.",
+	"install.step2.scheme":
+		"Stylesheet ini menetapkan properti color-scheme menjadi light dark pada :root, sehingga halaman mengikuti tema sistem pengunjung, termasuk kontrol formulir dan scrollbar. Aplikasi khusus terang dapat menguncinya dengan baris di bawah pada CSS-nya sendiri, yang menimpa bawaan pustaka, atau memasang kelas light pada <html>.",
 	"install.step3.title": "Render sebuah komponen",
 	"install.step3.desc": "Impor dari root paket dan letakkan di markup Anda.",
 	"install.tailwind.heading": "Penyiapan Tailwind CSS",
@@ -302,13 +304,6 @@ export default {
 	"theming.dark.heading": "Mode Gelap",
 	"theming.dark.body":
 		"Secara bawaan, mode gelap mengikuti preferensi sistem operasi. Pasang kelas .dark pada <html> atau leluhur mana pun untuk memaksa mode gelap, atau .light untuk memaksa mode terang; utilitas dark: dan setiap token akan mengikutinya. Untuk menyesuaikan nilai gelap, timpa nilainya di bawah .dark:",
-	"theming.motion.heading": "Token Animasi",
-	"theming.motion.body": "Atur pewaktuan animasi secara global:",
-	"theming.easing.heading": "Fungsi Easing",
-	"theming.easing.body":
-		"Kurva easing juga merupakan token, dipakai bersama oleh setiap transisi komponen:",
-	"theming.rainbow.heading": "Gradien Pelangi",
-	"theming.rainbow.body": "Digunakan oleh RainbowButton, GradientButton, dan efek gradien lainnya:",
 	"theming.customizing.heading": "Kustomisasi",
 	"theming.customizing.body": "Timpa token apa pun di CSS Anda sendiri untuk mengubah tampilannya:",
 	"theming.customizing.note":
@@ -336,6 +331,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Ubah skin",
 	"a11y.sound": "Suara",
+	"a11y.season": "Dekorasi musim dingin",
 	"retro.explorer": "Penjelajah",
 	"retro.start": "Mulai",
 	"retro.tagline": "Komponen beranimasi untuk Svelte 5 — siap disalin-tempel.",

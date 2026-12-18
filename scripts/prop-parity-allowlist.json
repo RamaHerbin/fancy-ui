@@ -1,1 +1,24 @@
-{}
+{
+	"smoked-input/SmokedInput": {
+		"react": {
+			"oninvalid": "Reaches the native input as `onInvalid` through the DOM attribute spread and is called after the component's own shake handler; the gate's native-handler list has no `invalid`."
+		},
+		"vue": {
+			"oninvalid": "Reaches the native input as a listener through `inheritAttrs: false` and `v-bind`, merged after the component's own shake handler; the gate's native-handler list has no `invalid`."
+		}
+	},
+	"smoked-dialog/SmokedDialogClose": {
+		"react": {
+			"glow": "Declared by the inherited SmokedButtonProps and destructured by the component, so it is typed and honoured; the gate only reads props written in the component's own source.",
+			"onclick": "Typed as `onClick` through the inherited SmokedButtonProps; it is called first, then `defaultPrevented` decides whether the dialog closes."
+		},
+		"vue": {
+			"glow": "Declared in the component's defineProps (as a string) and read in the template; the gate does not see it because the props type is composed with an Omit of SmokedButtonProps."
+		}
+	},
+	"smoked-dialog/SmokedDialogTrigger": {
+		"react": {
+			"onclick": "Typed as `onClick` through the inherited SmokedButtonProps; it is called first, then the dialog opens unless the event was default-prevented."
+		}
+	}
+}

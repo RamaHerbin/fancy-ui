@@ -125,7 +125,6 @@ describe("Compare", () => {
 		// next one snapped it to the autoplay start. Svelte starts it in
 		// `onMount`, which the browser runs before it paints.
 		it("starts the loop before the first paint, not a frame after it", () => {
-			reduceMotion();
 			const frames = frameQueue();
 			let requestsAtLayout = -1;
 
@@ -152,14 +151,16 @@ describe("Compare", () => {
 		});
 
 		it("runs a single loop when StrictMode mounts it twice", () => {
-			reduceMotion();
 			const frames = frameQueue();
+			const onpercentagechange = vi.fn();
 			render(
 				<StrictMode>
-					<Compare autoplay />
+					<Compare autoplay onpercentagechange={onpercentagechange} />
 				</StrictMode>
 			);
-			expect(frames.size).toBe(1);
+			onpercentagechange.mockClear();
+			frames.flush();
+			expect(onpercentagechange).toHaveBeenCalledTimes(1);
 		});
 
 		it("announces through the callback the latest render handed it", () => {
@@ -337,5 +338,41 @@ describe("Compare touch", () => {
 		const slider = container.querySelector('[role="slider"]') as HTMLElement;
 		expect(slider.className).toContain("touch-pan-y");
 		expect(slider.className).toContain("touch-pinch-zoom");
+	});
+});
+
+describe("Compare autoplay frame loop", () => {
+	afterEach(() => {
+		cleanup();
+		vi.restoreAllMocks();
+	});
+
+	it("keeps one loop across hover and leave, and none after unmount", () => {
+		const frames = frameQueue();
+		const onpercentagechange = vi.fn();
+		const { container, unmount } = render(
+			<Compare autoplay onpercentagechange={onpercentagechange} />
+		);
+		const slider = sliderOf(container);
+		fireEvent.mouseEnter(slider);
+		fireEvent.mouseLeave(slider);
+		fireEvent.mouseEnter(slider);
+		fireEvent.mouseLeave(slider);
+		onpercentagechange.mockClear();
+		frames.flush();
+		expect(onpercentagechange).toHaveBeenCalledTimes(1);
+		unmount();
+		expect(frames.size).toBe(0);
+	});
+
+	it("does not start an autoplay loop under reduced motion", () => {
+		reduceMotion();
+		const frames = frameQueue();
+		const onpercentagechange = vi.fn();
+		render(<Compare autoplay onpercentagechange={onpercentagechange} />);
+		onpercentagechange.mockClear();
+		frames.flush();
+		expect(onpercentagechange).not.toHaveBeenCalled();
+		expect(frames.size).toBe(0);
 	});
 });
