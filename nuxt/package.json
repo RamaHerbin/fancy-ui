@@ -5,7 +5,6 @@
 	"description": "Nuxt module for fancy-ui-vue: auto-imported animated components, global styles and composables, SSR-safe.",
 	"license": "MIT",
 	"author": "Rama Herbin",
-	"funding": "https://github.com/sponsors/RamaHerbin",
 	"keywords": [
 		"nuxt",
 		"nuxt-module",

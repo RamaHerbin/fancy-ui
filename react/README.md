@@ -50,7 +50,7 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` hooks; silent until the user turns it on
 - **Own the code if you prefer** &mdash; every component is also a registry item served by the docs site, installable by URL with the ecosystem CLI (see [Copy the source](#copy-the-source-into-your-project))
 - **AI-ready docs** &mdash; `llms.txt` with a React section, a Markdown page per component and a JSON registry, so coding agents use the library correctly
-- **Tested** &mdash; 5,700+ unit tests with Vitest and Testing Library, a React 18 floor job and an App Router consumer app built in CI
+- **Tested** &mdash; unit tests with Vitest and Testing Library, a React 18 floor job and an App Router consumer app built in CI
 
 ## Quick Start
 

@@ -5,7 +5,6 @@
 	"description": "Svelte CLI add-on for fancy-ui-svelte: installs the package and wires its Tailwind CSS v4 entry with `npx sv add fancy-ui-sv`.",
 	"license": "MIT",
 	"author": "Rama Herbin",
-	"funding": "https://github.com/sponsors/RamaHerbin",
 	"type": "module",
 	"homepage": "https://fancy-ui.rama.app/docs/getting-started/installation",
 	"bugs": {

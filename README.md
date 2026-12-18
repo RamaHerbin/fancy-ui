@@ -39,6 +39,79 @@ Fancy UI (FancyUI): animated UI components for **Svelte 5**, **React** and **Vue
   <a href="./vue/README.md">Vue package</a>
 </p>
 
+fancy-ui publishes the same animated components, under the same names, for Svelte 5 (`fancy-ui-svelte`), React (`fancy-ui-react`) and Vue 3 (`fancy-ui-vue`) on npm; each package is tested in its own framework, and all three are MIT licensed.
+
+Install the package, add its lines to the CSS file that imports Tailwind, and paste the component.
+
+### Svelte 5
+
+```bash
+npm install fancy-ui-svelte
+```
+
+```css
+@import "tailwindcss";
+@import "fancy-ui-svelte/tailwind.css";
+```
+
+```svelte
+<script lang="ts">
+	import { BorderBeam, RainbowButton } from "fancy-ui-svelte";
+</script>
+
+<div class="relative overflow-hidden rounded-xl border p-8">
+	<RainbowButton>Get started</RainbowButton>
+	<BorderBeam />
+</div>
+```
+
+### React
+
+```bash
+npm install fancy-ui-react
+```
+
+```css
+@import "tailwindcss";
+@import "fancy-ui-react/tailwind.css";
+```
+
+```tsx
+import "fancy-ui-react/styles.css";
+import { BorderBeam, RainbowButton } from "fancy-ui-react";
+
+export const Hero = () => (
+	<div className="relative overflow-hidden rounded-xl border p-8">
+		<RainbowButton>Get started</RainbowButton>
+		<BorderBeam />
+	</div>
+);
+```
+
+### Vue 3
+
+```bash
+npm install fancy-ui-vue
+```
+
+```css
+@import "tailwindcss";
+@import "fancy-ui-vue/tailwind.css";
+@import "fancy-ui-vue/styles.css";
+```
+
+```vue
+<script setup lang="ts">
+import { BorderBeam, RainbowButton } from "fancy-ui-vue";
+</script>
+<template>
+	<div class="relative overflow-hidden rounded-xl border p-8">
+		<RainbowButton>Get started</RainbowButton>
+		<BorderBeam />
+	</div>
+</template>
+```
+
 ## Features
 
 - **180 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
@@ -49,26 +122,13 @@ Fancy UI (FancyUI): animated UI components for **Svelte 5**, **React** and **Vue
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and a `soundFeedback` action; silent until the user turns it on
 - **AI-ready docs** &mdash; `llms.txt`, a Markdown page per component and a JSON registry, so coding agents use the library correctly
-- **Tested** &mdash; 4,500+ unit tests with Vitest and Testing Library
+- **Tested** &mdash; unit tests with Vitest in each of the three packages, and each package installed from its packed tarball into consumer apps that CI builds and runs
 
-## Quick Start
-
-**Install via npm:**
-
-```bash
-npm install fancy-ui-svelte
-```
+## Svelte setup
 
 Peer dependencies: `svelte` 5.20 or later, `tailwindcss` 4 (`@sveltejs/kit` is declared as an optional peer, any version from 2 up, only so the packager stays quiet about docs site code that does not ship; nothing in the package imports it). It works in SvelteKit and in a plain Svelte + Vite app alike.
 
-Add the Tailwind integration to the CSS file that imports Tailwind: `src/routes/layout.css` in a project made by the current `npx sv create` (SvelteKit 3), `src/app.css` in older SvelteKit and Vite projects:
-
-```css
-@import "tailwindcss";
-@import "fancy-ui-svelte/tailwind.css";
-```
-
-This single import tells Tailwind v4 to scan the library's components so all utility classes are generated automatically. No manual `@source` path needed.
+The CSS file that imports Tailwind is `src/routes/layout.css` in a project made by the current `npx sv create` (SvelteKit 3), and `src/app.css` in older SvelteKit and Vite projects. The `fancy-ui-svelte/tailwind.css` import tells Tailwind v4 to scan the library's components so all utility classes are generated automatically. No manual `@source` path needed.
 
 ### Tailwind and colour tokens
 
@@ -82,18 +142,7 @@ The entry sets `:root { color-scheme: light dark }`, which is what lets `light-d
 
 Place the `fancy-ui-svelte/tailwind.css` import before your own `@custom-variant dark`; otherwise the entry's definition replaces yours.
 
-Then import any component:
-
-```svelte
-<script lang="ts">
-	import { RainbowButton, BorderBeam } from "fancy-ui-svelte";
-</script>
-
-<div class="relative overflow-hidden rounded-xl border p-8">
-	<RainbowButton>Get started</RainbowButton>
-	<BorderBeam />
-</div>
-```
+### Package entry points
 
 The package exports `fancy-ui-svelte` for the components, `fancy-ui-svelte/tailwind.css` for Tailwind, `fancy-ui-svelte/cameleon` for the skin engine (`FancyProvider` and the skins), `fancy-ui-svelte/cameleon/retro-kit` for the retro-os skin's own components, a `fancy-ui-svelte/cameleon/*` wildcard into the engine's own files, and `fancy-ui-svelte/package.json` for tooling that resolves a manifest by specifier. There is no stylesheet to import, since each component's styles compile with it, and importing one component from the package root costs the same as importing its own file: the rest tree-shakes away.
 
@@ -109,7 +158,7 @@ The path is relative to your CSS file location.
 
 </details>
 
-**Or browse and copy a component:**
+### Copy a component into your project
 
 ```bash
 npx shadcn-svelte@latest add https://fancy-ui.rama.app/r/svelte/rainbow-button.json
@@ -135,7 +184,7 @@ it does not declare it.
 Or do it by hand: find the component in the [live demo](https://fancy-ui.rama.app), copy the
 source from `src/lib/fancy-ui/[component-name]/`, and paste it into your project.
 
-**Or clone the full demo locally:**
+### Run the demo locally
 
 ```bash
 git clone https://github.com/RamaHerbin/fancy-ui.git
@@ -144,55 +193,15 @@ pnpm install
 pnpm dev
 ```
 
-### React
+## React setup
 
-```bash
-npm install fancy-ui-react
-```
+`fancy-ui-react/styles.css` is imported once, from your app entry or root layout. Props keep their Svelte names; `class` becomes `className` and snippets become `ReactNode`. Peer dependencies, copy-source registry commands, setup details and the few deliberate differences are in the [React package README](./react/README.md).
 
-```css
-/* app.css */
-@import "tailwindcss";
-@import "fancy-ui-react/tailwind.css";
-```
+## Vue setup
 
-```tsx
-import "fancy-ui-react/styles.css";
-import { RainbowButton } from "fancy-ui-react";
+`fancy-ui-vue/tailwind.css` lets Tailwind generate the components' utilities and declares the colour tokens; `fancy-ui-vue/styles.css` carries the components' own keyframes and scoped rules. Props keep their Svelte names; snippets become named slots and every bindable prop is a `v-model:<name>`. Peer dependencies, copy-source registry commands, details and the deliberate differences are in the [Vue package README](./vue/README.md).
 
-export function Hero() {
-	return <RainbowButton>Get started</RainbowButton>;
-}
-```
-
-Props keep their Svelte names; `class` becomes `className` and snippets become `ReactNode`. Setup details and the few deliberate differences are in the [React package README](./react/README.md).
-
-### Vue
-
-```bash
-npm install fancy-ui-vue
-```
-
-```css
-/* app.css */
-@import "tailwindcss";
-@import "fancy-ui-vue/tailwind.css";
-@import "fancy-ui-vue/styles.css";
-```
-
-```vue
-<script setup lang="ts">
-import { RainbowButton } from "fancy-ui-vue";
-</script>
-
-<template>
-	<RainbowButton>Get started</RainbowButton>
-</template>
-```
-
-Props keep their Svelte names; snippets become named slots and every bindable prop is a `v-model:<name>`. Details and the deliberate differences are in the [Vue package README](./vue/README.md).
-
-### Astro
+## Astro
 
 `fancy-ui-svelte` runs in Astro through the official Svelte integration; there is no Astro-specific package.
 
