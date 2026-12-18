@@ -123,15 +123,17 @@
 	}}
 />
 
-<div>
+<!-- The demo stage is a centring flex row: without `min-w-0` the playground takes
+     the width of its longest code line and spills out of the column. -->
+<div class="max-w-full min-w-0">
 	<!-- Preview card -->
-	<div class="bg-card rounded-xl border">
+	<div class="bg-card max-w-full min-w-0 rounded-xl border">
 		<div class="flex min-h-48 items-center justify-center p-8">
 			{@render preview(values)}
 		</div>
 		<!-- Code for an agent: follows the controls and the framework switch -->
 		{#if exportBlock}
-			<div class="border-t px-4 py-3" data-playground-export data-slug={slug}>
+			<div class="min-w-0 border-t px-4 py-3" data-playground-export data-slug={slug}>
 				<p class="mb-1 text-sm font-medium">{pt("playground.exportTitle")}</p>
 				<p class="text-muted-foreground mb-2 text-xs">{pt("playground.exportHint")}</p>
 				<CodeBlock code={exportBlock} lang="text" />

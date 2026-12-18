@@ -7,6 +7,7 @@ const CROSS_ENGINE_SPECS = [
 	"overlays-focus-trap.spec.ts",
 	"overlays-keyboard.spec.ts",
 	"docs-initial-focus.spec.ts",
+	"docs-narrow-viewport.spec.ts",
 	"error-pages.spec.ts",
 ];
 

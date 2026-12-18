@@ -46,7 +46,7 @@
 	]}
 	initialValues={{
 		text: "Liquid",
-		fontSize: 160,
+		fontSize: 0,
 		fontWeight: "700",
 		lightColor: "#000000",
 		darkColor: "#ffffff",
@@ -60,7 +60,9 @@
 	}}
 >
 	{#snippet preview(values)}
-		<div class="bg-background relative h-40 w-full max-w-md overflow-hidden rounded-xl border">
+		<div
+			class="bg-background relative flex h-40 w-full max-w-md items-center overflow-hidden rounded-xl border"
+		>
 			<LiquidText {...values as LiquidTextProps} />
 		</div>
 	{/snippet}
