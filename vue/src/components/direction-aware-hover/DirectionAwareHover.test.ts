@@ -95,6 +95,25 @@ describe("DirectionAwareHover", () => {
 			expect(container.querySelector('[role="figure"]')).toHaveAttribute("tabindex", "0");
 		});
 
+		it("keeps the caption in the DOM at rest, faded out, and shows it on focus", async () => {
+			const { container, getByText } = render(DirectionAwareHover, {
+				props: { imageUrl: "/t.jpg" },
+				slots: { default: "<p>Caption text</p>" },
+			});
+			const figure = container.querySelector('[role="figure"]') as HTMLElement;
+			const caption = getByText("Caption text").parentElement as HTMLElement;
+			expect(caption.className).toContain("opacity-0");
+			expect(caption.className).toContain("pointer-events-none");
+			await fireEvent.focusIn(figure);
+			await nextTick();
+			expect(getByText("Caption text").parentElement).toBe(caption);
+			expect(caption.className).not.toContain("opacity-0");
+			await fireEvent.focusOut(figure);
+			await nextTick();
+			expect(getByText("Caption text").parentElement).toBe(caption);
+			expect(caption.className).toContain("opacity-0");
+		});
+
 		it("focus presents the overlay, blur returns to rest", async () => {
 			const { container } = render(DirectionAwareHover, { props: { imageUrl: "/t.jpg" } });
 			const figure = container.querySelector('[role="figure"]') as HTMLElement;

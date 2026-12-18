@@ -64,7 +64,8 @@
 	}
 
 	// Keyboard path: focus shows the fully presented state (overlay in from the top,
-	// image shifted, caption mounted). Nothing is announced: the caption is already in the DOM.
+	// image shifted, caption shown). Nothing is announced: the caption stays in the DOM at rest,
+	// only faded out, so assistive technology reads it with the figure.
 	let focusPresented = false;
 
 	function handleFocusIn() {
@@ -161,13 +162,18 @@
 		)
 	);
 
+	// The caption is always rendered. At rest it is faded out and lets the pointer through,
+	// but it stays in the accessibility tree; the CSS opacity transition is the 300ms fade.
+	let captionShown = $derived(direction !== null || isTouched);
+
 	let childrenClass = $derived(
 		cn(
-			"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300",
+			"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-linear",
 			"bottom-2 left-2 text-sm",
 			"sm:bottom-3 sm:left-3 sm:text-base",
 			"md:bottom-4 md:left-4 md:text-lg",
-			childrenClassProp
+			childrenClassProp,
+			!captionShown && "pointer-events-none opacity-0"
 		)
 	);
 
@@ -201,12 +207,15 @@
 	});
 
 	let imageContainerClass = $derived(
-		cn("relative size-full bg-gray-50 motion-safe:transition-transform motion-safe:duration-300 dark:bg-black", {
-			"translate-y-2 md:translate-y-5": direction === "top",
-			"-translate-y-2 md:-translate-y-5": direction === "bottom",
-			"translate-x-2 md:translate-x-5": direction === "left",
-			"-translate-x-2 md:-translate-x-5": direction === "right",
-		})
+		cn(
+			"relative size-full bg-gray-50 motion-safe:transition-transform motion-safe:duration-300 dark:bg-black",
+			{
+				"translate-y-2 md:translate-y-5": direction === "top",
+				"-translate-y-2 md:-translate-y-5": direction === "bottom",
+				"translate-x-2 md:translate-x-5": direction === "left",
+				"-translate-x-2 md:-translate-x-5": direction === "right",
+			}
+		)
 	);
 
 	onMount(() => {
@@ -238,20 +247,21 @@
 >
 	<div class="relative size-full overflow-hidden">
 		{#if direction !== null}
-			<div class={overlayClass} transition:fade={{ duration: reducedMotion.current ? 0 : 300 }}></div>
+			<div
+				class={overlayClass}
+				transition:fade={{ duration: reducedMotion.current ? 0 : 300 }}
+			></div>
 		{/if}
 
 		<div class={imageContainerClass}>
 			<img src={imageUrl} alt={imageAlt} class={imageClass} width="1000" height="1000" />
 		</div>
 
-		{#if direction !== null || isTouched}
-			<div class={childrenClass} transition:fade={{ duration: reducedMotion.current ? 0 : 300 }}>
-				{#if children}
-					{@render children()}
-				{/if}
-			</div>
-		{/if}
+		<div class={childrenClass}>
+			{#if children}
+				{@render children()}
+			{/if}
+		</div>
 	</div>
 </div>
 
@@ -263,5 +273,4 @@
 			min-width: 44px;
 		}
 	}
-
 </style>

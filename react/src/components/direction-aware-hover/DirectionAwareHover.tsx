@@ -39,10 +39,7 @@ function fade300(node: Element): TransitionSpec {
 	};
 }
 
-function getDirection(
-	ev: { clientX: number; clientY: number },
-	obj: HTMLElement
-): number {
+function getDirection(ev: { clientX: number; clientY: number }, obj: HTMLElement): number {
 	const { width: w, height: h, left, top } = obj.getBoundingClientRect();
 	const x = ev.clientX - left - (w / 2) * (w > h ? h / w : 1);
 	const y = ev.clientY - top - (h / 2) * (h > w ? w / h : 1);
@@ -91,8 +88,9 @@ export function DirectionAwareHover({
 
 	const overlayPresence = usePresence(direction !== null);
 	const overlayRef = overlayPresence.register(fade300);
-	const contentPresence = usePresence(direction !== null || isTouched);
-	const contentRef = contentPresence.register(fade300);
+	// The caption is always rendered. At rest it is faded out and lets the pointer through,
+	// but it stays in the accessibility tree; the CSS opacity transition is the 300ms fade.
+	const captionShown = direction !== null || isTouched;
 
 	useEffect(() => {
 		const detectMobile = () => {
@@ -112,7 +110,8 @@ export function DirectionAwareHover({
 	}, []);
 
 	// Keyboard path: focus shows the fully presented state (overlay in from the top,
-	// image shifted, caption mounted). Nothing is announced: the caption is already in the DOM.
+	// image shifted, caption shown). Nothing is announced: the caption stays in the DOM at rest,
+	// only faded out, so assistive technology reads it with the figure.
 	const focusPresentedRef = useRef(false);
 
 	function handleFocusIn() {
@@ -211,11 +210,12 @@ export function DirectionAwareHover({
 	);
 
 	const childrenClass = cn(
-		"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300",
+		"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-linear",
 		"bottom-2 left-2 text-sm",
 		"sm:bottom-3 sm:left-3 sm:text-base",
 		"md:bottom-4 md:left-4 md:text-lg",
-		childrenClassProp
+		childrenClassProp,
+		!captionShown && "pointer-events-none opacity-0"
 	);
 
 	const overlayClass = (() => {
@@ -277,11 +277,7 @@ export function DirectionAwareHover({
 					<img src={imageUrl} alt={imageAlt} className={imageClass} width="1000" height="1000" />
 				</div>
 
-				{contentPresence.mounted && (
-					<div ref={contentRef} className={childrenClass}>
-						{children}
-					</div>
-				)}
+				<div className={childrenClass}>{children}</div>
 			</div>
 		</div>
 	);

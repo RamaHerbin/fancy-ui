@@ -125,7 +125,8 @@ function mapDirection(d: number): Direction {
 }
 
 // Keyboard path: focus shows the fully presented state (overlay in from the top,
-// image shifted, caption mounted). Nothing is announced: the caption is already in the DOM.
+// image shifted, caption shown). Nothing is announced: the caption stays in the DOM at rest,
+// only faded out, so assistive technology reads it with the figure.
 let focusPresented = false;
 
 function handleFocusIn() {
@@ -227,13 +228,18 @@ const imageClass = computed(() =>
 	)
 );
 
+// The caption is always rendered. At rest it is faded out and lets the pointer through,
+// but it stays in the accessibility tree; the CSS opacity transition is the 300ms fade.
+const captionShown = computed(() => direction.value !== null || isTouched.value);
+
 const childrenClass = computed(() =>
 	cn(
-		"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300",
+		"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-linear",
 		"bottom-2 left-2 text-sm",
 		"sm:bottom-3 sm:left-3 sm:text-base",
 		"md:bottom-4 md:left-4 md:text-lg",
-		childrenClassProp
+		childrenClassProp,
+		!captionShown.value && "pointer-events-none opacity-0"
 	)
 );
 
@@ -271,27 +277,23 @@ const overlayClass = computed(() => {
 });
 
 const imageContainerClass = computed(() =>
-	cn("relative size-full bg-gray-50 motion-safe:transition-transform motion-safe:duration-300 dark:bg-black", {
-		"translate-y-2 md:translate-y-5": direction.value === "top",
-		"-translate-y-2 md:-translate-y-5": direction.value === "bottom",
-		"translate-x-2 md:translate-x-5": direction.value === "left",
-		"-translate-x-2 md:-translate-x-5": direction.value === "right",
-	})
+	cn(
+		"relative size-full bg-gray-50 motion-safe:transition-transform motion-safe:duration-300 dark:bg-black",
+		{
+			"translate-y-2 md:translate-y-5": direction.value === "top",
+			"-translate-y-2 md:-translate-y-5": direction.value === "bottom",
+			"translate-x-2 md:translate-x-5": direction.value === "left",
+			"-translate-x-2 md:-translate-x-5": direction.value === "right",
+		}
+	)
 );
 
-// Two independent conditional blocks in the source, each with its own
-// `transition:fade` — so two clocks and two memos, never one shared pair.
+// The overlay keeps its own clock and memo; the caption fades through CSS.
 const overlayFade = createFade300();
 const overlayPresence = usePresence(() => direction.value !== null, {
 	onEnterEnd: overlayFade.clear,
 });
 const overlayRef = composeRefs<HTMLDivElement>(overlayPresence.register(overlayFade.transition));
-
-const contentFade = createFade300();
-const contentPresence = usePresence(() => direction.value !== null || isTouched.value, {
-	onEnterEnd: contentFade.clear,
-});
-const contentRef = composeRefs<HTMLDivElement>(contentPresence.register(contentFade.transition));
 
 onMounted(() => {
 	detectMobile();
@@ -326,7 +328,7 @@ onMounted(() => {
 				<img :src="imageUrl" :alt="imageAlt" :class="imageClass" width="1000" height="1000" />
 			</div>
 
-			<div v-if="contentPresence.mounted" :ref="contentRef" :class="childrenClass">
+			<div :class="childrenClass">
 				<slot />
 			</div>
 		</div>

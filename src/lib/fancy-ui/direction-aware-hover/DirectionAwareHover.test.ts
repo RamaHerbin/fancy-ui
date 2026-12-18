@@ -121,6 +121,23 @@ describe("DirectionAwareHover", () => {
 			expect(img.className).not.toContain("translate-y-2");
 		});
 
+		it("keeps the caption in the DOM at rest, faded out, and shows it on focus", async () => {
+			const { container } = render(DirectionAwareHover, { props: { imageUrl: "/t.jpg" } });
+			const figure = container.querySelector('[role="figure"]') as HTMLElement;
+			const caption = figure.querySelector(".z-40") as HTMLElement;
+			expect(caption).not.toBeNull();
+			expect(caption.className).toContain("opacity-0");
+			expect(caption.className).toContain("pointer-events-none");
+			await fireEvent.focusIn(figure);
+			await tick();
+			expect(figure.querySelector(".z-40")).toBe(caption);
+			expect(caption.className).not.toContain("opacity-0");
+			await fireEvent.focusOut(figure);
+			await tick();
+			expect(figure.querySelector(".z-40")).toBe(caption);
+			expect(caption.className).toContain("opacity-0");
+		});
+
 		it("stays presented after the pointer leaves when keyboard focus arrived under it", async () => {
 			delete (window as unknown as Record<string, unknown>).ontouchstart;
 			const { container } = render(DirectionAwareHover, { props: { imageUrl: "/t.jpg" } });
