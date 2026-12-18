@@ -609,10 +609,15 @@ describe("Autocomplete", () => {
 				flushSync();
 			}
 
+			// Current Svelte runtimes start an outro/intro one microtask after the
+			// flush, so each step hops exactly one microtask (a `tick` would
+			// drain the stubbed animation and end the exit window).
 			typeSync("parx"); // matches nothing — the list starts leaving
+			await Promise.resolve();
 			expect(panel()!.getAttribute("data-state")).toBe("closing");
 
 			typeSync("par"); // matches again, mid-exit
+			await Promise.resolve();
 			expect(document.querySelectorAll(".ft-autocomplete-panel")).toHaveLength(1);
 			expect(panel()!.getAttribute("data-state")).toBe("open");
 			// `toBeFalsy`, not `toBe(false)`: the reversed intro restores the

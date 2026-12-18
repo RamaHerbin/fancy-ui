@@ -59,6 +59,18 @@ function accessibleText(el: Element): string {
 	return text;
 }
 
+/** Current Svelte runtimes always create a "delay" animation first (duration
+ * = the stagger delay, `0` for the leading cell) and only start the real
+ * transition — firing `introstart`/`outrostart` — from its `onfinish`. A
+ * hand-rolled stub has to finish that zero-length dummy itself, on a
+ * microtask, exactly like a browser would on its next frame; the real
+ * transition's animation is left to the test. */
+function finishZeroDelayDummy(anim: { onfinish: (() => void) | null }, duration: unknown): boolean {
+	if (duration !== 0) return false;
+	queueMicrotask(() => anim.onfinish?.());
+	return true;
+}
+
 describe("TextRoll", () => {
 	afterEach(() => {
 		cleanup();
@@ -316,7 +328,10 @@ describe("TextRoll", () => {
 		vi.useFakeTimers();
 		const realAnimate = Element.prototype.animate;
 		const finishers: Array<() => void> = [];
-		Element.prototype.animate = function controlledAnimate() {
+		Element.prototype.animate = function controlledAnimate(
+			_kf?: unknown,
+			opts?: { duration?: number }
+		) {
 			const anim = {
 				playState: "running",
 				currentTime: 0,
@@ -335,6 +350,7 @@ describe("TextRoll", () => {
 				removeEventListener() {},
 				// eslint-disable-next-line @typescript-eslint/no-explicit-any
 			} as any;
+			if (finishZeroDelayDummy(anim, opts?.duration)) return anim;
 			finishers.push(() => anim.onfinish?.());
 			return anim;
 		};
@@ -425,8 +441,11 @@ describe("TextRoll", () => {
 			// An animation that starts but never calls `onfinish` — simulates an
 			// interrupted/dropped transition-end event, leaving ONLY the
 			// unconditional setTimeout backstop able to recover the state.
-			Element.prototype.animate = function stuckAnimate() {
-				return {
+			Element.prototype.animate = function stuckAnimate(
+				_kf?: unknown,
+				opts?: { duration?: number }
+			) {
+				const anim = {
 					playState: "running",
 					currentTime: 0,
 					effect: null,
@@ -444,6 +463,8 @@ describe("TextRoll", () => {
 					removeEventListener() {},
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				} as any;
+				finishZeroDelayDummy(anim, opts?.duration);
+				return anim;
 			};
 
 			try {
@@ -489,8 +510,11 @@ describe("TextRoll", () => {
 			// fix correctly in place).
 			vi.useFakeTimers();
 			const realAnimate = Element.prototype.animate;
-			Element.prototype.animate = function stuckAnimate() {
-				return {
+			Element.prototype.animate = function stuckAnimate(
+				_kf?: unknown,
+				opts?: { duration?: number }
+			) {
+				const anim = {
 					playState: "running",
 					currentTime: 0,
 					effect: null,
@@ -508,6 +532,8 @@ describe("TextRoll", () => {
 					removeEventListener() {},
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				} as any;
+				finishZeroDelayDummy(anim, opts?.duration);
+				return anim;
 			};
 
 			const target = document.createElement("div");
@@ -549,8 +575,11 @@ describe("TextRoll", () => {
 			// the direction-only test above gives.
 			vi.useFakeTimers();
 			const realAnimate = Element.prototype.animate;
-			Element.prototype.animate = function stuckAnimate() {
-				return {
+			Element.prototype.animate = function stuckAnimate(
+				_kf?: unknown,
+				opts?: { duration?: number }
+			) {
+				const anim = {
 					playState: "running",
 					currentTime: 0,
 					effect: null,
@@ -568,6 +597,8 @@ describe("TextRoll", () => {
 					removeEventListener() {},
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
 				} as any;
+				finishZeroDelayDummy(anim, opts?.duration);
+				return anim;
 			};
 
 			const target = document.createElement("div");

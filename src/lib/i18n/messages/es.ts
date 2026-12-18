@@ -252,6 +252,8 @@ export default {
 	"install.step2.desc":
 		"Añade la hoja de estilos de FancyUI justo después de la importación de Tailwind.",
 	"install.step2.caption": "En tu hoja de estilos global, normalmente src/app.css.",
+	"install.step2.scheme":
+		"La hoja de estilos establece la propiedad color-scheme en light dark en :root, de modo que la página sigue el tema del sistema del visitante, incluidos los controles de formulario y las barras de desplazamiento. Una app solo clara puede fijarla con la línea de abajo en su propio CSS, que anula el valor por defecto de la biblioteca, o poner la clase light en <html>.",
 	"install.step3.title": "Renderizar un componente",
 	"install.step3.desc": "Importa desde la raíz del paquete y colócalo en tu marcado.",
 	"install.tailwind.heading": "Configuración de Tailwind CSS",
@@ -309,13 +311,6 @@ export default {
 	"theming.dark.heading": "Modo oscuro",
 	"theming.dark.body":
 		"Por defecto, el modo oscuro sigue la preferencia del sistema operativo. Pon la clase .dark en <html> o en cualquier ancestro para forzar el modo oscuro, o .light para forzar el claro; las utilidades dark: y todos los tokens se adaptan. Para personalizar los valores oscuros, redefínelos dentro de .dark:",
-	"theming.motion.heading": "Tokens de animación",
-	"theming.motion.body": "Controla los tiempos de las animaciones de forma global:",
-	"theming.easing.heading": "Funciones de easing",
-	"theming.easing.body":
-		"Las curvas de easing también son tokens, compartidos por todas las transiciones de los componentes:",
-	"theming.rainbow.heading": "Degradados arcoíris",
-	"theming.rainbow.body": "Los usan RainbowButton, GradientButton y otros efectos de degradado:",
 	"theming.customizing.heading": "Personalización",
 	"theming.customizing.body": "Redefine cualquier token en tu propio CSS para cambiar el aspecto:",
 	"theming.customizing.note":

@@ -32,14 +32,46 @@ describe("self-hosted response headers", () => {
 		);
 	});
 
+	// The four baseline headers apply to every path: a prerendered page, a
+	// server-rendered route, a built asset and a plain static file alike.
 	it.each([
 		"/",
 		"/docs/components/button",
+		"/docs/components/react/button",
+		"/builder",
+		"/api/builder/projects",
+		"/_app/immutable/chunks/app.AbC123.js",
+		"/fonts/Geist-Variable.woff2",
+		"/llms.txt",
 		"/sitemap.xml",
-		"/llmsxtxt",
-		"/registryXjson",
-		"/rx/button.json",
-	])("sets nothing on %s", (pathname) => {
-		expect(headersFor(rules, pathname)).toEqual([]);
+		"/favicon.svg",
+	])("sends the four baseline security headers on %s", (pathname) => {
+		const headers = keys(pathname);
+		expect(headers["Strict-Transport-Security"]).toBe("max-age=31536000; includeSubDomains");
+		expect(headers["X-Content-Type-Options"]).toBe("nosniff");
+		expect(headers["Referrer-Policy"]).toBe("strict-origin-when-cross-origin");
+		// Only framing is restricted here. A full script/style policy is a
+		// separate change: this one must not grow it by accident.
+		expect(headers["Content-Security-Policy"]).toBe("frame-ancestors 'self'");
 	});
+
+	it("does not preload HSTS", () => {
+		expect(keys("/")["Strict-Transport-Security"]).not.toMatch(/preload/i);
+	});
+
+	it.each(["/", "/docs/components/button", "/sitemap.xml", "/llmsxtxt", "/rx/button.json"])(
+		"sets nothing beyond the baseline on %s",
+		(pathname) => {
+			expect(
+				headersFor(rules, pathname)
+					.map(([key]) => key)
+					.sort()
+			).toEqual([
+				"Content-Security-Policy",
+				"Referrer-Policy",
+				"Strict-Transport-Security",
+				"X-Content-Type-Options",
+			]);
+		}
+	);
 });
