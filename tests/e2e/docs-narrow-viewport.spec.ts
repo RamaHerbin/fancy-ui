@@ -135,3 +135,44 @@ test.describe("docs sidebar drawer at 800 px", () => {
 		await expect(aside).toHaveJSProperty("inert", true);
 	});
 });
+
+for (const skin of ["brutal", "retro-os"]) {
+	test.describe(`docs sidebar drawer in the ${skin} skin`, () => {
+		test.use({ viewport: { width: 800, height: 900 } });
+
+		test("closed sidebar is inert, the toggle moves focus in, Escape and a link close it", async ({
+			page,
+		}) => {
+			await page.addInitScript((s) => localStorage.setItem("fancy-ui-skin", s), skin);
+			await page.goto("/docs/components/button");
+			await settle(page);
+			const toggle = page.locator('[aria-controls="docs-sidebar"]');
+			const aside = page.locator("#docs-sidebar");
+			if (skin === "retro-os") await expect(page.locator(".retro-desktop")).toBeAttached();
+			await expect(aside).toHaveJSProperty("inert", true);
+
+			await toggle.focus();
+			await page.keyboard.press("Enter");
+			await expect(toggle).toHaveAttribute("aria-expanded", "true");
+			await expect(aside).toHaveJSProperty("inert", false);
+			await expect
+				.poll(() => page.evaluate(() => !!document.activeElement?.closest("#docs-sidebar")))
+				.toBe(true);
+
+			await page.keyboard.press("Escape");
+			await expect(toggle).toHaveAttribute("aria-expanded", "false");
+			await expect(toggle).toBeFocused();
+			await expect(aside).toHaveJSProperty("inert", true);
+
+			await toggle.click();
+			await page.locator('#docs-sidebar a[href="/docs/components/dialog"]').click();
+			await page.waitForURL(/\/docs\/components\/dialog$/);
+			await expect(toggle).toHaveAttribute("aria-expanded", "false");
+			await expect(aside).toHaveJSProperty("inert", true);
+
+			await page.setViewportSize({ width: 1024, height: 900 });
+			await expect(aside).toHaveJSProperty("inert", false);
+			await expect(aside).toBeVisible();
+		});
+	});
+}
