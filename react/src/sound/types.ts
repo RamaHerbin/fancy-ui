@@ -25,7 +25,7 @@ export const SOUND_CUES = [
 ] as const;
 export type SoundCue = (typeof SOUND_CUES)[number];
 
-export const SOUND_THEME_NAMES = ["fancy"] as const;
+export const SOUND_THEME_NAMES = ["fancy", "round"] as const;
 export type SoundThemeName = (typeof SOUND_THEME_NAMES)[number];
 
 export interface SoundPlayOptions {
@@ -106,6 +106,14 @@ export interface SoundOscillatorLayer extends SoundLayerBase {
 	frequencyEnd?: number;
 	/** Ms to reach `frequencyEnd`, > 0 and <= `duration`. Default `duration`. */
 	glide?: number;
+	/**
+	 * Hz the pitch springs back to once it has reached `frequencyEnd`: a second
+	 * exponential stage after the glide, so a falling pitch overshoots and
+	 * settles the way a struck rubber body does. Needs `frequencyEnd`. Default: none.
+	 */
+	frequencyRebound?: number;
+	/** Ms of the rebound stage, > 0; `glide + rebound` must fit in `duration`. Default: the rest of the layer. */
+	rebound?: number;
 	/** Cents. Default 0. */
 	detune?: number;
 }

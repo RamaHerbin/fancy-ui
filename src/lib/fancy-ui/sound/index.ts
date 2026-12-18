@@ -12,7 +12,13 @@ import {
 	type SoundCueSpec,
 } from "./sound-feedback.js";
 import { createSoundEngine, type SoundEngine, type SoundEngineOptions } from "./engine.js";
-import { FANCY_SOUND_THEME, SOUND_THEMES, getSoundTheme, validateSoundTheme } from "./themes.js";
+import {
+	FANCY_SOUND_THEME,
+	ROUND_SOUND_THEME,
+	SOUND_THEMES,
+	getSoundTheme,
+	validateSoundTheme,
+} from "./themes.js";
 
 export {
 	SoundToggle,
@@ -31,6 +37,7 @@ export {
 	type SoundEngine,
 	type SoundEngineOptions,
 	FANCY_SOUND_THEME,
+	ROUND_SOUND_THEME,
 	SOUND_THEMES,
 	getSoundTheme,
 	validateSoundTheme,

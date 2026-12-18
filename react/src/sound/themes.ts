@@ -5,6 +5,11 @@
  * oscillator, a fast downward pitch sweep under an exponential decay) and a
  * quiet sine bell kept for success. No noise, no held notes. Ascending pairs
  * and sweeps read as positive/open, descending ones as negative/close.
+ *
+ * `ROUND_SOUND_THEME` is the softer alternative: low-mid bodies with a few
+ * milliseconds of attack, a pitch that lands, overshoots and springs back, a
+ * faint low-passed noise contact under gesture cues, and nothing above a few
+ * kHz. Paired cues (on/off, open/close) are the same gesture mirrored.
  */
 
 import {
@@ -13,6 +18,7 @@ import {
 	type CueRecipe,
 	type SoundCue,
 	type SoundEnvelope,
+	type SoundNoiseLayer,
 	type SoundOscillatorLayer,
 	type SoundThemeDefinition,
 	type SoundThemeName,
@@ -123,8 +129,141 @@ export const FANCY_SOUND_THEME: SoundThemeDefinition = deepFreeze({
 	cues: FANCY_CUES,
 });
 
+/**
+ * A rounded body: a low-mid oscillator with a soft attack whose pitch falls
+ * (or rises) to a landing note, overshoots it, and springs back a little,
+ * under an exponential decay. Triangle bodies sit behind a low-pass that
+ * closes as the pitch lands, so only a trace of their third harmonic is left.
+ */
+function body(
+	frequency: number,
+	frequencyEnd: number,
+	frequencyRebound: number,
+	gain: number,
+	shape: {
+		glide: number;
+		rebound: number;
+		attack?: number;
+		decay: number;
+		delay?: number;
+		wave?: "sine" | "triangle";
+		/** Low-pass cutoff at the start and the end of the layer, triangle bodies only. */
+		cutoff?: [number, number];
+	}
+): SoundOscillatorLayer {
+	const attack = shape.attack ?? 5;
+	const release = 10;
+	const duration = attack + shape.decay + release;
+	const wave = shape.wave ?? "triangle";
+	const layer: SoundOscillatorLayer = {
+		kind: "oscillator",
+		wave,
+		frequency,
+		frequencyEnd,
+		glide: shape.glide,
+		frequencyRebound,
+		rebound: Math.min(shape.rebound, duration - shape.glide),
+		gain,
+		envelope: exp(attack, shape.decay, 0, release),
+		duration,
+	};
+	if (shape.delay) layer.delay = shape.delay;
+	if (wave === "triangle") {
+		const [from, to] = shape.cutoff ?? [frequency * 2, frequencyEnd * 2];
+		layer.filter = { type: "lowpass", frequency: from, frequencyEnd: to, q: 0.5 };
+	}
+	return layer;
+}
+
+/**
+ * The contact under a body: a few milliseconds of low-passed noise, felt more
+ * than heard, well below the body it starts with.
+ */
+function thud(gain: number, cutoff = 700, delay = 0): SoundNoiseLayer {
+	const layer: SoundNoiseLayer = {
+		kind: "noise",
+		gain,
+		envelope: exp(2, 12, 0, 8),
+		duration: 22,
+		filter: { type: "lowpass", frequency: cutoff, q: 0.7 },
+	};
+	if (delay) layer.delay = delay;
+	return layer;
+}
+
+const ROUND_CUES: Record<SoundCue, CueRecipe> = {
+	// Pointer cues: pure sine, no contact, a small fall that settles. Light, not quiet.
+	hover: {
+		layers: [
+			body(660, 520, 545, 0.55, { glide: 8, rebound: 14, attack: 4, decay: 24, wave: "sine" }),
+		],
+	},
+	// The reference: a fall onto E4 with a spring back and a felt contact.
+	press: {
+		layers: [body(560, 330, 352, 0.6, { glide: 12, rebound: 20, decay: 52 }), thud(0.5)],
+	},
+	// One gesture each way between G4 and D5: on stretches up, off drops down.
+	"toggle-on": {
+		layers: [body(392, 622, 587, 0.55, { glide: 20, rebound: 22, decay: 60 }), thud(0.4)],
+	},
+	"toggle-off": {
+		layers: [body(587, 370, 392, 0.55, { glide: 20, rebound: 22, decay: 60 }), thud(0.4)],
+	},
+	// The toggle gesture slowed down: E4 up to B4 and back, softer edge.
+	open: {
+		layers: [body(330, 523, 494, 0.5, { glide: 34, rebound: 30, attack: 7, decay: 80 }), thud(0.3)],
+	},
+	close: {
+		layers: [body(494, 311, 330, 0.5, { glide: 34, rebound: 30, attack: 7, decay: 80 }), thud(0.3)],
+	},
+	// A press set higher and shorter, landing on A4.
+	select: {
+		layers: [body(700, 440, 466, 0.61, { glide: 10, rebound: 18, decay: 46 }), thud(0.35, 900)],
+	},
+	// Outcomes are two bodies: a fifth up (G4, D5) or a minor third down (C4, A3).
+	success: {
+		layers: [
+			body(440, 392, 400, 0.34, { glide: 10, rebound: 20, decay: 70 }),
+			body(660, 587, 598, 0.31, { glide: 10, rebound: 24, decay: 150, delay: 85 }),
+			thud(0.22),
+		],
+	},
+	error: {
+		layers: [
+			body(392, 262, 277, 0.37, { glide: 16, rebound: 26, decay: 70, cutoff: [700, 500] }),
+			body(330, 220, 233, 0.37, {
+				glide: 16,
+				rebound: 26,
+				decay: 90,
+				delay: 105,
+				cutoff: [600, 420],
+			}),
+			thud(0.27, 600),
+		],
+	},
+	tick: {
+		layers: [
+			body(820, 660, 690, 0.6, { glide: 6, rebound: 10, attack: 4, decay: 16, wave: "sine" }),
+		],
+	},
+	// Two quick bodies a fourth apart (A4, D5): done, and done again.
+	copy: {
+		layers: [
+			body(560, 440, 460, 0.45, { glide: 8, rebound: 14, decay: 34 }),
+			body(760, 587, 610, 0.42, { glide: 8, rebound: 16, decay: 44, delay: 50 }),
+			thud(0.35),
+		],
+	},
+};
+
+export const ROUND_SOUND_THEME: SoundThemeDefinition = deepFreeze({
+	name: "round",
+	cues: ROUND_CUES,
+});
+
 export const SOUND_THEMES: Readonly<Record<SoundThemeName, SoundThemeDefinition>> = Object.freeze({
 	fancy: FANCY_SOUND_THEME,
+	round: ROUND_SOUND_THEME,
 });
 
 /** Falls back to the fancy theme for unknown names (runtime safety for stored prefs). */
@@ -139,7 +278,8 @@ const VALID_FILTERS = new Set(["lowpass", "highpass", "bandpass", "notch", "peak
  * Returns human-readable problems; [] when valid. Checks: every cue present, ≥1
  * layer, all numbers finite/non-negative, gains ≤ 1, sustain 0..1,
  * duration ≥ attack+decay+release, layer ≤ SOUND_LIMITS.MAX_LAYER_MS, whole-cue
- * span (max(delay+duration)) ≤ 120ms except success/error ≤ 300ms.
+ * span (max(delay+duration)) ≤ 120ms except success/error ≤ 300ms, and a
+ * pitch rebound that has a glide to follow and fits after it.
  */
 export function validateSoundTheme(theme: SoundThemeDefinition): string[] {
 	const problems: string[] = [];
@@ -226,6 +366,25 @@ export function validateSoundTheme(theme: SoundThemeDefinition): string[] {
 						(Number.isFinite(layer.duration) && layer.glide > layer.duration))
 				) {
 					problems.push(`${label}: glide must be a finite number > 0 and <= duration`);
+				}
+				if (layer.frequencyRebound != null) {
+					if (!Number.isFinite(layer.frequencyRebound) || layer.frequencyRebound <= 0) {
+						problems.push(`${label}: frequencyRebound must be a finite number > 0`);
+					} else if (layer.frequencyEnd == null) {
+						problems.push(`${label}: frequencyRebound needs frequencyEnd`);
+					}
+				}
+				if (layer.rebound != null) {
+					const glideMs = layer.glide ?? layer.duration;
+					if (
+						!Number.isFinite(layer.rebound) ||
+						layer.rebound <= 0 ||
+						(Number.isFinite(glideMs) && glideMs + layer.rebound > layer.duration)
+					) {
+						problems.push(
+							`${label}: rebound must be a finite number > 0 and glide + rebound <= duration`
+						);
+					}
 				}
 				if (layer.detune != null && !Number.isFinite(layer.detune)) {
 					problems.push(`${label}: detune must be a finite number`);
