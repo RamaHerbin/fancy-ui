@@ -4438,6 +4438,7 @@
 			"DEFAULT_SOUND_FEEDBACK_ON",
 			"createSoundEngine",
 			"FANCY_SOUND_THEME",
+			"ROUND_SOUND_THEME",
 			"SOUND_THEMES",
 			"getSoundTheme",
 			"validateSoundTheme",
