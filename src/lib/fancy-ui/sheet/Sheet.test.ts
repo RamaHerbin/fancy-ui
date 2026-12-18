@@ -343,6 +343,10 @@ describe("Sheet", () => {
 
 		dispatchEscape();
 		flushSync();
+		// The outro starts one microtask after the flush in current Svelte
+		// runtimes, and the animation stub finishes it on the next: exactly one
+		// microtask hop lands inside the exit window (`tick()` drains past it).
+		await Promise.resolve();
 
 		const closing = dialog();
 		expect(closing).toBeTruthy();

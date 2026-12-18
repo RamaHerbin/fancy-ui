@@ -430,6 +430,8 @@ describe("Dialog", () => {
 		trigger.click();
 		flushSync();
 
+		// The intro that resumes the branch starts one microtask after the flush.
+		await Promise.resolve();
 		const reopened = panel();
 		expect(reopened).toBeTruthy();
 		expect(reopened!.getAttribute("data-state")).toBe("open");

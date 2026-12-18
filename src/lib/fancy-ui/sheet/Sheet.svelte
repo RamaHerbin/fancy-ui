@@ -157,7 +157,9 @@
 			// `u = 1 - t`: fully out at t=0, resting at t=1. No opacity term — a
 			// sheet leaves by travelling, and fading it as well reads as two
 			// gestures fighting.
-			css: (_t, u) => `transform: translate${axis}(${sign * 100 * u}%)`,
+			// No `css` at zero duration: newer Svelte runtimes would otherwise
+			// hold the outro's end state with a zero-length `animate()`.
+			css: reduced ? undefined : (_t, u) => `transform: translate${axis}(${sign * 100 * u}%)`,
 		};
 	}
 

@@ -24,8 +24,7 @@
 <script lang="ts">
 	import { getContext } from "svelte";
 	import { cn } from "$lib/utils.js";
-	import { preset } from "../_internals/motion/transitions.js";
-	import { prefersReducedMotion } from "../_internals/motion/anchored.js";
+	import { preset, prefersReducedMotion } from "../_internals/motion/anchored.js";
 	import { DURATIONS } from "../_internals/motion/tokens.js";
 	import { TABS_KEY, type TabsContext } from "./types.js";
 
