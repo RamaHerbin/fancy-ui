@@ -125,7 +125,7 @@
 		}
 	},
 	"dependencies": {
-		"@chenglou/pretext": "^0.0.5",
+		"@chenglou/pretext": "^0.0.9",
 		"canvas-confetti": "^1.9.4",
 		"clsx": "^2.1.1",
 		"gsap": "^3.14.2",
@@ -135,7 +135,7 @@
 	"devDependencies": {
 		"@changesets/cli": "^2.30.0",
 		"@internationalized/date": "^3.10.1",
-		"@lucide/svelte": "^0.562.0",
+		"@lucide/svelte": "^0.577.0",
 		"@playwright/test": "^1.58.2",
 		"@storybook/addon-a11y": "^10.4.6",
 		"@storybook/addon-docs": "^10.4.6",
@@ -166,7 +166,7 @@
 		"nanoid": "^5.1.6",
 		"prettier": "^3.8.1",
 		"prettier-plugin-svelte": "^3.5.0",
-		"prettier-plugin-tailwindcss": "^0.7.2",
+		"prettier-plugin-tailwindcss": "^0.8.1",
 		"publint": "^0.3.18",
 		"shiki": "^4.0.2",
 		"storybook": "^10.4.6",
