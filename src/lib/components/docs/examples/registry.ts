@@ -295,6 +295,19 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		{ name: "CustomColor", title: "Custom Color" },
 		{ name: "StarCount", title: "Star Count", description: "Control number of stars." },
 	],
+	"bg-sea": [
+		{ name: "BasicUsage", title: "Basic Usage" },
+		{
+			name: "Presets",
+			title: "Presets",
+			description: "The dusk, moon and noon palettes side by side.",
+		},
+		{
+			name: "Hero",
+			title: "Hero",
+			description: "The sea behind a headline, with a slow, glassy swell.",
+		},
+	],
 	"bg-stars": [
 		{ name: "BasicUsage", title: "Basic Usage" },
 		{ name: "CustomColor", title: "Custom Color" },

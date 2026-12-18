@@ -33,6 +33,7 @@ export * from "./components/avatar/index.js";
 export * from "./components/badge/index.js";
 export * from "./components/bento-grid/index.js";
 export * from "./components/bg-falling-stars/index.js";
+export * from "./components/bg-sea/index.js";
 export * from "./components/bg-stars/index.js";
 export * from "./components/blur-reveal/index.js";
 export * from "./components/book/index.js";
