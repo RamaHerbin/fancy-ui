@@ -84,7 +84,7 @@ const BRAND_WORDS = [
 const EXCLUDED = [/\.test\.tsx?$/, /Harness\.tsx$/, /(^|\/)README\.md$/, /web-audio-mock/];
 
 /** Vue files over all 186 items; the generator's real-tree test reports the same. */
-const VUE_EXPECTED_FILES = 641;
+const VUE_EXPECTED_FILES = 642;
 
 /** The one placeholder Svelte items may import: the consumer's `cn` module. */
 const SVELTE_UTILS_SPECIFIER = "$UTILS$.js";

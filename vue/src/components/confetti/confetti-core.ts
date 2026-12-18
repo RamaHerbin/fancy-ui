@@ -10,11 +10,8 @@
 // seed hook, so a seed parameter would be dead weight.
 
 import confettiModule from "canvas-confetti";
-import type {
-	GlobalOptions as ConfettiGlobalOptions,
-	Options as ConfettiOptions,
-	CreateTypes as ConfettiInstance,
-} from "canvas-confetti";
+import type { CreateTypes as ConfettiInstance } from "canvas-confetti";
+import type { ConfettiGlobalOptions, ConfettiOptions } from "./types.js";
 
 export interface ConfettiElements {
 	canvas: HTMLCanvasElement;
