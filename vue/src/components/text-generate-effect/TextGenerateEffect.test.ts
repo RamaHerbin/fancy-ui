@@ -209,4 +209,37 @@ describe("TextGenerateEffect", () => {
 
 		vi.useRealTimers();
 	});
+
+	it("reveals every word of a new words value and drops the old ones", async () => {
+		vi.useFakeTimers();
+		const { container, rerender } = render(TextGenerateEffect, {
+			props: { words: "alpha beta", stagger: 100 },
+		});
+
+		// Let the first reveal finish.
+		await vi.advanceTimersByTimeAsync(1000);
+		for (const span of container.querySelectorAll("span")) {
+			expect(span.style.opacity).toBe("1");
+		}
+
+		await rerender({ words: "gamma delta epsilon", stagger: 100 });
+		await nextTick();
+
+		// The new words reveal with the same stagger, starting hidden.
+		let spans = container.querySelectorAll("span");
+		expect(spans[0]!.style.opacity).toBe("");
+		await vi.advanceTimersByTimeAsync(1);
+		expect(spans[0]!.style.opacity).toBe("1");
+		expect(spans[1]!.style.opacity).toBe("");
+
+		await vi.advanceTimersByTimeAsync(1000);
+		spans = container.querySelectorAll("span");
+		expect([...spans].map((s) => s.textContent?.trim())).toEqual(["gamma", "delta", "epsilon"]);
+		for (const span of spans) {
+			expect(span.style.opacity).toBe("1");
+		}
+		expect(container.textContent).not.toMatch(/alpha|beta/);
+
+		vi.useRealTimers();
+	});
 });

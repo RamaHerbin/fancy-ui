@@ -417,4 +417,29 @@
 			opacity: 1;
 		}
 	}
+
+	/*
+	 * Keyboard focus on the two step buttons — the same inset accent ring the
+	 * field between them draws. Inset rather than the outer 3px halo other
+	 * controls use, because the shell is `overflow-hidden` and would clip
+	 * anything painted outside the buttons. Unlayered, so it wins over the
+	 * layered `focus-visible:outline-none` utility on each button.
+	 */
+	.ft-number-input-step:focus-visible {
+		--ft-number-input-accent: var(
+			--ft-accent,
+			light-dark(oklch(0.5432 0.2528 300.22), oklch(0.604 0.2606 301.75))
+		);
+		box-shadow: inset 0 0 0 1px var(--ft-number-input-accent);
+	}
+
+	/* A forced-colors palette discards every box-shadow, so a real outline
+	   carries the focus cue there instead — offset inward, for the same clipping
+	   reason. */
+	@media (forced-colors: active) {
+		.ft-number-input-step:focus-visible {
+			outline: 2px solid Highlight;
+			outline-offset: -2px;
+		}
+	}
 </style>

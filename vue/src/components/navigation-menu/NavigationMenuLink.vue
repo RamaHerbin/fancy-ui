@@ -96,4 +96,27 @@ const classes = computed(() =>
 		color-mix(in oklch, oklch(0.8001 0.1345 225.49) 6%, transparent)
 	);
 }
+
+/*
+ * Keyboard focus ring — the same 3px accent halo Button and Toggle draw. The
+ * accent has no semantic token, so it is declared locally with the same
+ * light-dark() fallback those components use. This rule is unlayered, so it
+ * wins over the layered `focus-visible:outline-none` utility on the element.
+ */
+.ft-navigation-menu-link:focus-visible {
+	--ft-navigation-menu-focus-accent: var(
+		--ft-accent,
+		light-dark(oklch(0.5432 0.2528 300.22), oklch(0.604 0.2606 301.75))
+	);
+	box-shadow: 0 0 0 3px color-mix(in oklab, var(--ft-navigation-menu-focus-accent) 35%, transparent);
+}
+
+/* A forced-colors palette discards every box-shadow, so a real outline
+   carries the focus cue there instead. */
+@media (forced-colors: active) {
+	.ft-navigation-menu-link:focus-visible {
+		outline: 2px solid Highlight;
+		outline-offset: 2px;
+	}
+}
 </style>
