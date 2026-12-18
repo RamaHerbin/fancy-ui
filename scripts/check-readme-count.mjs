@@ -3,11 +3,18 @@
  * README count gate.
  *
  * The component count quoted in README.md, react/README.md, vue/README.md and
- * the root package.json description must equal the number of registry entries in
+ * the three package.json descriptions must equal the number of registry entries in
  * src/lib/fancy-ui/registry.ts that are component folders (the `sound` family
  * is excluded, as in the parity matrices). Counts that describe a sub-kit (for example
  * "18 components" of one subpath) do not match the patterns below and are
  * left alone.
+ *
+ * It also gates what the social-card generators render, since the PNG/JPEG
+ * output cannot be read back: scripts/build-brand-assets.mjs must take its
+ * count from `registrySize()` and its tagline from HOME_CARD_TAGLINE (no
+ * literal count, no single-framework tagline), scripts/build-og-images.mjs
+ * must take its footer from COMPONENT_CARD_FRAMEWORKS, and every package
+ * description must name the three frameworks.
  *
  *   node scripts/check-readme-count.mjs            check the repository
  *   node scripts/check-readme-count.mjs --self-test  run the built-in checks
@@ -19,7 +26,41 @@ import { dirname, join, resolve } from "node:path";
 
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
-const FILES = ["README.md", "react/README.md", "vue/README.md", "package.json"];
+const FILES = [
+	"README.md",
+	"react/README.md",
+	"vue/README.md",
+	"package.json",
+	"react/package.json",
+	"vue/package.json",
+];
+
+const PACKAGE_FILES = FILES.filter((f) => f.endsWith("package.json"));
+
+/** The frameworks the library ships for, in the order public copy lists them. */
+export const FRAMEWORKS = ["Svelte 5", "React", "Vue"];
+
+/** Tagline of the home social card (static/og.png). */
+export const HOME_CARD_TAGLINE = "Animated components for Svelte 5, React and Vue";
+
+/** Footer frameworks of the per-component social cards (static/og/). */
+export const COMPONENT_CARD_FRAMEWORKS = FRAMEWORKS;
+
+/**
+ * What each card generator must and must not contain. `require` strings prove
+ * the value comes from this module; `forbid` patterns catch a literal creeping
+ * back in.
+ */
+const GENERATORS = {
+	"scripts/build-brand-assets.mjs": {
+		require: ["registrySize()", "${HOME_CARD_TAGLINE}", "${componentCount} components"],
+		forbid: [/\b\d+\+? components\b/, /Animated components for Svelte 5</],
+	},
+	"scripts/build-og-images.mjs": {
+		require: ["COMPONENT_CARD_FRAMEWORKS.map("],
+		forbid: [/>Svelte 5<\/span>/, /<span>fancy-ui-svelte<\/span>/],
+	},
+};
 
 // One regex per way the repository quotes the total.
 const PATTERNS = [
@@ -75,6 +116,27 @@ export function checkText(file, text, expected) {
 		.map((c) => `${file}:${c.line} says ${c.value}, registry has ${expected}`);
 }
 
+/** Problems with one generator's source text. */
+export function checkGenerator(file, text, rules = GENERATORS[file]) {
+	const problems = [];
+	for (const needle of rules.require) {
+		if (!text.includes(needle)) problems.push(`${file}: expected \`${needle}\``);
+	}
+	for (const re of rules.forbid) {
+		const m = text.match(re);
+		if (m) problems.push(`${file}: literal \`${m[0]}\` must come from check-readme-count.mjs`);
+	}
+	return problems;
+}
+
+/** Problems with one package.json's description: it must name every framework. */
+export function checkDescription(file, text) {
+	const description = JSON.parse(text).description ?? "";
+	return FRAMEWORKS.filter((f) => !description.includes(f.split(" ")[0])).map(
+		(f) => `${file}: description does not mention ${f}`
+	);
+}
+
 function selfTest() {
 	const ok = checkText("a", "**3 components**\nComponents-3-x", 3).length === 0;
 	const bad = checkText("a", "**4 components**", 3).length === 1;
@@ -83,7 +145,20 @@ function selfTest() {
 		'export const registry: R = {\n\t"a-b": {\n\t},\n\tsound: {\n\t},\n\tc: {\n\t},\n};\n';
 	const slugs = registrySlugs(fake);
 	const excl = slugs.join() === "a-b,sound,c" && countComponents(slugs) === 2;
-	if (!(ok && bad && sub && excl)) {
+	const genOk =
+		checkGenerator("g", "registrySize() ${componentCount} components", {
+			require: ["registrySize()"],
+			forbid: [/\b\d+ components\b/],
+		}).length === 0;
+	const genBad =
+		checkGenerator("g", "132 components", {
+			require: ["registrySize()"],
+			forbid: [/\b\d+ components\b/],
+		}).length === 2;
+	const desc =
+		checkDescription("p", '{"description":"for Svelte 5, React and Vue"}').length === 0 &&
+		checkDescription("p", '{"description":"for Svelte 5"}').length === 2;
+	if (!(ok && bad && sub && excl && genOk && genBad && desc)) {
 		console.error("check-readme-count: self-test failed");
 		process.exit(1);
 	}
@@ -98,6 +173,10 @@ function main() {
 		const text = readFileSync(join(repoRoot, file), "utf8");
 		if (findCounts(text).length === 0) problems.push(`${file}: no component count found`);
 		problems.push(...checkText(file, text, expected));
+		if (PACKAGE_FILES.includes(file)) problems.push(...checkDescription(file, text));
+	}
+	for (const file of Object.keys(GENERATORS)) {
+		problems.push(...checkGenerator(file, readFileSync(join(repoRoot, file), "utf8")));
 	}
 	if (problems.length) {
 		console.error(
@@ -105,7 +184,9 @@ function main() {
 		);
 		process.exit(1);
 	}
-	console.log(`check-readme-count: ${FILES.length} files agree with the registry (${expected})`);
+	console.log(
+		`check-readme-count: ${FILES.length} files and ${Object.keys(GENERATORS).length} card generators agree with the registry (${expected})`
+	);
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

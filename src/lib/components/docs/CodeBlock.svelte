@@ -71,7 +71,7 @@
 		{/if}
 		<button
 			onclick={copyCode}
-			class="retro-copy docs-copy rounded-md border border-(--code-border) bg-(--code-chip-bg) px-2 py-1 text-xs text-(--code-fg-muted) opacity-0 transition-opacity group-hover:opacity-100 hover:text-(--code-fg)"
+			class="retro-copy docs-copy rounded-md border border-(--code-border) bg-(--code-chip-bg) px-2 py-1 text-xs text-(--code-fg-muted) opacity-0 transition-opacity group-hover:opacity-100 hover:text-(--code-fg) focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--code-fg-muted) focus-visible:outline-none [@media(hover:none)]:opacity-100"
 		>
 			{copied ? t("action.copied") : t("action.copy")}
 		</button>

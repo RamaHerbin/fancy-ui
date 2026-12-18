@@ -246,6 +246,8 @@ export default {
 	"install.step2.title": "स्टाइलशीट इम्पोर्ट करें",
 	"install.step2.desc": "अपने Tailwind इम्पोर्ट के ठीक बाद FancyUI स्टाइलशीट जोड़ें।",
 	"install.step2.caption": "अपनी ग्लोबल स्टाइलशीट में, आमतौर पर src/app.css में।",
+	"install.step2.scheme":
+		"यह स्टाइलशीट :root पर color-scheme प्रॉपर्टी को light dark पर सेट करती है, इसलिए पेज विज़िटर की सिस्टम थीम का पालन करता है, फ़ॉर्म नियंत्रणों और स्क्रॉलबार सहित। केवल लाइट वाला ऐप इसे अपने CSS में नीचे की पंक्ति से तय कर सकता है, जो लाइब्रेरी के डिफ़ॉल्ट को ओवरराइड करती है, या <html> पर light क्लास लगा सकता है।",
 	"install.step3.title": "एक कंपोनेंट रेंडर करें",
 	"install.step3.desc": "पैकेज रूट से इम्पोर्ट करें और इसे अपने मार्कअप में रख दें।",
 	"install.tailwind.heading": "Tailwind CSS सेटअप",
@@ -303,13 +305,6 @@ export default {
 	"theming.dark.heading": "डार्क मोड",
 	"theming.dark.body":
 		"डिफ़ॉल्ट रूप से डार्क मोड ऑपरेटिंग सिस्टम की सेटिंग का पालन करता है। डार्क मोड लागू करने के लिए <html> या किसी भी पूर्वज एलिमेंट पर .dark क्लास लगाएँ, और लाइट मोड के लिए .light; dark: यूटिलिटी और हर टोकन उसी के अनुसार चलते हैं। डार्क मान कस्टमाइज़ करने के लिए उन्हें .dark के अंदर ओवरराइड करें:",
-	"theming.motion.heading": "एनिमेशन टोकन",
-	"theming.motion.body": "एनिमेशन की टाइमिंग को ग्लोबल स्तर पर नियंत्रित करें:",
-	"theming.easing.heading": "ईज़िंग फ़ंक्शन",
-	"theming.easing.body": "ईज़िंग कर्व भी टोकन हैं, जिन्हें हर कंपोनेंट ट्रांज़िशन साझा करता है:",
-	"theming.rainbow.heading": "रेनबो ग्रेडिएंट",
-	"theming.rainbow.body":
-		"RainbowButton, GradientButton और अन्य ग्रेडिएंट इफ़ेक्ट इनका उपयोग करते हैं:",
 	"theming.customizing.heading": "कस्टमाइज़ करना",
 	"theming.customizing.body": "दिखावट बदलने के लिए अपने CSS में किसी भी टोकन को ओवरराइड करें:",
 	"theming.customizing.note":
@@ -336,6 +331,7 @@ export default {
 	"skin.beta": "बीटा",
 	"a11y.changeSkin": "स्किन बदलें",
 	"a11y.sound": "ध्वनि",
+	"a11y.season": "सर्दियों की सजावट",
 	"retro.explorer": "एक्सप्लोरर",
 	"retro.start": "स्टार्ट",
 	"retro.tagline": "Svelte 5 के लिए एनिमेटेड कंपोनेंट — कॉपी-पेस्ट के लिए आसान।",

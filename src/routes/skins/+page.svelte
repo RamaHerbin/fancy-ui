@@ -264,7 +264,7 @@
 					</div>
 					<div class="ds-contact">
 						<span class="ds-kbd">MAIL</span><span style="font-size:11px;font-weight:700;"
-							>rama.herbin@gmail.com</span
+							>name@example.com</span
 						>
 					</div>
 					<div

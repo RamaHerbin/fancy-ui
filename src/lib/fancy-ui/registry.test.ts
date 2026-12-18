@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getAllComponents, getListedComponents, hasSoundProp, registry } from "./registry.js";
+import {
+	getAllComponents,
+	getListedComponents,
+	hasSoundProp,
+	matchesQuery,
+	registry,
+	searchComponents,
+} from "./registry.js";
 
 describe("getListedComponents", () => {
 	it("returns every registry entry that is not deprecated", () => {
@@ -61,5 +68,40 @@ describe("hasSoundProp", () => {
 			const expected = (meta.props ?? []).some((prop) => /^(?:[A-Za-z]+\.)?sound$/.test(prop.name));
 			expect(hasSoundProp(slug), slug).toBe(expected);
 		}
+	});
+});
+
+describe("matchesQuery word-aware search", () => {
+	const hoverCard =
+		registry["hover-card"] ?? Object.values(registry).find((c) => c.name === "HoverCard");
+
+	it("finds HoverCard for every spelling", () => {
+		expect(hoverCard).toBeDefined();
+		for (const q of [
+			"hovercard",
+			"hover card",
+			"hover-card",
+			"HoverCard",
+			"hover_card",
+			"  Hover  Card ",
+		]) {
+			expect(matchesQuery(hoverCard!, q), q).toBe(true);
+			expect(
+				searchComponents(q).some((c) => c.name === "HoverCard"),
+				q
+			).toBe(true);
+		}
+	});
+
+	it("requires every word to match somewhere", () => {
+		expect(matchesQuery(hoverCard!, "hover zzzqq")).toBe(false);
+		const tagged = Object.values(registry).find((c) => (c.tags ?? []).length >= 2)!;
+		const [a, b] = tagged.tags!;
+		expect(matchesQuery(tagged, `${a} ${b}`)).toBe(true);
+	});
+
+	it("matches everything for an empty query", () => {
+		expect(matchesQuery(hoverCard!, "")).toBe(true);
+		expect(matchesQuery(hoverCard!, "   ")).toBe(true);
 	});
 });

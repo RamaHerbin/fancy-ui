@@ -2,7 +2,12 @@
 	import { onMount } from "svelte";
 	import { replaceState } from "$app/navigation";
 	import { page } from "$app/state";
-	import { categories, getListedComponents, matchesQuery } from "$lib/fancy-ui/registry.js";
+	import {
+		categories,
+		countComponents,
+		getListedComponents,
+		matchesQuery,
+	} from "$lib/fancy-ui/registry.js";
 	import ComponentCard from "$lib/components/docs/ComponentCard.svelte";
 	import JobsBrowse from "$lib/components/docs/JobsBrowse.svelte";
 	import Seo from "$lib/components/Seo.svelte";
@@ -19,16 +24,17 @@
 	const grouped = Object.fromEntries(
 		categories.map((c) => [c, allComponents.filter((comp) => comp.category === c)])
 	) as Record<ComponentCategory, ComponentMeta[]>;
-	const stats = { done: allComponents.filter((c) => c.status === "done").length };
+	// The `sound` family is listed as a card but not counted as a component.
+	const stats = { done: countComponents(allComponents.filter((c) => c.status === "done")) };
 
 	// Only categories that actually contain components (empty Core categories
 	// exist in the union until their phase lands).
 	const populatedCategories = categories.filter((c) => (grouped[c] ?? []).length > 0);
 
 	const groupCounts: Record<Group, number> = {
-		all: allComponents.length,
-		core: allComponents.filter((c) => c.group === "core").length,
-		fancy: allComponents.filter((c) => c.group === "fancy").length,
+		all: countComponents(allComponents),
+		core: countComponents(allComponents.filter((c) => c.group === "core")),
+		fancy: countComponents(allComponents.filter((c) => c.group === "fancy")),
 	};
 	const groups: Group[] = ["all", "core", "fancy"];
 
@@ -144,7 +150,7 @@
 
 <!-- Search-result headline, English whatever the locale (see componentDocTitle). -->
 <Seo
-	title="{COMPONENT_COUNT} animated UI components for React, Svelte & Vue | FancyUI"
+	title="{COMPONENT_COUNT} animated UI components for Svelte, React & Vue | FancyUI"
 	description={SITE_DESCRIPTION}
 	path="/docs/components"
 />

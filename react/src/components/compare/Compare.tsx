@@ -191,7 +191,10 @@ export function Compare({
 	}
 
 	function startAutoplay(): void {
-		if (!autoplay || isMouseOverRef.current || isDraggingRef.current) return;
+		// one loop at a time: every caller restarts, none stacks a second chain
+		stopAutoplay();
+		if (!autoplay || reducedMotionRef.current || isMouseOverRef.current || isDraggingRef.current)
+			return;
 
 		const startTime = Date.now();
 		function animate(): void {
@@ -389,7 +392,12 @@ export function Compare({
 	// onMount start: it runs at mount, before the browser paints, so the first
 	// frame already shows the autoplay start position.
 	useIsomorphicLayoutEffect(() => {
-		if (autoplay && !isMouseOverRef.current && !isDraggingRef.current) {
+		if (
+			autoplay &&
+			!reducedMotionRef.current &&
+			!isMouseOverRef.current &&
+			!isDraggingRef.current
+		) {
 			startAutoplay();
 		} else {
 			stopAutoplay();
@@ -398,7 +406,7 @@ export function Compare({
 		// The loop reads autoplayDuration from its closure — restart it when
 		// the duration changes so the closure stays current.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [autoplay, autoplayDuration]);
+	}, [autoplay, autoplayDuration, reducedMotion]);
 
 	// Teardown: every frame still pending belongs to a component that is gone.
 	useEffect(

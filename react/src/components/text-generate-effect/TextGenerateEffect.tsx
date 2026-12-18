@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
 import { useLiveRef } from "../../internals/dom/use-live-ref.js";
 import { cn } from "../../utils.js";
@@ -22,44 +22,43 @@ export function TextGenerateEffect({
 	className,
 }: TextGenerateEffectProps) {
 	const wordsArray = words.split(" ");
-	const scopeRef = useRef<HTMLDivElement>(null);
-	// The reveal reads these when each timeout fires, not when it was scheduled,
-	// so a prop changed mid-reveal applies to the words still to come.
-	const filterRef = useLiveRef(filter);
+	const wordCount = wordsArray.length;
+
+	// How many words are revealed, tagged with the text it counts for. A new
+	// `words` value reads as zero until its own reveal advances, so replaced
+	// text starts hidden and fades in with the same stagger.
+	const [reveal, setReveal] = useState({ words: "", count: 0 });
+	const revealed = reveal.words === words ? reveal.count : 0;
+
+	// The reveal reads these when it starts, not when it was scheduled, so a
+	// prop changed before the run applies to it without restarting it.
+	const delayRef = useLiveRef(delay);
 	const staggerRef = useLiveRef(stagger);
 
+	// One reveal per `words` value.
 	useEffect(() => {
-		const scope = scopeRef.current;
-		if (!scope) return;
-		const spans = scope.querySelectorAll<HTMLSpanElement>("span");
+		const timers: ReturnType<typeof setTimeout>[] = [];
 
 		const timeout = setTimeout(() => {
-			spans.forEach((span, index) => {
-				const wordTimeout = setTimeout(() => {
-					span.style.opacity = "1";
-					span.style.filter = filterRef.current ? "blur(0px)" : "none";
-				}, index * staggerRef.current);
-
-				// Store timeout ID for cleanup
-				(span as HTMLSpanElement & { _tid?: ReturnType<typeof setTimeout> })._tid = wordTimeout;
-			});
-		}, delay);
+			const step = staggerRef.current;
+			for (let index = 0; index < wordCount; index++) {
+				timers.push(
+					setTimeout(() => {
+						setReveal({ words, count: index + 1 });
+					}, index * step)
+				);
+			}
+		}, delayRef.current);
 
 		return () => {
 			clearTimeout(timeout);
-			spans.forEach((span) => {
-				const tid = (span as HTMLSpanElement & { _tid?: ReturnType<typeof setTimeout> })._tid;
-				if (tid) clearTimeout(tid);
-			});
+			timers.forEach(clearTimeout);
 		};
-		// Mount-only, mirroring the source's onMount: prop changes after mount
-		// do not restart the reveal sequence.
-		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, []);
+	}, [words, wordCount, delayRef, staggerRef]);
 
 	return (
 		<div className={cn("text-generate-effect leading-snug tracking-wide", className)}>
-			<div ref={scopeRef}>
+			<div>
 				{wordsArray.map((word, idx) => (
 					<span
 						key={word + idx}
@@ -68,6 +67,7 @@ export function TextGenerateEffect({
 							{
 								"--tge-duration": `${duration}s`,
 								"--tge-blur": filter ? "blur(10px)" : "none",
+								...(idx < revealed ? { opacity: 1, filter: filter ? "blur(0px)" : "none" } : null),
 							} as CSSProperties
 						}
 					>

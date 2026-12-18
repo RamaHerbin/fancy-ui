@@ -250,6 +250,8 @@ export default {
 	"install.step2.desc":
 		"Adicione a folha de estilos do FancyUI logo depois da importação do Tailwind.",
 	"install.step2.caption": "Na sua folha de estilos global, geralmente src/app.css.",
+	"install.step2.scheme":
+		"A folha de estilos define a propriedade color-scheme como light dark em :root, então a página segue o tema do sistema do visitante, incluindo controles de formulário e barras de rolagem. Um app só claro pode fixá-la com a linha abaixo no seu próprio CSS, que substitui o padrão da biblioteca, ou colocar a classe light em <html>.",
 	"install.step3.title": "Renderize um componente",
 	"install.step3.desc": "Importe-o da raiz do pacote e coloque-o na sua marcação.",
 	"install.tailwind.heading": "Configuração do Tailwind CSS",
@@ -307,13 +309,6 @@ export default {
 	"theming.dark.heading": "Modo escuro",
 	"theming.dark.body":
 		"O modo escuro segue por padrão a preferência do sistema operacional. Coloque a classe .dark em <html> ou em qualquer ancestral para forçar o modo escuro, ou .light para forçar o claro; as classes utilitárias dark: e todos os tokens acompanham. Para personalizar os valores do modo escuro, sobrescreva-os em .dark:",
-	"theming.motion.heading": "Tokens de animação",
-	"theming.motion.body": "Controle os tempos de animação globalmente:",
-	"theming.easing.heading": "Funções de easing",
-	"theming.easing.body":
-		"As curvas de easing também são tokens, compartilhadas por todas as transições de componentes:",
-	"theming.rainbow.heading": "Gradientes arco-íris",
-	"theming.rainbow.body": "Usados por RainbowButton, GradientButton e outros efeitos de gradiente:",
 	"theming.customizing.heading": "Personalização",
 	"theming.customizing.body":
 		"Sobrescreva qualquer token no seu próprio CSS para mudar a aparência:",
@@ -343,6 +338,7 @@ export default {
 	"skin.beta": "Beta",
 	"a11y.changeSkin": "Alterar skin",
 	"a11y.sound": "Som",
+	"a11y.season": "Decoração de inverno",
 	"retro.explorer": "Explorador",
 	"retro.start": "Iniciar",
 	"retro.tagline": "Componentes animados para Svelte 5 — prontos para copiar e colar.",

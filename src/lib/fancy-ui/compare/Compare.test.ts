@@ -1,5 +1,6 @@
 import { render, cleanup, fireEvent } from "@testing-library/svelte";
-import { afterEach, describe, it, expect } from "vitest";
+import { tick } from "svelte";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import Compare, { beamPalette, beamStep, keyStep, COMPARE_BEAM_COLORS } from "./Compare.svelte";
 
 describe("Compare", () => {
@@ -166,5 +167,80 @@ describe("Compare touch", () => {
 		const slider = container.querySelector('[role="slider"]') as HTMLElement;
 		expect(slider.className).toContain("touch-pan-y");
 		expect(slider.className).toContain("touch-pinch-zoom");
+	});
+});
+
+describe("Compare autoplay frame loop", () => {
+	let pending: Map<number, FrameRequestCallback>;
+	let nextId: number;
+
+	function flushFrame(): void {
+		const frames = [...pending.values()];
+		pending.clear();
+		for (const cb of frames) cb(performance.now());
+	}
+
+	function stubRaf(): void {
+		pending = new Map();
+		nextId = 1;
+		vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+			const id = nextId++;
+			pending.set(id, cb);
+			return id;
+		});
+		vi.stubGlobal("cancelAnimationFrame", (id: number) => {
+			pending.delete(id);
+		});
+	}
+
+	afterEach(() => {
+		cleanup();
+		vi.unstubAllGlobals();
+		vi.restoreAllMocks();
+	});
+
+	it("keeps one loop across mount, hover and leave, and none after unmount", async () => {
+		stubRaf();
+		const onpercentagechange = vi.fn();
+		const { container, unmount } = render(Compare, {
+			props: { autoplay: true, onpercentagechange },
+		});
+		await tick();
+		const slider = container.querySelector('[role="slider"]') as HTMLElement;
+		await fireEvent.mouseEnter(slider);
+		await fireEvent.mouseLeave(slider);
+		await fireEvent.mouseEnter(slider);
+		await fireEvent.mouseLeave(slider);
+		await tick();
+		onpercentagechange.mockClear();
+		flushFrame();
+		// the beam keeps its own loop, so one autoplay loop reports once per frame
+		expect(onpercentagechange).toHaveBeenCalledTimes(1);
+		unmount();
+		expect(pending.size).toBe(0);
+	});
+
+	it("does not start an autoplay loop under reduced motion", async () => {
+		stubRaf();
+		vi.spyOn(window, "matchMedia").mockImplementation(
+			(query: string) =>
+				({
+					matches: query.includes("reduce"),
+					media: query,
+					onchange: null,
+					addEventListener: () => {},
+					removeEventListener: () => {},
+					addListener: () => {},
+					removeListener: () => {},
+					dispatchEvent: () => false,
+				}) as MediaQueryList
+		);
+		const onpercentagechange = vi.fn();
+		render(Compare, { props: { autoplay: true, onpercentagechange } });
+		await tick();
+		onpercentagechange.mockClear();
+		flushFrame();
+		expect(onpercentagechange).not.toHaveBeenCalled();
+		expect(pending.size).toBe(0);
 	});
 });

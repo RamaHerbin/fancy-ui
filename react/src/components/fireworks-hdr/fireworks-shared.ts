@@ -471,10 +471,6 @@ export function deathGate(lifeT: number): number {
 function srgbToLinear(c: number): number {
 	return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
 }
-function linearToSrgb(c: number): number {
-	const x = Math.max(0, c);
-	return x <= 0.0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
-}
 
 /** Parse `#rrggbb` to linear RGB. Falls back to white on malformed input. */
 export function hexToLinearRgb(hex: string): Rgb {
@@ -1755,7 +1751,6 @@ export function createSim(opts: SimOptions): Sim {
 		const releaseDelay = pool[base + F.dragScale]!;
 		const tX = pool[base + F.targetX]!;
 		const tY = pool[base + F.targetY]!;
-		const seed = pool[base + F.seed]!;
 
 		if (age < 0.08) {
 			// Pop phase: ballistic toward target, mild drag, no gravity (§5.1).

@@ -219,6 +219,8 @@ export default {
 	"install.step2.title": "导入样式表",
 	"install.step2.desc": "紧接在 Tailwind 的导入之后添加 FancyUI 样式表。",
 	"install.step2.caption": "放在你的全局样式表中，通常是 src/app.css。",
+	"install.step2.scheme":
+		"此样式表会把 :root 上的 color-scheme 属性设为 light dark，因此页面（包括表单控件和滚动条）会跟随访客的系统主题。只需浅色的应用可以在自己的 CSS 中用下面这一行固定它（它会覆盖库的默认值），或给 <html> 加上 light 类。",
 	"install.step3.title": "渲染组件",
 	"install.step3.desc": "从包的根路径导入，然后放进你的标记中。",
 	"install.tailwind.heading": "Tailwind CSS 配置",
@@ -269,12 +271,6 @@ export default {
 	"theming.dark.heading": "深色模式",
 	"theming.dark.body":
 		"深色模式默认跟随操作系统偏好。在 <html> 或任意祖先元素上添加 .dark 类可强制使用深色，添加 .light 则强制使用浅色；dark: 工具类和每个令牌都会随之切换。如需自定义深色值，请在 .dark 下覆盖它们：",
-	"theming.motion.heading": "动画令牌",
-	"theming.motion.body": "全局控制动画时长：",
-	"theming.easing.heading": "缓动函数",
-	"theming.easing.body": "缓动曲线同样是令牌，由所有组件的过渡动画共享：",
-	"theming.rainbow.heading": "彩虹渐变",
-	"theming.rainbow.body": "用于 RainbowButton、GradientButton 以及其他渐变效果：",
 	"theming.customizing.heading": "自定义",
 	"theming.customizing.body": "在你自己的 CSS 中覆盖任意令牌即可改变外观：",
 	"theming.customizing.note":
@@ -301,6 +297,7 @@ export default {
 	"skin.beta": "测试版",
 	"a11y.changeSkin": "切换皮肤",
 	"a11y.sound": "音效",
+	"a11y.season": "冬季装饰",
 	"retro.explorer": "资源管理器",
 	"retro.start": "开始",
 	"retro.tagline": "面向 Svelte 5 的动画组件——便于复制粘贴。",

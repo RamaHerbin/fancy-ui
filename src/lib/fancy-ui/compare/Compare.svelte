@@ -142,7 +142,9 @@
 	}
 
 	function startAutoplay(): void {
-		if (!autoplay || isMouseOver || isDragging) return;
+		// one loop at a time: every caller restarts, none stacks a second chain
+		stopAutoplay();
+		if (!autoplay || reducedMotion.current || isMouseOver || isDragging) return;
 
 		const startTime = Date.now();
 		function animate(): void {
@@ -322,7 +324,7 @@
 
 	// Watch for autoplay changes
 	$effect(() => {
-		if (autoplay && !isMouseOver && !isDragging) {
+		if (autoplay && !reducedMotion.current && !isMouseOver && !isDragging) {
 			startAutoplay();
 		} else {
 			stopAutoplay();

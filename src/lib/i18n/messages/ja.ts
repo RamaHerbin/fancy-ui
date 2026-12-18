@@ -245,6 +245,8 @@ export default {
 	"install.step2.title": "スタイルシートをインポート",
 	"install.step2.desc": "Tailwind のインポートの直後に、FancyUI のスタイルシートを追加します。",
 	"install.step2.caption": "グローバルスタイルシート（通常は src/app.css）に記述します。",
+	"install.step2.scheme":
+		"このスタイルシートは :root の color-scheme プロパティを light dark に設定するため、フォームコントロールやスクロールバーを含め、ページは訪問者のシステムテーマに従います。ライトのみのアプリは、自分の CSS に下の行を書いて固定するか（ライブラリの既定値を上書きします）、<html> に light クラスを付けてください。",
 	"install.step3.title": "コンポーネントをレンダリング",
 	"install.step3.desc": "パッケージのルートからインポートして、マークアップに配置するだけです。",
 	"install.tailwind.heading": "Tailwind CSS のセットアップ",
@@ -303,13 +305,6 @@ export default {
 	"theming.dark.heading": "ダークモード",
 	"theming.dark.body":
 		"ダークモードは既定で OS の設定に従います。<html> または任意の祖先要素に .dark クラスを付けるとダークに、.light を付けるとライトに固定され、dark: ユーティリティとすべてのトークンもそれに従います。ダークの値をカスタマイズするには、.dark の下で上書きします：",
-	"theming.motion.heading": "アニメーショントークン",
-	"theming.motion.body": "アニメーションのタイミングをグローバルに制御します：",
-	"theming.easing.heading": "イージング関数",
-	"theming.easing.body":
-		"イージングカーブもトークンで、すべてのコンポーネントのトランジションで共有されます：",
-	"theming.rainbow.heading": "レインボーグラデーション",
-	"theming.rainbow.body": "RainbowButton、GradientButton などのグラデーション効果で使用されます：",
 	"theming.customizing.heading": "カスタマイズ",
 	"theming.customizing.body": "見た目を変えるには、独自の CSS でトークンを上書きします：",
 	"theming.customizing.note":
@@ -338,6 +333,7 @@ export default {
 	"skin.beta": "ベータ",
 	"a11y.changeSkin": "スキンを変更",
 	"a11y.sound": "サウンド",
+	"a11y.season": "冬の飾り付け",
 	"retro.explorer": "エクスプローラー",
 	"retro.start": "スタート",
 	"retro.tagline":

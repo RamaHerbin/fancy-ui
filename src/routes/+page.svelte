@@ -39,7 +39,7 @@
 	const motion = createMotionState();
 
 	const description = $derived(
-		`UI inspiration and ${data.stats.components} expressive, open-source components for React, Svelte, and Vue — each reference linked to the code that builds it.`
+		`UI inspiration and ${data.stats.components} expressive, open-source components for Svelte, React, and Vue — each reference linked to the code that builds it.`
 	);
 
 	/** The badges follow the reference's own component: the exact match first. */
@@ -112,7 +112,7 @@
 	});
 </script>
 
-<Seo title="FancyUI — UI inspiration & components for React, Svelte, Vue" {description} path="/" />
+<Seo title="FancyUI — UI inspiration & components for Svelte, React, Vue" {description} path="/" />
 <JsonLd data={graph} />
 <SiteFonts serif />
 

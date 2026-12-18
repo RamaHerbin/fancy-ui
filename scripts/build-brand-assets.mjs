@@ -36,6 +36,7 @@ import { chromium } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { HOME_CARD_TAGLINE, registrySize } from "./check-readme-count.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const repoRoot = join(__dirname, "..");
@@ -81,23 +82,13 @@ function loadStaticMark() {
 }
 
 // The strip footer used to hardcode a component count, which silently drifted
-// from the registry. Read the real number instead, the same way
-// scripts/build-og-images.mjs loads registry.ts.
-async function loadComponentCount() {
-	const registryPath = join(repoRoot, "src", "lib", "fancy-ui", "registry.ts");
-	try {
-		const { transformWithEsbuild } = await import("vite");
-		const source = readFileSync(registryPath, "utf8");
-		const { code } = await transformWithEsbuild(source, registryPath, { loader: "ts" });
-		const { registry } = await import(
-			`data:text/javascript;base64,${Buffer.from(code, "utf8").toString("base64")}`
-		);
-		const count = Object.keys(registry).length;
-		if (count === 0) throw new Error("registry is empty");
-		return count;
-	} catch (err) {
-		throw new Error(`could not load registry.ts (${err.message})`);
-	}
+// from the registry. Take the number from the same function the README count
+// gate uses, so the card, the READMEs and the package descriptions agree (the
+// `sound` family is not counted as a component).
+function loadComponentCount() {
+	const count = registrySize();
+	if (count === 0) throw new Error("registry.ts lists no components");
+	return count;
 }
 
 function iconHtml(markSvg, { size, background, scale, transparent }) {
@@ -178,7 +169,7 @@ function ogHtml(markSvg, componentCount) {
       <div class="mark">${markSvg}</div>
       <div class="wordmark">FancyUI</div>
     </div>
-    <div class="tagline">Animated components for Svelte 5</div>
+    <div class="tagline">${HOME_CARD_TAGLINE}</div>
   </div>
   <div class="strip">
     <span class="accent">${componentCount} components</span><span>&middot;</span><span>MIT</span><span>&middot;</span><span>Tailwind CSS v4</span>
@@ -216,7 +207,7 @@ async function main() {
 	mkdirSync(staticDir, { recursive: true });
 	mkdirSync(githubDir, { recursive: true });
 	const markSvg = loadStaticMark();
-	const componentCount = await loadComponentCount();
+	const componentCount = loadComponentCount();
 
 	const browser = await chromium.launch();
 	const rows = [];

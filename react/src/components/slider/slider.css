@@ -88,3 +88,21 @@
 .ft-slider:disabled::-moz-range-thumb {
 	box-shadow: none;
 }
+
+/*
+ * Keyboard focus lands on the input, but the input itself is a transparent
+ * strip with `focus-visible:outline-none`, and the thumb already wears its
+ * accent halo at rest — so the focus cue is drawn on the thumb as a solid
+ * accent outline, sitting inside that halo, which the resting thumb never
+ * shows. An outline rather than another box-shadow layer, because a
+ * forced-colors palette discards box-shadows but keeps outlines. Two rules
+ * for the same reason as the thumb rules above.
+ */
+.ft-slider:focus-visible::-webkit-slider-thumb {
+	outline: 2px solid var(--ft-slider-accent);
+	outline-offset: 2px;
+}
+.ft-slider:focus-visible::-moz-range-thumb {
+	outline: 2px solid var(--ft-slider-accent);
+	outline-offset: 2px;
+}

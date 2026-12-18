@@ -1155,3 +1155,116 @@ describe("useFocusTrap", () => {
 		expect(document.activeElement).toBe(outside);
 	});
 });
+
+// Safari's default keyboard setting leaves buttons out of the Tab order, so
+// its own Tab from a field can skip the panel's remaining buttons and leave
+// the trap mid-cycle. jsdom has no native traversal: each test plays the
+// browser's part by dispatching the Tab and then moving focus itself.
+describe("attachFocusTrap: a mid-cycle Tab the browser takes out of the panel", () => {
+	afterEach(() => {
+		vi.useRealTimers();
+		document.body.innerHTML = "";
+	});
+
+	function mount() {
+		document.body.innerHTML = `
+			<button id="before">before</button>
+			<div id="trap">
+				<button id="a">A</button>
+				<input id="b" />
+				<button id="c">C</button>
+			</div>
+			<button id="after">after</button>
+		`;
+		const trapNode = document.getElementById("trap")!;
+		const trap = attachFocusTrap(trapNode);
+		return { trapNode, trap };
+	}
+
+	function tab(shiftKey = false) {
+		const event = new KeyboardEvent("keydown", {
+			key: "Tab",
+			shiftKey,
+			bubbles: true,
+			cancelable: true,
+		});
+		document.activeElement?.dispatchEvent(event);
+		return event;
+	}
+
+	it("sends a forward Tab that left the panel to the control it skipped", () => {
+		vi.useFakeTimers();
+		mount();
+		document.getElementById("b")!.focus();
+
+		expect(tab().defaultPrevented).toBe(false);
+		document.getElementById("after")!.focus();
+		vi.runAllTimers();
+
+		expect(document.activeElement?.id).toBe("c");
+	});
+
+	it("sends a backward Tab that left the panel to the control it skipped", () => {
+		vi.useFakeTimers();
+		mount();
+		document.getElementById("b")!.focus();
+
+		expect(tab(true).defaultPrevented).toBe(false);
+		document.getElementById("before")!.focus();
+		vi.runAllTimers();
+
+		expect(document.activeElement?.id).toBe("a");
+	});
+
+	it("also catches a Tab that drops focus to the document", () => {
+		vi.useFakeTimers();
+		mount();
+		const b = document.getElementById("b")!;
+		b.focus();
+
+		tab();
+		b.blur();
+		vi.runAllTimers();
+
+		expect(document.activeElement?.id).toBe("c");
+	});
+
+	it("leaves a Tab that stays inside the panel alone", () => {
+		vi.useFakeTimers();
+		mount();
+		document.getElementById("a")!.focus();
+
+		tab();
+		document.getElementById("b")!.focus();
+		vi.runAllTimers();
+
+		expect(document.activeElement?.id).toBe("b");
+	});
+
+	it("does not pull back focus that leaves without a Tab", () => {
+		vi.useFakeTimers();
+		mount();
+		document.getElementById("b")!.focus();
+
+		tab();
+		vi.runAllTimers(); // the Tab's task is over: the guard is disarmed
+		document.getElementById("after")!.focus();
+		vi.runAllTimers();
+
+		expect(document.activeElement?.id).toBe("after");
+	});
+
+	it("stands down once destroyed", () => {
+		vi.useFakeTimers();
+		const { trap } = mount();
+		document.getElementById("b")!.focus();
+
+		tab();
+		document.getElementById("after")!.focus();
+		trap.destroy();
+		document.getElementById("after")!.focus();
+		vi.runAllTimers();
+
+		expect(document.activeElement?.id).toBe("after");
+	});
+});

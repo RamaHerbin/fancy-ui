@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { forwardRef, useEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { cn } from "../../utils.js";
 import { Portal } from "../../internals/Portal.js";
@@ -48,8 +48,7 @@ interface BaseProps {
  * Props for StatusMorph.
  */
 export interface StatusMorphProps
-	extends BaseProps,
-		Omit<HTMLAttributes<HTMLSpanElement>, keyof BaseProps | "className"> {}
+	extends BaseProps, Omit<HTMLAttributes<HTMLSpanElement>, keyof BaseProps | "className"> {}
 
 export const StatusMorph = forwardRef<HTMLSpanElement, StatusMorphProps>(function StatusMorph(
 	{
@@ -177,7 +176,11 @@ export const StatusMorph = forwardRef<HTMLSpanElement, StatusMorphProps>(functio
 				a live role swap.
 			*/}
 			<Portal>
-				<div role="status" aria-live={state === "error" ? "assertive" : "polite"} className="sr-only">
+				<div
+					role="status"
+					aria-live={state === "error" ? "assertive" : "polite"}
+					className="sr-only"
+				>
 					{liveText}
 				</div>
 			</Portal>

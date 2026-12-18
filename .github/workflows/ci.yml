@@ -4,24 +4,16 @@ on:
   # Run on regular PRs targeting main or develop
   pull_request:
     branches: [main, develop]
-  # Run on the automated Changesets release PR (opened by github-actions[bot]).
-  # pull_request_target runs the workflow from the base branch so the latest
-  # workflow file is always used, even for bot-created head branches.
-  pull_request_target:
-    branches: [main]
 
-# pull_request_target exposes secrets and a writable token to a job that checks
-# out head code, so keep the default grant read-only. Nothing here needs more.
+# Every job checks out pull request code, so keep the default grant read-only.
+# Nothing here needs more.
 permissions:
   contents: read
 
 # One run per pull request and event: a new push cancels the run still going
 # for the previous head. Without this, every `update-branch` or follow-up commit
 # added a full run next to a stale one, and a day of forty pull requests queued
-# behind runs whose result nobody would read (same pattern as e2e.yml). The
-# event name is part of the key because the release PR fires both
-# pull_request and pull_request_target for the same number, and the two must
-# not cancel each other: `main` requires the checks of the one that runs.
+# behind runs whose result nobody would read (same pattern as e2e.yml).
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
@@ -29,35 +21,29 @@ concurrency:
 jobs:
   check:
     name: Type-check & test
-    # Skip duplicate runs: for pull_request_target only run on the release branch;
-    # for pull_request run on everything else.
-    # head_ref is just a branch name and a fork can use any name it likes, so the
-    # head-repo check is what actually keeps untrusted code out of this job.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # For pull_request_target, check out the actual head commit (not base)
           ref: ${{ github.event.pull_request.head.sha }}
 
       # Same pnpm major as release.yml, which needs 11 to publish through npm
       # trusted publishing: the install and the scripts CI checks are then the
       # ones the release job runs. Every job in this file and e2e.yml uses it.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
 
       - run: pnpm install --frozen-lockfile
+      # Report-only: lists known advisories in the production dependency tree without failing the run.
+      - run: pnpm audit --prod
+        continue-on-error: true
       - run: pnpm check:registry
       - run: pnpm check:i18n
       # Every Svelte prop has a counterpart in the React and Vue ports (or a
@@ -134,30 +120,25 @@ jobs:
     # from the other jobs. It used to wait for `check` only so that a failure
     # here could be read as "about the previews" — the failure classes in the
     # summary say that on their own, and the wait cost seven minutes of wall.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
-    # A shard is 6 to 9 minutes; twice that is a hung preview server, not a slow run.
-    timeout-minutes: 20
+    # A shard was 6 to 9 minutes at 160 components and reached 20 at 180 on a slow
+    # runner (all pages healthy, the job cancelled at the limit). 30 leaves room;
+    # beyond that it is a hung preview server, not a slow run.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -169,7 +150,7 @@ jobs:
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -191,7 +172,7 @@ jobs:
       # too: it also carries the notes (slow spinners).
       - name: Upload the shard summary
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preview-health-shard-${{ matrix.shard }}
           path: test-results/preview-health.json
@@ -200,7 +181,7 @@ jobs:
 
       - name: Upload the failing-stage screenshots
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preview-health-results-shard-${{ matrix.shard }}
           path: test-results/
@@ -216,27 +197,21 @@ jobs:
     # merged file is uploaded under the name a single run used, so the nightly
     # baseline and anyone reading artifacts keep one place to look.
     #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      !cancelled() && (
-        (github.event_name == 'pull_request_target' &&
-          github.event.pull_request.head.repo.full_name == github.repository &&
-          github.head_ref == 'changeset-release/main') ||
-        (github.event_name == 'pull_request'))
+    if: ${{ !cancelled() }}
     needs: [preview-health]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
       # The merge script is plain Node: no install.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           pattern: preview-health-shard-*
           path: shard-summaries
@@ -248,7 +223,7 @@ jobs:
 
       - name: Upload the merged summary
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: preview-health
           path: test-results/preview-health.json
@@ -265,23 +240,18 @@ jobs:
 
   react:
     name: React package
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -385,24 +355,18 @@ jobs:
     # resolving the workspace's React 19 through Node, which puts two copies of
     # React in one tree and fails 300 tests for a reason that is not the
     # package's. Overriding makes the whole graph agree.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -454,23 +418,18 @@ jobs:
 
   vue:
     name: Vue package
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -525,23 +484,18 @@ jobs:
 
   vue-3-5:
     name: Vue package — Vue 3.5 floor
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -580,25 +534,18 @@ jobs:
     # nuxt/test/fixtures (SSR HTML, client chunks, and computed styles in a
     # browser), so the job builds fancy-ui-vue first: the module, its manifest
     # and the fixtures all resolve the package through its built dist.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           cache: pnpm
@@ -619,7 +566,7 @@ jobs:
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -656,27 +603,34 @@ jobs:
 
   changeset:
     name: Changeset present
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          # Full history: the gate compares this branch with its base.
+          fetch-depth: 0
 
       - name: Check for changeset
         # Only required for PRs targeting develop (feature/fix branches).
-        # PRs targeting main directly (infra, CI) and the automated "Version Packages" PR are exempt.
-        if: github.base_ref == 'develop' && github.head_ref != 'changeset-release/main'
+        # PRs targeting main directly (infra, CI), the automated "Version Packages" PR and
+        # automated dependency updates are exempt.
+        if: github.base_ref == 'develop' && github.head_ref != 'changeset-release/main' && github.actor != 'dependabot[bot]'
+        # A changeset already waiting on the base branch does not count: only
+        # one this branch adds does. Changesets are consumed on main, so several
+        # sit on develop between releases.
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
-          if ! ls .changeset/*.md 2>/dev/null | grep -qv README.md; then
-            echo "❌ No changeset file found. Run 'pnpm changeset' and commit the generated file."
+          git fetch --quiet origin "$BASE_REF"
+          added=$(git diff --name-only --diff-filter=A "origin/$BASE_REF...HEAD" -- '.changeset/*.md' | grep -v '^\.changeset/README\.md$' || true)
+          if [ -z "$added" ]; then
+            echo "❌ This branch adds no changeset. Run 'pnpm changeset' (or 'pnpm changeset --empty') and commit the generated file."
             exit 1
           fi
-          echo "✅ Changeset file present."
+          echo "✅ Changeset added by this branch:"
+          echo "$added"
 
   consumers:
     name: Consumers (shard ${{ matrix.shard }})
@@ -700,13 +654,6 @@ jobs:
     # itself (about a minute), which is why there is no `needs` on the package
     # jobs: the ordering only served to read a failure as "about the published
     # shape", and the summary table says that already.
-    #
-    # Same duplicate-run guard as `check` — see the comment there.
-    if: |
-      (github.event_name == 'pull_request_target' &&
-        github.event.pull_request.head.repo.full_name == github.repository &&
-        github.head_ref == 'changeset-release/main') ||
-      (github.event_name == 'pull_request')
     runs-on: ubuntu-24.04
     # The cap stops a hung server from holding a runner for hours.
     timeout-minutes: 15
@@ -715,15 +662,15 @@ jobs:
       matrix:
         shard: [1, 2, 3]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.event.pull_request.head.sha }}
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 11
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 22
           check-latest: true
@@ -737,7 +684,7 @@ jobs:
         id: playwright
         run: echo "version=$(pnpm exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         id: playwright-cache
         with:
           path: ~/.cache/ms-playwright
@@ -753,7 +700,7 @@ jobs:
         id: week
         run: echo "week=$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.npm
           key: consumers-npm-${{ runner.os }}-${{ steps.week.outputs.week }}-${{ hashFiles('examples/consumers/*/package.json') }}

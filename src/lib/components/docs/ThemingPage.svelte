@@ -35,35 +35,10 @@
   --border: oklch(1 0 0 / 8%);
 }`;
 
-	const motionSnippet = `:root {
-  --animation-fast: 150ms;
-  --animation-normal: 300ms;
-  --animation-slow: 500ms;
-  --animation-slower: 1000ms;
-}`;
-
-	const easingSnippet = `:root {
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
-}`;
-
-	const rainbowSnippet = `:root {
-  --rainbow-1: hsl(0 100% 63%);
-  --rainbow-2: hsl(270 100% 63%);
-  --rainbow-3: hsl(210 100% 63%);
-  --rainbow-4: hsl(195 100% 63%);
-  --rainbow-5: hsl(90 100% 63%);
-}`;
-
 	const customizingSnippet = `:root {
   /* Make primary purple */
   --primary: oklch(0.5 0.25 280);
   --primary-foreground: oklch(0.98 0.01 280);
-
-  /* Slower animations */
-  --animation-normal: 500ms;
 }`;
 </script>
 
@@ -113,24 +88,6 @@
 		<h2 id="dark-mode">{t("theming.dark.heading")}</h2>
 		<p class="sec-body">{t("theming.dark.body")}</p>
 		<CodeBlock lang="css" code={darkSnippet} />
-	</section>
-
-	<section class="sec">
-		<h2 id="animation-tokens">{t("theming.motion.heading")}</h2>
-		<p class="sec-body">{t("theming.motion.body")}</p>
-		<CodeBlock lang="css" code={motionSnippet} />
-	</section>
-
-	<section class="sec">
-		<h2 id="easing">{t("theming.easing.heading")}</h2>
-		<p class="sec-body">{t("theming.easing.body")}</p>
-		<CodeBlock lang="css" code={easingSnippet} />
-	</section>
-
-	<section class="sec">
-		<h2 id="rainbow-gradients">{t("theming.rainbow.heading")}</h2>
-		<p class="sec-body">{t("theming.rainbow.body")}</p>
-		<CodeBlock lang="css" code={rainbowSnippet} />
 	</section>
 
 	<section class="sec">

@@ -6,7 +6,7 @@
  * published to npm.
  */
 
-import { getAllComponents } from "$lib/fancy-ui/registry.js";
+import { getComponentCount } from "$lib/fancy-ui/registry.js";
 
 /** Canonical origin, no trailing slash — every absolute URL is built from it. */
 export const SITE_URL = "https://fancy-ui.rama.app";
@@ -56,8 +56,11 @@ export const SCHEMA_WEBSITE_ID = `${SITE_URL}/#website`;
 
 export const SCHEMA_APP_ID = `${SITE_URL}/#app`;
 
-/** Read from the registry so the number in the copy can never drift. */
-export const COMPONENT_COUNT = getAllComponents().length;
+/**
+ * Read from the registry so the number in the copy can never drift (the
+ * `sound` family is not counted, see getComponentCount).
+ */
+export const COMPONENT_COUNT = getComponentCount();
 
 /** Package version, baked in from package.json by Vite (see vite.config.ts). */
 export const PACKAGE_VERSION = __PKG_VERSION__;
