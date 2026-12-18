@@ -197,7 +197,11 @@
 	}
 
 	/** Relay the press light from member `from` across the others. */
-	function travel(from: HTMLElement, clientX?: number, clientY?: number) {
+	function travel(
+		from: HTMLElement,
+		clientX: number | undefined = undefined,
+		clientY: number | undefined = undefined
+	) {
 		if (reduced.current || !ref) return;
 		const { list, raw } = placed();
 		const index = list.findIndex((m) => m.el === from);

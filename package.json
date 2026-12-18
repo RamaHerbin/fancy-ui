@@ -116,7 +116,7 @@
 	},
 	"peerDependencies": {
 		"@sveltejs/kit": ">=2.0.0",
-		"svelte": "^5.20.0",
+		"svelte": "^5.39.0",
 		"tailwindcss": "^4.0.0"
 	},
 	"peerDependenciesMeta": {

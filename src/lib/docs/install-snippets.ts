@@ -101,7 +101,7 @@ const svelte: InstallSnippets = {
 const beam: BorderBeamProps = { colorFrom: "#9E7AFF", colorTo: "#FE8BBB" };`,
 	imports: "import { BorderBeam, RainbowButton } from 'fancy-ui-svelte';",
 	peers: [
-		{ name: "svelte", range: "^5.20.0" },
+		{ name: "svelte", range: "^5.39.0" },
 		{ name: "tailwindcss", range: "^4.0.0" },
 	],
 	// SvelteKit is not required: any Svelte 5 project built with Vite works.

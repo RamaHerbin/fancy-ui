@@ -62,9 +62,9 @@ describe("install snippets", () => {
 		}
 	});
 
-	it("pins Svelte to the declared ^5.20.0", () => {
+	it("pins Svelte to the declared ^5.39.0", () => {
 		const svelte = INSTALL_SNIPPETS.svelte.peers.find((p) => p.name === "svelte");
-		expect(svelte?.range).toBe("^5.20.0");
+		expect(svelte?.range).toBe("^5.39.0");
 	});
 
 	it("lists SvelteKit as an optional peer for Svelte only, with the declared range", () => {
