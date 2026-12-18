@@ -38,9 +38,17 @@
  * KEEP_CONSUMER=1 keeps the scratch folder.
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	mkdtempSync,
+	readFileSync,
+	readdirSync,
+	rmSync,
+	writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -226,6 +234,21 @@ if (threw.length) console.log("   need a parent or props: " + threw.map((t) => t
 `;
 
 const scratch = mkdtempSync(join(tmpdir(), "fancy-ui-svelte-floor-"));
+
+// Hermetic or nothing: Node and TypeScript both resolve a bare import by
+// walking up every parent directory's node_modules, so one sitting above the
+// scratch folder (a symlink into a checkout, a stray install in a temp root)
+// silently supplies packages and types a real consumer would not have. That is
+// how a missing types package once passed here and failed on CI.
+for (let dir = dirname(scratch); dir !== dirname(dir); dir = dirname(dir)) {
+	if (existsSync(join(dir, "node_modules"))) {
+		rmSync(scratch, { recursive: true, force: true });
+		throw new Error(
+			`${join(dir, "node_modules")} is above the scratch folder and would leak into the probe: ` +
+				"point TMPDIR somewhere without a node_modules on its path"
+		);
+	}
+}
 const run = (command, args, cwd = scratch) =>
 	execFileSync(command, args, { cwd, stdio: "inherit", encoding: "utf8" });
 

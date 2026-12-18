@@ -115,7 +115,7 @@ const STACKS = {
 		urlPath: "/r/svelte",
 		expectedCount: 184,
 		/** Files over all items, pinned so a stray helper or a lost file shows up. */
-		expectedFiles: 612,
+		expectedFiles: 613,
 		targetPrefix: "fancy/",
 		pathPrefix: "src/lib/fancy-ui/",
 		excluded: [...EXCLUDED, /\.test\.(ts|svelte)$/, /Harness/, /(^|\/)_template\//],
