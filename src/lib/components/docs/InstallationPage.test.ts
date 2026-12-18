@@ -127,9 +127,9 @@ describe("InstallationPage", () => {
 		setFramework("svelte");
 	});
 
-	it("pins Svelte to ^5.20.0 in the Svelte peer table", () => {
+	it("pins Svelte to ^5.39.0 in the Svelte peer table", () => {
 		const { container } = render(InstallationPage);
-		expect(container.querySelector(".peer-table")!.textContent).toContain("^5.20.0");
+		expect(container.querySelector(".peer-table")!.textContent).toContain("^5.39.0");
 	});
 
 	it("keeps the prerequisites card neutral about SvelteKit", () => {

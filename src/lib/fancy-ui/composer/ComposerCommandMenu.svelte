@@ -198,8 +198,10 @@
 		// closes on blur/Escape, not a dismissal the reader triggered — so a pick
 		// is the only cue this component ever plays.
 		if (composer?.sound) soundFx.play("select");
-		const insertText = (text: string, replaceTriggerToken?: boolean) =>
-			composer?.insertText(text, replaceTriggerToken);
+		const insertText: (text: string, replaceTriggerToken?: boolean) => void = (
+			text,
+			replaceTriggerToken
+		) => composer?.insertText(text, replaceTriggerToken);
 		if (onSelect) onSelect(item, { insertText, query });
 		// The trailing space is part of the completion: it closes the token, which
 		// is also what stops the menu from immediately reopening on it.

@@ -94,6 +94,74 @@ jobs:
             console.log(files.length + ' files, allow-list clean');
           "
 
+  svelte-floor:
+    name: Svelte package — Svelte 5.39 floor
+    # fancy-ui-svelte ships .svelte source, so every consumer compiles it with
+    # their own Svelte and with the code printer (esrap) their install resolved,
+    # while the workspace only ever compiles with the pair its lockfile pins.
+    # The peer range said ^5.20.0 for months while a fresh install of anything
+    # below 5.39.0 broke: server renders that threw on component bindings
+    # (< 5.25.6), JavaScript output carrying TypeScript's optional-parameter `?`
+    # (5.35.0 to 5.56.3, with the esrap a fresh install picks today), and a
+    # closed SmokedAccordion panel rendered `hidden` instead of
+    # `hidden="until-found"` (< 5.39.0). Nothing ran the floor, so nothing
+    # noticed.
+    #
+    # Two halves, like the React and Vue floor jobs. The workspace is
+    # re-installed on the floor and the library's own suites run against it —
+    # the client runtime. Then the packed tarball is installed into a throwaway
+    # consumer next to the floor, freshly resolved, and compiled both ways,
+    # type-checked and server rendered — the half a consumer actually runs.
+    #
+    # The library suites only (src/lib/fancy-ui, cameleon, utils): the docs
+    # site and its tests may use Svelte features newer than the floor, and
+    # what consumers need is the package.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 11
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Job-local, never committed: the checkout is thrown away with the runner.
+      # Keep the version equal to peerDependencies.svelte in package.json and to
+      # SVELTE in scripts/svelte-floor-consumer.mjs (which checks the former).
+      - name: Pin the workspace to the Svelte 5.39 floor
+        run: |
+          cat >> pnpm-workspace.yaml <<'YAML'
+
+          # Added by the svelte-floor CI job. Not committed.
+          overrides:
+            svelte: 5.39.0
+          YAML
+
+      # --no-frozen-lockfile because the override is the point: the lockfile
+      # pins a newer Svelte and must be allowed to re-resolve here.
+      - run: pnpm install --no-frozen-lockfile
+
+      - name: Confirm the workspace really is on the Svelte 5.39 floor
+        run: |
+          version=$(node -p "require('svelte/package.json').version")
+          echo "svelte@$version"
+          case "$version" in 5.39.0) ;; *) echo "expected svelte 5.39.0, got $version"; exit 1 ;; esac
+
+      - name: Library suites under the floor
+        run: pnpm exec vitest run src/lib/fancy-ui src/lib/cameleon src/lib/utils
+
+      - run: pnpm package
+
+      - name: Consumer on the floor — compile, declarations and server render
+        run: node scripts/svelte-floor-consumer.mjs
+
   preview-health:
     name: Preview health (shard ${{ matrix.shard }})
     # Every shipped component page of the built docs site, every preview stage:
