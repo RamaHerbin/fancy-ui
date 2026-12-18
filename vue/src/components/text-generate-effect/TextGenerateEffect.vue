@@ -70,8 +70,7 @@ function startReveal() {
 onMounted(startReveal);
 
 // A new `words` value renders new spans at opacity 0: re-arm the reveal against
-// them once the DOM is patched, dropping the previous run's timers. Upstream
-// fix, beyond the Svelte source, whose reveal is mount-only.
+// them once the DOM is patched, dropping the previous run's timers.
 watch(
 	() => words,
 	() => {

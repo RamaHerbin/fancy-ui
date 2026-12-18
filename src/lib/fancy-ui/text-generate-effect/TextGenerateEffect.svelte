@@ -11,7 +11,7 @@
 
 <script lang="ts">
 	import { cn } from "$lib/utils.js";
-	import { onMount } from "svelte";
+	import { untrack } from "svelte";
 
 	let {
 		words,
@@ -23,40 +23,50 @@
 	}: TextGenerateEffectProps = $props();
 
 	let wordsArray = $derived(words.split(" "));
-	let scopeRef: HTMLDivElement;
 
-	onMount(() => {
-		const spans = scopeRef.querySelectorAll<HTMLSpanElement>("span");
+	// How many words are revealed, tagged with the text it counts for. A new
+	// `words` value reads as zero until its own reveal advances, so replaced
+	// text starts hidden and fades in with the same stagger.
+	let reveal = $state({ words: "", count: 0 });
+	let revealed = $derived(reveal.words === words ? reveal.count : 0);
 
-		const timeout = setTimeout(() => {
-			spans.forEach((span, index) => {
-				const wordTimeout = setTimeout(() => {
-					span.style.opacity = "1";
-					span.style.filter = filter ? "blur(0px)" : "none";
-				}, index * stagger);
+	// One reveal per `words` value. The delay and stagger are read when the
+	// run starts, not tracked, so changing them does not restart the sequence.
+	$effect(() => {
+		const current = words;
+		const count = wordsArray.length;
+		const timers: ReturnType<typeof setTimeout>[] = [];
 
-				// Store timeout ID for cleanup
-				(span as HTMLSpanElement & { _tid?: ReturnType<typeof setTimeout> })._tid = wordTimeout;
-			});
-		}, delay);
+		const timeout = setTimeout(
+			() => {
+				const step = untrack(() => stagger);
+				for (let index = 0; index < count; index++) {
+					timers.push(
+						setTimeout(() => {
+							reveal = { words: current, count: index + 1 };
+						}, index * step)
+					);
+				}
+			},
+			untrack(() => delay)
+		);
 
 		return () => {
 			clearTimeout(timeout);
-			spans.forEach((span) => {
-				const tid = (span as HTMLSpanElement & { _tid?: ReturnType<typeof setTimeout> })._tid;
-				if (tid) clearTimeout(tid);
-			});
+			timers.forEach(clearTimeout);
 		};
 	});
 </script>
 
 <div class={cn("text-generate-effect leading-snug tracking-wide", className)}>
-	<div bind:this={scopeRef}>
+	<div>
 		{#each wordsArray as word, idx (word + idx)}
 			<span
 				class="tge-word inline-block"
 				style:--tge-duration="{duration}s"
 				style:--tge-blur={filter ? "blur(10px)" : "none"}
+				style:opacity={idx < revealed ? "1" : null}
+				style:filter={idx < revealed ? (filter ? "blur(0px)" : "none") : null}
 			>
 				{word}&nbsp;
 			</span>
@@ -67,7 +77,7 @@
 <style>
 	/* The resting state is the ungated default: every word visible and sharp.
 	   The hidden start and the fade belong to the no-preference gate; the
-	   reveal timers write opacity/filter inline, which wins inside the gate. */
+	   revealed words carry opacity/filter inline, which wins inside the gate. */
 	@media (prefers-reduced-motion: no-preference) {
 		.tge-word {
 			opacity: 0;

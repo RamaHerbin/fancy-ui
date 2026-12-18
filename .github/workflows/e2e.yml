@@ -46,11 +46,13 @@ jobs:
 
       # System libraries are not part of the cache, so they are installed every run;
       # the browser download itself is skipped on a cache hit.
-      - name: Install Chromium
-        run: pnpm exec playwright install --with-deps chromium
+      - name: Install the browsers
+        run: pnpm exec playwright install --with-deps chromium webkit firefox
 
       # playwright.config.ts starts `pnpm dev --port 5174 --mode test` and, under CI,
-      # never reuses a server that is already running.
+      # never reuses a server that is already running. Chromium runs every spec
+      # listed here; the webkit and firefox projects only pick up the specs their
+      # testMatch names (CROSS_ENGINE_SPECS in playwright.config.ts).
       - name: Run the stable specs
         run: >-
           pnpm exec playwright test
@@ -66,6 +68,7 @@ jobs:
           tests/e2e/routing.spec.ts
           tests/e2e/seo.spec.ts
           tests/e2e/docs-initial-focus.spec.ts
+          tests/e2e/overlays-focus-trap.spec.ts
 
       - name: Upload the HTML report
         if: failure()
