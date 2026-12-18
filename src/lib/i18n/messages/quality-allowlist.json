@@ -345,7 +345,7 @@
 		},
 		{
 			"file": "src/routes/docs/components/+page.svelte",
-			"text": "animated UI components for React, Svelte & Vue | FancyUI",
+			"text": "animated UI components for Svelte, React & Vue | FancyUI",
 			"reason": "Search-result headline: kept English whatever the locale, like componentDocTitle, because the query it must match is English."
 		},
 		{

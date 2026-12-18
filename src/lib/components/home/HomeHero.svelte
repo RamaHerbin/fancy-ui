@@ -41,7 +41,7 @@
 				>
 			</h1>
 			<p class="lede">
-				Open-source animated UI components and inspiration for React, Svelte 5 and Vue 3.
+				Open-source animated UI components and inspiration for Svelte 5, React and Vue 3.
 			</p>
 			<FrameworkSwitch class="chips" />
 			<div class="ctas">
@@ -73,7 +73,7 @@
 					{/each}
 				</ul>
 				<p class="caption fx-mono">
-					<kbd>⌘K</kbd> · {components} components · React · Svelte · Vue
+					<kbd>⌘K</kbd> · {components} components · Svelte · React · Vue
 				</p>
 			</div>
 		</GlassPanel>

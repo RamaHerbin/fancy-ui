@@ -31,7 +31,7 @@ describe("+page.svelte", () => {
 		// The footer repeats the line; the hero's copy is the one in <main>.
 		expect(
 			within(screen.getByRole("main")).getByText(
-				/Open-source animated UI components and inspiration for React, Svelte 5 and Vue 3/i
+				/Open-source animated UI components and inspiration for Svelte 5, React and Vue 3/i
 			)
 		).toBeInTheDocument();
 	});
@@ -52,7 +52,7 @@ describe("+page.svelte", () => {
 		renderPage();
 		expect(data.stats.components).toBeGreaterThan(0);
 		expect(
-			screen.getByText(new RegExp(`${data.stats.components} components · React · Svelte · Vue`))
+			screen.getByText(new RegExp(`${data.stats.components} components · Svelte · React · Vue`))
 		).toBeInTheDocument();
 	});
 

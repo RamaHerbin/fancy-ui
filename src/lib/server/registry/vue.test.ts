@@ -293,9 +293,9 @@ describe("buildRegistry with the vue stack on the real vue/src tree", () => {
 		]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu, smoked-select, smoked-dialog, smoked-accordion, smoked-toast, smoked-date-reel, smoked-sweep, bg-sea: 644 shipped files. The gate pins the exact number.
-	it("ships 644 files, every one registry:ui under the steering path, no target", () => {
-		expect(all).toHaveLength(644);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu, smoked-select, smoked-dialog, smoked-accordion, smoked-toast, smoked-date-reel, smoked-sweep, bg-sea: 645 shipped files. The gate pins the exact number.
+	it("ships 645 files, every one registry:ui under the steering path, no target", () => {
+		expect(all).toHaveLength(645);
 		for (const f of all) {
 			expect(f.type, f.path).toBe("registry:ui");
 			expect(f.path.startsWith(VUE_PATH_PREFIX), f.path).toBe(true);

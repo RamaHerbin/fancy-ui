@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { onMount, setContext } from "svelte";
 	import type { Snippet } from "svelte";
-	import type {
-		GlobalOptions as ConfettiGlobalOptions,
-		Options as ConfettiOptions,
-	} from "canvas-confetti";
+	import type { ConfettiGlobalOptions, ConfettiOptions } from "./types.js";
 	import { createConfetti, type ConfettiEngine } from "./confetti-core.js";
 
 	interface Props {

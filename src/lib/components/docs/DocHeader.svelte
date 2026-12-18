@@ -12,13 +12,18 @@
 	import { SoundToggle } from "$lib/fancy-ui/sound/index.js";
 	import SeasonToggle from "$lib/components/season/SeasonToggle.svelte";
 	import SeasonStrand from "$lib/components/season/SeasonStrand.svelte";
+	import { SIDEBAR_ID } from "$lib/components/docs/Sidebar.svelte";
 
 	interface Props {
 		onMenuClick?: () => void;
 		onSearchClick?: () => void;
+		/** Whether the sidebar drawer is open (below `lg`), for the toggle's `aria-expanded`. */
+		menuOpen?: boolean;
+		/** The menu toggle, for the sidebar to hand focus back to. */
+		menuButton?: HTMLButtonElement;
 	}
 
-	let { onMenuClick, onSearchClick }: Props = $props();
+	let { onMenuClick, onSearchClick, menuOpen = false, menuButton = $bindable() }: Props = $props();
 
 	const skinState = createSkinState();
 	const isRetro = $derived(skinState.skin === "retro-os");
@@ -71,11 +76,15 @@
 >
 	<!-- Mobile hamburger -->
 	<button
+		bind:this={menuButton}
 		class="border-border text-foreground flex h-9 w-9 items-center justify-center rounded-md border lg:hidden"
 		onclick={onMenuClick}
 		aria-label={t("a11y.toggleSidebar")}
+		aria-expanded={menuOpen}
+		aria-controls={SIDEBAR_ID}
 	>
 		<svg
+			aria-hidden="true"
 			xmlns="http://www.w3.org/2000/svg"
 			width="18"
 			height="18"
