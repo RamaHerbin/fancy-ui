@@ -1,6 +1,6 @@
 {
 	"name": "fancy-ui-vue",
-	"version": "0.5.0",
+	"version": "0.6.0",
 	"description": "181 UI components for Vue — core primitives plus WebGL, GSAP and CSS motion, styled with Tailwind CSS v4. Also published for Svelte 5 and React.",
 	"license": "MIT",
 	"author": "Rama Herbin",

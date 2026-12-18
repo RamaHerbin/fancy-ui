@@ -10,6 +10,12 @@ An image card that reveals an overlay sliding in from the direction the mouse en
 - **Responsive**: Scales from mobile to desktop with appropriate sizing
 - **Reduced motion**: Respects `prefers-reduced-motion`
 
+## Accessibility
+
+- The card is a focusable figure (`tabindex="0"`, `role="figure"`): keyboard focus shows the fully presented state, with the overlay in from the top, the image shifted and the caption visible. Blur returns to rest.
+- The caption stays in the DOM at rest, faded out and transparent to the pointer, so assistive technology reads it with the figure. Nothing extra is announced on focus.
+- Touch pointers never drive the hover path; a tap uses the touch reveal and auto-hides.
+
 ## Props
 
 | Prop | Type | Default | Description |
