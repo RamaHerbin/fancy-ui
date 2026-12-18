@@ -246,6 +246,8 @@ export default {
 	"install.step2.title": "Import šablony stylů",
 	"install.step2.desc": "Šablona stylů FancyUI patří hned za import Tailwindu.",
 	"install.step2.caption": "V globální šabloně stylů, obvykle src/app.css.",
+	"install.step2.scheme":
+		"Šablona stylů nastavuje vlastnost color-scheme na light dark u :root, takže stránka sleduje systémový motiv návštěvníka, včetně formulářových prvků a posuvníků. Aplikace jen se světlým režimem ji může připnout řádkem níže ve vlastním CSS, který přebije výchozí hodnotu knihovny, nebo dát na <html> třídu light.",
 	"install.step3.title": "Vykreslení komponenty",
 	"install.step3.desc": "Komponentu stačí importovat z kořene balíčku a vložit do kódu stránky.",
 	"install.tailwind.heading": "Nastavení Tailwind CSS",
@@ -303,13 +305,6 @@ export default {
 	"theming.dark.heading": "Tmavý režim",
 	"theming.dark.body":
 		"Tmavý režim se ve výchozím stavu řídí nastavením operačního systému. Třída .dark na <html> nebo na libovolném předkovi vynutí tmavý režim, třída .light světlý; utility dark: i všechny tokeny se přizpůsobí. Tmavé hodnoty lze upravit jejich přepsáním pod .dark:",
-	"theming.motion.heading": "Tokeny animací",
-	"theming.motion.body": "Globální řízení časování animací:",
-	"theming.easing.heading": "Funkce plynulosti",
-	"theming.easing.body":
-		"Křivky plynulosti jsou také tokeny a sdílejí je přechody všech komponent:",
-	"theming.rainbow.heading": "Duhové gradienty",
-	"theming.rainbow.body": "Používají je RainbowButton, GradientButton a další gradientové efekty:",
 	"theming.customizing.heading": "Přizpůsobení",
 	"theming.customizing.body":
 		"Libovolný token lze přepsat ve vlastním CSS a změnit tak podobu komponent:",

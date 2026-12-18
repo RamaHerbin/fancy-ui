@@ -170,7 +170,7 @@
 		"publint": "^0.3.18",
 		"shiki": "^4.0.2",
 		"storybook": "^10.4.6",
-		"svelte": "^5.45.6",
+		"svelte": "^5.61.1",
 		"svelte-check": "^4.3.4",
 		"tailwind-variants": "^3.2.2",
 		"tailwindcss": "^4.1.17",

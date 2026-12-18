@@ -244,6 +244,8 @@ export default {
 	"install.step2.title": "وارد کردن شیوه‌نامه",
 	"install.step2.desc": "شیوه‌نامهٔ FancyUI را درست بعد از import مربوط به Tailwind اضافه کنید.",
 	"install.step2.caption": "در شیوه‌نامهٔ سراسری شما، معمولاً src/app.css.",
+	"install.step2.scheme":
+		"این شیوه‌نامه ویژگی color-scheme را روی :root برابر light dark قرار می‌دهد، پس صفحه از تم سیستم بازدیدکننده پیروی می‌کند، از جمله کنترل‌های فرم و نوارهای پیمایش. برنامه‌ای که فقط روشن است می‌تواند آن را با خط زیر در CSS خودش ثابت کند، که مقدار پیش‌فرض کتابخانه را لغو می‌کند، یا کلاس light را روی <html> بگذارد.",
 	"install.step3.title": "رندر کردن یک کامپوننت",
 	"install.step3.desc": "آن را از ریشهٔ بسته وارد کنید و در مارک‌آپ خود قرار دهید.",
 	"install.tailwind.heading": "راه‌اندازی Tailwind CSS",
@@ -302,14 +304,6 @@ export default {
 	"theming.dark.heading": "حالت تیره",
 	"theming.dark.body":
 		"حالت تیره به‌طور پیش‌فرض از ترجیح سیستم‌عامل پیروی می‌کند. برای اجبار حالت تیره، کلاس \u2068.dark\u2069 را روی \u2068<html>\u2069 یا هر عنصر والد قرار دهید، یا برای اجبار حالت روشن، \u2068.light\u2069 را؛ کلاس‌های کاربردی \u2068dark:\u2069 و همهٔ توکن‌ها از آن پیروی می‌کنند. برای سفارشی‌سازی مقادیر تیره، آن‌ها را زیر \u2068.dark\u2069 بازنویسی کنید:",
-	"theming.motion.heading": "توکن‌های انیمیشن",
-	"theming.motion.body": "زمان‌بندی انیمیشن را به‌صورت سراسری کنترل کنید:",
-	"theming.easing.heading": "توابع easing",
-	"theming.easing.body":
-		"منحنی‌های easing نیز توکن هستند و همهٔ گذارهای کامپوننت‌ها از آن‌ها استفاده می‌کنند:",
-	"theming.rainbow.heading": "گرادیان‌های رنگین‌کمانی",
-	"theming.rainbow.body":
-		"RainbowButton، GradientButton و دیگر جلوه‌های گرادیانی از آن‌ها استفاده می‌کنند:",
 	"theming.customizing.heading": "سفارشی‌سازی",
 	"theming.customizing.body": "برای تغییر ظاهر، هر توکنی را در CSS خودتان بازنویسی کنید:",
 	"theming.customizing.note":

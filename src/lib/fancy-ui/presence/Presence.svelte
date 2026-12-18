@@ -34,7 +34,7 @@
 
 <script lang="ts">
 	import { cn } from "$lib/utils.js";
-	import { preset as makePreset } from "../_internals/motion/transitions.js";
+	import { preset as makePreset } from "../_internals/motion/anchored.js";
 	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
 
 	let {

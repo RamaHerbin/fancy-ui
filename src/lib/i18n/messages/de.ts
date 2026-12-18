@@ -245,6 +245,8 @@ export default {
 	"install.step2.title": "Stylesheet importieren",
 	"install.step2.desc": "Füge das FancyUI-Stylesheet direkt nach deinem Tailwind-Import hinzu.",
 	"install.step2.caption": "In deinem globalen Stylesheet, üblicherweise src/app.css.",
+	"install.step2.scheme":
+		"Das Stylesheet setzt die Eigenschaft color-scheme auf light dark an :root, sodass die Seite dem System-Theme der Besucher folgt, einschließlich Formularelementen und Scrollbars. Eine App nur im hellen Modus kann sie mit der Zeile unten in ihrem eigenen CSS festlegen, die den Standard der Bibliothek überschreibt, oder die Klasse light auf <html> setzen.",
 	"install.step3.title": "Komponente rendern",
 	"install.step3.desc": "Importiere sie aus dem Paket-Root und setze sie in dein Markup ein.",
 	"install.tailwind.heading": "Einrichtung von Tailwind CSS",
@@ -303,14 +305,6 @@ export default {
 	"theming.dark.heading": "Dunkler Modus",
 	"theming.dark.body":
 		"Der dunkle Modus folgt standardmäßig der Einstellung des Betriebssystems. Setze die Klasse .dark auf <html> oder ein beliebiges übergeordnetes Element, um den dunklen Modus zu erzwingen, oder .light für den hellen; die dark:-Utilities und alle Tokens ziehen mit. Um die dunklen Werte anzupassen, überschreibe sie unter .dark:",
-	"theming.motion.heading": "Animations-Tokens",
-	"theming.motion.body": "Steuere die Animationszeiten global:",
-	"theming.easing.heading": "Easing-Funktionen",
-	"theming.easing.body":
-		"Auch Easing-Kurven sind Tokens, die alle Komponentenübergänge gemeinsam nutzen:",
-	"theming.rainbow.heading": "Regenbogenverläufe",
-	"theming.rainbow.body":
-		"Verwendet von RainbowButton, GradientButton und weiteren Verlaufseffekten:",
 	"theming.customizing.heading": "Anpassen",
 	"theming.customizing.body":
 		"Überschreibe ein beliebiges Token in deinem eigenen CSS, um das Aussehen zu ändern:",

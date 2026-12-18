@@ -89,6 +89,9 @@ describe("ChatMessageAction", () => {
 		vi.useFakeTimers();
 		const plain = render(ChatMessageAction, { props: { label: "Copy" } });
 		await fireEvent.click(button(plain.container));
+		// Svelte's own zero-delay scheduling timer is not the component's; let it
+		// run before counting.
+		await vi.advanceTimersByTimeAsync(0);
 		expect(vi.getTimerCount()).toBe(0);
 
 		cleanup();
@@ -99,6 +102,7 @@ describe("ChatMessageAction", () => {
 		expect(vi.getTimerCount()).toBeGreaterThan(0);
 
 		expect(() => confirming.unmount()).not.toThrow();
+		await vi.advanceTimersByTimeAsync(0);
 		expect(vi.getTimerCount()).toBe(0);
 	});
 });
