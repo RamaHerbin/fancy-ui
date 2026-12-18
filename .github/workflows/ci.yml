@@ -140,10 +140,9 @@ jobs:
       # SVELTE in scripts/svelte-floor-consumer.mjs (which checks the former).
       - name: Pin the workspace to the Svelte 5.39 floor
         run: |
+          grep -q '^overrides:' pnpm-workspace.yaml || printf '\noverrides:\n' >> pnpm-workspace.yaml
           cat >> pnpm-workspace.yaml <<'YAML'
-
-          # Added by the svelte-floor CI job. Not committed.
-          overrides:
+            # Added by the svelte-floor CI job. Not committed.
             svelte: 5.39.0
           YAML
 
