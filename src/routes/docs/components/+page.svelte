@@ -150,7 +150,7 @@
 
 <!-- Search-result headline, English whatever the locale (see componentDocTitle). -->
 <Seo
-	title="{COMPONENT_COUNT} animated UI components for React, Svelte & Vue | FancyUI"
+	title="{COMPONENT_COUNT} animated UI components for Svelte, React & Vue | FancyUI"
 	description={SITE_DESCRIPTION}
 	path="/docs/components"
 />

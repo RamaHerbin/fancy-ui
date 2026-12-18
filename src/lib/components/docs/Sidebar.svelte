@@ -1,3 +1,8 @@
+<script lang="ts" module>
+	/** The id the header's menu toggle points its `aria-controls` at. */
+	export const SIDEBAR_ID = "docs-sidebar";
+</script>
+
 <script lang="ts">
 	import { page } from "$app/stores";
 	import {
@@ -10,6 +15,7 @@
 	import { GITHUB_URL, PACKAGE_VERSION } from "$lib/site.js";
 	import { DOCS_SECTION_LINKS } from "$lib/components/docs/docs-nav.js";
 	import Logo from "$lib/components/Logo.svelte";
+	import { focusTrap } from "$lib/fancy-ui/_internals/focus-trap.js";
 
 	const skinState = createSkinState();
 	const isRetro = $derived(skinState.skin === "retro-os");
@@ -18,9 +24,49 @@
 	interface Props {
 		open?: boolean;
 		onclose?: () => void;
+		/** The button that opens the drawer: focus goes back to it on Escape or a backdrop click. */
+		toggle?: HTMLElement;
 	}
 
-	let { open = $bindable(false), onclose }: Props = $props();
+	let { open = $bindable(false), onclose, toggle }: Props = $props();
+
+	// From `lg` up the sidebar is a static rail; below it, an off-canvas drawer.
+	// Assumed wide until mounted, so the prerendered rail is never inert.
+	const DRAWER_QUERY = "(max-width: 1023.98px)";
+	let narrow = $state(false);
+	$effect(() => {
+		const query = window.matchMedia(DRAWER_QUERY);
+		narrow = query.matches;
+		const onChange = () => (narrow = query.matches);
+		query.addEventListener("change", onChange);
+		return () => query.removeEventListener("change", onChange);
+	});
+
+	/** Below `lg` the closed drawer is off screen, so it leaves the tab order. */
+	const hidden = $derived(narrow && !open);
+	const drawerOpen = $derived(narrow && open);
+
+	let aside: HTMLElement | undefined = $state();
+
+	// Focus moves only when the drawer really opens, never on page load. The
+	// effect runs after the DOM update, so `inert` is already gone.
+	$effect(() => {
+		if (!drawerOpen || !aside) return;
+		const trap = focusTrap(aside, { returnFocus: false });
+		return () => trap?.destroy?.();
+	});
+
+	// Widening the window past `lg` while the drawer is open turns it back
+	// into the rail; drop the open state so the backdrop does not linger.
+	$effect(() => {
+		if (!narrow && open) onclose?.();
+	});
+
+	/** Escape and the backdrop close the drawer and hand focus back to the toggle. */
+	function dismiss() {
+		onclose?.();
+		toggle?.focus();
+	}
 
 	const groupedCore = getComponentsGroupedByCategoryForGroup("core");
 	const groupedFancy = getComponentsGroupedByCategoryForGroup("fancy");
@@ -55,16 +101,25 @@
 	}
 </script>
 
+<svelte:window
+	onkeydown={(event) => {
+		if (event.key === "Escape" && drawerOpen) dismiss();
+	}}
+/>
+
 <!-- Mobile overlay -->
 {#if open}
 	<button
 		class="fixed inset-0 z-40 bg-black/50 lg:hidden"
-		onclick={onclose}
+		onclick={dismiss}
 		aria-label={t("a11y.closeSidebar")}
 	></button>
 {/if}
 
 <aside
+	bind:this={aside}
+	id={SIDEBAR_ID}
+	inert={hidden}
 	class="border-sidebar-border bg-sidebar text-sidebar-foreground fixed start-0 top-0 z-50 flex h-full w-64 flex-col border-e transition-transform duration-300 lg:translate-x-0 rtl:lg:translate-x-0 {open
 		? 'translate-x-0'
 		: '-translate-x-full rtl:translate-x-full'}"
