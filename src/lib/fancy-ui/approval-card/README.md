@@ -111,9 +111,10 @@ Every colour is read at the point of use, so a value you set wins without having
 - A `role="group"` named by `title`. Pressing a button resolves the gate once;
   re-entry is refused inside the handler, not by a native attribute.
 - `busy` is `aria-busy` on the card and on both buttons, never `disabled`: focus
-  stays on the button that was pressed, the press is ignored, and the dimmed
-  look is driven by `aria-busy`. A disabled button would drop out of the tab
-  order and drop focus to the document body.
+  stays on the button that was pressed, the press is ignored, and the busy look
+  (a progress cursor, plus a dimmed approve button) is driven by `aria-busy`.
+  The deny label keeps its full text contrast while busy. A disabled button
+  would drop out of the tab order and drop focus to the document body.
 - The verdict is announced by a static `role="status"` region that is mounted
   from the first render, so it exists before its text changes. The footer that
   swaps buttons for the verdict is not live.

@@ -176,7 +176,7 @@ function decide(next: "approved" | "denied") {
 			<div v-if="isPending" class="ft-approval-actions flex flex-wrap items-center justify-end gap-2">
 				<button
 					type="button"
-					class="ft-approval-deny text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors aria-busy:cursor-progress aria-busy:opacity-60"
+					class="ft-approval-deny text-muted-foreground hover:text-foreground hover:bg-foreground/5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors aria-busy:cursor-progress"
 					:aria-busy="busy ? 'true' : undefined"
 					@click="decide('denied')"
 				>
