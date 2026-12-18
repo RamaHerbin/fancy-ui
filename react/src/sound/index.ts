@@ -25,7 +25,13 @@ export {
 	type SoundControls,
 } from "./use-sound.js";
 export { createSoundEngine, type SoundEngine, type SoundEngineOptions } from "./engine.js";
-export { FANCY_SOUND_THEME, SOUND_THEMES, getSoundTheme, validateSoundTheme } from "./themes.js";
+export {
+	FANCY_SOUND_THEME,
+	ROUND_SOUND_THEME,
+	SOUND_THEMES,
+	getSoundTheme,
+	validateSoundTheme,
+} from "./themes.js";
 export {
 	SOUND_CUES,
 	SOUND_THEME_NAMES,

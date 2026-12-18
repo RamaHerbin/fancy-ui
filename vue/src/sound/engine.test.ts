@@ -864,3 +864,67 @@ describe("render failure rollback", () => {
 		).toHaveLength(0);
 	});
 });
+
+describe("pitch rebound", () => {
+	function reboundTheme(patch: Record<string, unknown>) {
+		return {
+			...FIXTURE_SOUND_THEME,
+			cues: {
+				...FIXTURE_SOUND_THEME.cues,
+				press: {
+					layers: [
+						{
+							kind: "oscillator" as const,
+							wave: "sine" as const,
+							frequency: 560,
+							frequencyEnd: 330,
+							glide: 12,
+							gain: 0.5,
+							envelope: { attack: 5, decay: 30, sustain: 0, release: 10 },
+							duration: 45,
+							...patch,
+						},
+					],
+				},
+			},
+		};
+	}
+
+	function frequencyRamps(fake: FakeAudioContext) {
+		const [osc] = fake.created.oscillators;
+		return (osc?.frequency.events ?? []).filter((e) => e.method === "exponentialRampToValueAtTime");
+	}
+
+	it("springs back to frequencyRebound over `rebound` ms after the glide, scaled by pitch and rate", () => {
+		const theme = reboundTheme({ frequencyRebound: 352, rebound: 20 });
+		const { engine, fake } = makeEngine({ initialState: "running" }, { theme });
+		engine.play("press", { pitch: 12, playbackRate: 2 });
+		const ramps = frequencyRamps(fake);
+		expect(ramps).toHaveLength(2);
+		const [glide, rebound] = ramps;
+		expect(glide?.value).toBeCloseTo(660, 5);
+		expect(rebound?.value).toBeCloseTo(704, 5);
+		expect((rebound?.time ?? 0) - (glide?.time ?? 0)).toBeCloseTo(0.01, 5);
+	});
+
+	it("fills the rest of the layer when `rebound` is unset, and clamps one that outlasts it", () => {
+		for (const rebound of [undefined, 1000]) {
+			const theme = reboundTheme({ frequencyRebound: 352, rebound });
+			const { engine, fake } = makeEngine({ initialState: "running" }, { theme });
+			engine.play("press");
+			const [glide, back] = frequencyRamps(fake);
+			expect((back?.time ?? 0) - (glide?.time ?? 0)).toBeCloseTo(0.033, 5);
+		}
+	});
+
+	it("schedules no second stage without frequencyRebound or without room after the glide", () => {
+		for (const patch of [{}, { frequencyRebound: 352, glide: 45 }]) {
+			const { engine, fake } = makeEngine(
+				{ initialState: "running" },
+				{ theme: reboundTheme(patch) }
+			);
+			engine.play("press");
+			expect(frequencyRamps(fake)).toHaveLength(1);
+		}
+	});
+});

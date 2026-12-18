@@ -158,6 +158,34 @@ sound.play("error", { volume: 0.6 });
 `pitch` (±24 semitones, oscillator layers only) and `playbackRate`
 (0.25–4×) without touching the theme.
 
+## Themes
+
+A theme is the data behind every cue name; switching it changes how every
+cue sounds without touching a call site. Two ship:
+
+| Theme             | Character                                                                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `fancy` (default) | Short, dry, bright taps: one oscillator falling fast under an exponential decay, a quiet bell for `success`.                                                                                                                    |
+| `round`           | Softer and lower: sine and low-passed triangle bodies with a few milliseconds of attack, a pitch that lands, overshoots and springs back, a faint low-passed contact under gestures. Paired cues are the same gesture mirrored. |
+
+```ts
+import { sound } from "fancy-ui-svelte";
+
+sound.setTheme("round");
+```
+
+The choice is persisted with the rest of the preference (`theme` in the
+stored object) and synced across tabs; an unknown name is ignored, and a
+stored one that no longer exists falls back to `fancy`. `SOUND_THEME_NAMES`
+lists the valid names, `SOUND_THEMES` maps each to its definition, and
+`FANCY_SOUND_THEME` / `ROUND_SOUND_THEME` are exported for inspection or as
+a starting point for `createSoundEngine({ theme })`.
+
+An oscillator layer may add `frequencyRebound` (Hz) and `rebound` (ms): once
+the pitch has glided to `frequencyEnd`, it ramps on to `frequencyRebound`,
+which is how the round theme gets its slight spring. `validateSoundTheme()`
+checks both.
+
 ## `soundFeedback` — wiring cues to plain elements
 
 For markup that doesn't have a `sound` prop of its own, bind cues directly:

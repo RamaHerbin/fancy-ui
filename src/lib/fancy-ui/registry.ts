@@ -12091,6 +12091,12 @@ export const registry: Record<string, ComponentMeta> = {
 				description: "Master volume, 0 to 1, persisted with the preference",
 			},
 			{
+				name: "sound.setTheme(name)",
+				type: '(name: "fancy" | "round") => void',
+				description:
+					'Picks the sound theme, persisted with the preference. "fancy" (default) is short, bright taps; "round" is softer, lower and slightly springy',
+			},
+			{
 				name: "sound.enabled / volume / status",
 				type: "boolean / number / SoundStatus",
 				description:
