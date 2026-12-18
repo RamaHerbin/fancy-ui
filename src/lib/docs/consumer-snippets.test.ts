@@ -6,7 +6,14 @@ import { INSTALL_SNIPPETS } from "./install-snippets.js";
 // The Installation page prints these snippets; the Svelte consumer apps under
 // examples/consumers compile them. Keeping them identical means a snippet that
 // stops compiling is caught by the consumer build, not by a reader.
-const apps = ["sveltekit", "svelte-vite"] as const;
+// `sveltekit` has the SvelteKit 2 scaffold shape, `sveltekit3` the current one
+// (`npx sv create`: the stylesheet is src/routes/layout.css, imported by the root layout).
+const apps = ["sveltekit", "sveltekit3", "svelte-vite"] as const;
+const stylesheets: Record<(typeof apps)[number], string> = {
+	sveltekit: "src/app.css",
+	sveltekit3: "src/routes/layout.css",
+	"svelte-vite": "src/app.css",
+};
 const files = [
 	["first-component", "FirstComponent.svelte", "firstComponent"],
 	["usage", "Usage.svelte", "usage"],
@@ -22,7 +29,7 @@ describe("svelte consumer apps carry the install snippets verbatim", () => {
 			});
 		}
 		it(`${app}: stylesheet`, () => {
-			const css = readFileSync(`examples/consumers/${app}/src/app.css`, "utf8");
+			const css = readFileSync(`examples/consumers/${app}/${stylesheets[app]}`, "utf8");
 			expect(css.trim()).toBe(INSTALL_SNIPPETS.svelte.stylesheet.trim());
 		});
 	}

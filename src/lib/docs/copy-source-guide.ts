@@ -19,8 +19,11 @@ import {
 	REGISTRY_BASE_VUE,
 	copyCommandFor,
 	copyImportFor,
+	copyImportForSvelteKit2,
+	copyShortCommandFor,
 	type CopyFramework,
 } from "$lib/copy-source.js";
+import { SITE_URL } from "$lib/site.js";
 import { license } from "../../../package.json";
 
 export type GuideBlock =
@@ -96,7 +99,7 @@ export const COPY_SOURCE_SECTIONS: readonly GuideSection[] = [
 			svelte: [
 				code("bash", init(COPY_CLI_SVELTE)),
 				p(
-					"SvelteKit with the `$lib` alias. The components import `cn` from your own `$lib/utils`; nothing else from your project."
+					"SvelteKit 2 or 3. `init` reads your project and writes its aliases into `components.json`: `#lib/…` on SvelteKit 3 (a project made by the current `npx sv create`, whose `package.json` maps `#lib/*` to `src/lib/*`), `$lib/…` on SvelteKit 2. The components import `cn` from your own utils file through that alias; nothing else from your project."
 				),
 			],
 			react: [
@@ -125,11 +128,19 @@ export const COPY_SOURCE_SECTIONS: readonly GuideSection[] = [
 		perFramework: {
 			svelte: [
 				code("bash", copyCommandFor(EXAMPLE, "svelte")),
-				p("Files land in `fancy/<slug>/` under your `ui` alias. Import from there:"),
+				p(
+					"Files land in `fancy/<slug>/` under your `ui` alias (`src/lib/components/ui` by default). Import from there. On SvelteKit 3, name the folder's `index.js`: TypeScript does not resolve a folder behind `#lib`."
+				),
 				code("ts", copyImportFor(EXAMPLE, ["RainbowButton"], "svelte")),
+				p("On SvelteKit 2, through `$lib`:"),
+				code("ts", copyImportForSvelteKit2(EXAMPLE, ["RainbowButton"])),
 			],
 			react: [
 				code("bash", copyCommandFor(EXAMPLE, "react")),
+				p(
+					"The React registry is also listed in the CLI's public directory, so the short form installs the same item, with no configuration:"
+				),
+				code("bash", copyShortCommandFor(EXAMPLE)),
 				p("Files land in `fancy/components/<slug>/` under your `ui` alias. Import from there:"),
 				code("ts", copyImportFor(EXAMPLE, ["RainbowButton"], "react")),
 			],
@@ -191,6 +202,15 @@ export const COPY_SOURCE_SECTIONS: readonly GuideSection[] = [
 				'For `dark:` utilities that follow the system preference when no `.dark` or `.light` class is set, as the package does, declare its variant after `@import "tailwindcss";` (your token block still switches on `.dark`):'
 			),
 			code("css", DARK_VARIANT),
+		],
+	},
+	{
+		id: "agents",
+		title: "Use with your coding agent",
+		blocks: [
+			p(
+				`Point the agent at \`${SITE_URL}/llms.txt\`: its setup guide covers the package and the copy-source install for each framework, with the import paths above. It can then fetch the item it needs from the registry index of your framework (listed below) and run the add command itself.`
+			),
 		],
 	},
 ];

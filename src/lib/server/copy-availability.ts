@@ -20,6 +20,7 @@ import {
 	REGISTRY_BASE_SVELTE,
 	REGISTRY_BASE_VUE,
 	copyCommandFor,
+	copyImportPath,
 } from "$lib/copy-source.js";
 import { FRAMEWORKS, type Framework } from "$lib/inspiration/types.js";
 import type { BuildOutput } from "./registry/build.js";
@@ -34,7 +35,10 @@ export interface CopySource {
 	url: string;
 	/** The one-line command that copies it into a project. */
 	command: string;
-	/** Where the copied module is imported from, e.g. `@/components/ui/fancy/components/border-beam`. */
+	/**
+	 * Where the copied module is imported from, e.g. `@/components/ui/fancy/components/border-beam`
+	 * (Svelte: `#lib/components/ui/fancy/border-beam/index.js`, the SvelteKit 3 form).
+	 */
 	importPath: string;
 }
 
@@ -81,7 +85,7 @@ export function copySourceFor(slug: string, framework: Framework): CopySource | 
 	return {
 		url: `${info.base}/${slug}.json`,
 		command: copyCommandFor(slug, framework),
-		importPath: `${root}/${slug}`,
+		importPath: copyImportPath(root, slug, framework),
 	};
 }
 
