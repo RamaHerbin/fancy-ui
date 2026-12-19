@@ -7290,6 +7290,42 @@
 		"minors": []
 	},
 	{
+		"slug": "bg-sea",
+		"sveltePath": "src/lib/fancy-ui/bg-sea",
+		"reactPath": "react/src/components/bg-sea",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "motion",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["media-query"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": ["WebGL", "requestAnimationFrame", "ResizeObserver", "matchMedia"],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": false,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["BgSea", "BG_SEA_PRESETS"],
+		"loc": 130,
+		"testFiles": ["BgSea.test.tsx"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className` (PORTING.md).",
+			"The engine is created with `releaseContext: false`: Strict Mode mounts, tears down and mounts again on the same canvas, and a context released on the first teardown would leave the second mount without a usable one.",
+			"The engine is created once per mount from a ref of the latest props; a second effect forwards prop changes through `setOptions`, and `colors` is compared by value so a new object with the same values forwards nothing."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
 		"slug": "molten-button",
 		"sveltePath": "src/lib/fancy-ui/molten-button",
 		"reactPath": "react/src/components/molten-button",

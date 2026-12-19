@@ -10,7 +10,7 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 ![React](https://img.shields.io/badge/React-18_%7C_19-149ECA?logo=react&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
-![Components](https://img.shields.io/badge/Components-183-8B5CF6)
+![Components](https://img.shields.io/badge/Components-184-8B5CF6)
 ![MIT License](https://img.shields.io/badge/License-MIT-green)
 
 <p align="center">
@@ -40,17 +40,17 @@ Animated UI components for **React 18 and 19**, styled with Tailwind CSS v4 &mda
 
 ## Features
 
-- **183 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
+- **184 components** &mdash; core primitives (forms, navigation, overlays) alongside buttons, text animations, backgrounds, cursors, AI/chat building blocks and a micro-interactions collection
 - **Motion that feels physical** &mdash; beams of light, liquid-metal and neon borders, a physical flip card, a before/after slider with a motion trail, a datamosh page transition; springs and WebGL where they earn their keep
 - **Idiomatic React** &mdash; function components and hooks, `forwardRef` wherever the Svelte source exposes a `ref`, `className` instead of `class`, snippets as `ReactNode` or render props; every other prop keeps its Svelte name
 - **Server Components ready** &mdash; components ship as client modules, so a Server Component imports the barrel and crosses the boundary without a wrapper; `cn` and the constant tables stay callable on the server
-- **Same components, three frameworks** &mdash; All 183 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
+- **Same components, three frameworks** &mdash; All 184 components of `fancy-ui-svelte` are ported, under the same names and with the same visual contract; the [Svelte package](https://github.com/RamaHerbin/fancy-ui#readme) is the reference, [`fancy-ui-vue`](https://github.com/RamaHerbin/fancy-ui/tree/main/vue#readme) the Vue edition, and parity is checked in CI
 - **Tailwind CSS v4** &mdash; one CSS import, semantic colour tokens, light and dark themes that follow the OS or a `.dark` class
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` hooks; silent until the user turns it on
 - **Own the code if you prefer** &mdash; every component is also a registry item served by the docs site, installable by URL with the ecosystem CLI (see [Copy the source](#copy-the-source-into-your-project))
 - **AI-ready docs** &mdash; `llms.txt` with a React section, a Markdown page per component and a JSON registry, so coding agents use the library correctly
-- **Tested** &mdash; 5,700+ unit tests with Vitest and Testing Library, a React 18 floor job and an App Router consumer app built in CI
+- **Tested** &mdash; unit tests with Vitest and Testing Library, a React 18 floor job and an App Router consumer app built in CI
 
 ## Quick Start
 
@@ -921,6 +921,9 @@ Deliberate, small, and documented — everything else is a faithful transpose:
 - **smoked-dialog**: Context is a React context instead of `setContext`; Title and Description register through identity-stable callbacks, so registering cannot re-trigger itself.
 - **smoked-dialog**: The scrim and the panel are portalled through the internal `Portal`, so on the client they appear one render after mount; the rise effect is keyed on the panel node, so the entrance still runs.
 - **smoked-dialog**: The styles live in a sibling `smoked-dialog.css` imported by the component: the Svelte rules copied unchanged, since their class names are already unique.
+- **bg-sea**: `class` → `className` (PORTING.md).
+- **bg-sea**: The engine is created with `releaseContext: false`: Strict Mode mounts, tears down and mounts again on the same canvas, and a context released on the first teardown would leave the second mount without a usable one.
+- **bg-sea**: The engine is created once per mount from a ref of the latest props; a second effect forwards prop changes through `setOptions`, and `colors` is compared by value so a new object with the same values forwards nothing.
 - **molten-button**: `class` → `className`; `ref` is a forwarded ref to the native button or anchor (PORTING.md).
 - **molten-button**: The styles live in a sibling `molten-button.css` imported by the component.
 - **molten-button**: While loading, the click guard calls `stopPropagation` instead of `stopImmediatePropagation`.

@@ -239,9 +239,9 @@ describe("buildRegistry with the svelte stack on the real src/lib/fancy-ui tree"
 	const base = "https://fancy-ui.rama.app/r/svelte";
 	const all = Object.values(out.items).flatMap((i) => i.files);
 
-	it("emits 188 items (183 components + 5 shared)", () => {
-		expect(Object.keys(out.items)).toHaveLength(188);
-		expect(out.index.items).toHaveLength(188);
+	it("emits 189 items (184 components + 5 shared)", () => {
+		expect(Object.keys(out.items)).toHaveLength(189);
+		expect(out.index.items).toHaveLength(189);
 		expect(
 			Object.values(out.items)
 				.filter((i) => i.type === "registry:lib")
@@ -249,9 +249,9 @@ describe("buildRegistry with the svelte stack on the real src/lib/fancy-ui tree"
 		).toEqual(["internals", "internals-glass", "internals-molten", "internals-motion", "sound"]);
 	});
 
-	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu, smoked-select, smoked-dialog, smoked-accordion, smoked-toast, smoked-date-reel, smoked-sweep, the three molten controls, and confetti's local option types: 625 shipped files. The gate pins the exact number.
-	it("ships 625 files, every one registry:ui under fancy/<rel>", () => {
-		expect(all).toHaveLength(625);
+	// Observed with accordion, collapsible, follow-button, badge and avatar, story-thread, sun-switch, magnetic-field, pixel-scene, snowfall, string-lights, frost-glass, ornament, gift-reveal, smoked-glass, smoked-button, smoked-group, smoked-tabs, slide-to-confirm, smoked-switch, smoked-checkbox, smoked-slider, smoked-input, smoked-search, smoked-badge, smoked-action-button, smoked-popover, smoked-menu, smoked-select, smoked-dialog, smoked-accordion, smoked-toast, smoked-date-reel, smoked-sweep, bg-sea: 616 shipped files. The gate pins the exact number.
+	it("ships 628 files, every one registry:ui under fancy/<rel>", () => {
+		expect(all).toHaveLength(628);
 		for (const f of all) {
 			expect(f.type).toBe("registry:ui");
 			expect(f.path.startsWith("src/lib/fancy-ui/"), f.path).toBe(true);

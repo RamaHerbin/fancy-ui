@@ -14,6 +14,7 @@ export * from "./fluid-cursor/index.js";
 export * from "./animated-tooltip/index.js";
 export * from "./blur-reveal/index.js";
 export * from "./bg-falling-stars/index.js";
+export * from "./bg-sea/index.js";
 export * from "./bg-stars/index.js";
 export * from "./border-beam/index.js";
 export * from "./glow-border/index.js";

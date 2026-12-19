@@ -9,7 +9,7 @@
 		"/docs/getting-started/copy-source": "2026-12-18",
 		"/docs/getting-started/theming": "2026-12-18",
 		"/docs/getting-started/theme-generator": "2026-12-18",
-		"/docs/getting-started/changelog": "2026-12-18"
+		"/docs/getting-started/changelog": "2026-12-19"
 	},
 	"components": {
 		"accordion": "2026-12-19",
@@ -27,6 +27,7 @@
 		"badge": "2026-12-19",
 		"bento-grid": "2026-12-19",
 		"bg-falling-stars": "2026-12-19",
+		"bg-sea": "2026-12-19",
 		"bg-stars": "2026-12-19",
 		"blur-reveal": "2026-12-19",
 		"book": "2026-12-19",

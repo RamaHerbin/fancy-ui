@@ -871,6 +871,16 @@
 		}
 	},
 	{
+		"id": "bg-sea/bg-sea-core.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/bg-sea/bg-sea-core.ts",
+			"react": "react/src/components/bg-sea/bg-sea-core.ts",
+			"vue": "vue/src/components/bg-sea/bg-sea-core.ts"
+		}
+	},
+	{
 		"id": "bg-stars/bg-stars-core.ts",
 		"kind": "engine-core",
 		"shared": true,
