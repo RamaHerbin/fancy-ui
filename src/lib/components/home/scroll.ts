@@ -9,7 +9,10 @@ function clamp(n: number) {
  * No tween or per-frame loop: wheel, keyboard and restored scroll positions
  * all map to the same frame. CSS defaults to the finished pose.
  */
-export function watchScroll(root: HTMLElement, weave: (progress: number) => void) {
+export function watchScroll(
+	root: HTMLElement,
+	render: Record<"ribbon" | "wordmark", (progress: number) => void>
+) {
 	const frames = Array.from(root.querySelectorAll<HTMLElement>("[data-scroll]"), (node) => ({
 		node,
 		type: node.dataset.scroll,
@@ -26,6 +29,11 @@ export function watchScroll(root: HTMLElement, weave: (progress: number) => void
 		for (const frame of frames) {
 			const { top, height } = frame.node.getBoundingClientRect();
 			const entered = viewport - top;
+			if (frame.type === "wordmark") {
+				// Let the last particles settle just before the legal links.
+				frame.next = clamp(entered / Math.max(1, Math.min(height + 12, viewport * 0.92)));
+				continue;
+			}
 			// Leave distant sections in their static layout. Prepare the entry
 			// just outside the viewport, before any pixels become visible.
 			if (entered < -100 || top + height < -100) {
@@ -57,7 +65,7 @@ export function watchScroll(root: HTMLElement, weave: (progress: number) => void
 			const { node, type, next, last } = frame;
 			if (last === next) continue;
 			frame.last = next;
-			if (type === "ribbon") weave(next);
+			if (type === "ribbon" || type === "wordmark") render[type](next);
 			else node.style.setProperty(type === "hero" ? "--depart" : "--enter", next.toFixed(4));
 		}
 	}
@@ -78,6 +86,7 @@ export function watchScroll(root: HTMLElement, weave: (progress: number) => void
 			node.style.removeProperty("--enter");
 			node.style.removeProperty("--depart");
 		}
-		weave(0.5);
+		render.ribbon(0.5);
+		render.wordmark(1);
 	};
 }

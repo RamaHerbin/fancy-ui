@@ -148,7 +148,7 @@ test.describe("Home", () => {
 		expect(await height()).toBe(initialHeight);
 	});
 
-	test("panels unfold into working controls and the installation settles at the end", async ({
+	test("panels unfold into working controls and the installation settles before the footer", async ({
 		page,
 	}) => {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
@@ -166,7 +166,7 @@ test.describe("Home", () => {
 		const grid = page.getByRole("switch", { name: "Show layout grid" });
 		await grid.click();
 		await expect(grid).toHaveAttribute("aria-checked", "false");
-		await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+		await position(page, "terminal", 180);
 		await expect(page.locator("[data-install]")).toBeInViewport({ ratio: 1 });
 	});
 

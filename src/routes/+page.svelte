@@ -8,6 +8,7 @@
 	import { FrameworkSwitch, SiteFooter, SiteHeader } from "$lib/components/site/index.js";
 	import { watchScroll } from "$lib/components/home/scroll.js";
 	import ScrollRibbon from "$lib/components/home/ScrollRibbon.svelte";
+	import ParticleWordmark from "$lib/components/home/ParticleWordmark.svelte";
 	import HomeHero from "$lib/components/home/HomeHero.svelte";
 	import PreviewCard from "$lib/components/home/PreviewCard.svelte";
 	import CompositionHeading from "$lib/components/home/CompositionHeading.svelte";
@@ -40,12 +41,17 @@
 
 	let searchOpen = $state(false);
 	const motion = createMotionState();
-	let main: HTMLElement;
+	let landing: HTMLDivElement;
 	let palette = $state(0);
 	let ribbon = $state(0.5);
+	let formation = $state(1);
 
 	$effect(() => {
-		if (!motion.paused) return watchScroll(main, (value) => (ribbon = value));
+		if (motion.paused) return;
+		return watchScroll(landing, {
+			ribbon: (value) => (ribbon = value),
+			wordmark: (value) => (formation = value),
+		});
 	});
 
 	const description = $derived(
@@ -125,10 +131,10 @@
 	library components inside on their dark branch whatever the visitor's
 	light/dark preference.
 -->
-<div class="fx-root dark home">
+<div class="fx-root dark home" bind:this={landing} data-palette={palette}>
 	<SiteHeader class="landing-header" onSearchClick={() => (searchOpen = true)} />
 
-	<main bind:this={main} data-palette={palette}>
+	<main>
 		<HomeHero bind:palette components={data.stats.components} paused={motion.paused} />
 
 		<section aria-labelledby="home-previews" class="previews">
@@ -184,7 +190,9 @@
 		</section>
 	</main>
 
-	<SiteFooter class="landing-footer" />
+	<SiteFooter class="landing-footer">
+		<ParticleWordmark progress={formation} paused={motion.paused} />
+	</SiteFooter>
 </div>
 
 <CommandSearch bind:open={searchOpen} />
@@ -210,13 +218,13 @@
 		margin-inline: auto;
 	}
 
-	main[data-palette="1"] {
+	.home[data-palette="1"] {
 		--palette-filter: hue-rotate(-85deg);
 	}
-	main[data-palette="2"] {
+	.home[data-palette="2"] {
 		--palette-filter: hue-rotate(95deg);
 	}
-	main[data-palette="3"] {
+	.home[data-palette="3"] {
 		--palette-filter: grayscale(1) brightness(1.3);
 	}
 

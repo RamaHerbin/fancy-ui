@@ -45,4 +45,69 @@ test.describe("Site footer on the home page", () => {
 
 		expect(consoleErrors, `unexpected console errors:\n${consoleErrors.join("\n")}`).toEqual([]);
 	});
+
+	test("the wordmark forms on scroll, disperses under the pointer and returns", async ({
+		page,
+	}) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.setViewportSize({ width: 1440, height: 900 });
+		await page.goto("/?season=off");
+		await expect(page.locator("[data-preview-card] .save[aria-pressed]").first()).toBeAttached();
+		await page.evaluate(() => document.fonts.ready);
+
+		const mark = page.locator('[data-scroll="wordmark"]');
+		const canvas = mark.locator("canvas");
+		await expect(canvas).toHaveCount(0);
+
+		// Sample a patch inside the F stem. Compare light across states instead of
+		// matching the exact grain, which depends on the platform's font rendering.
+		const light = () =>
+			canvas.evaluate((node: HTMLCanvasElement) => {
+				const size = Math.round(node.width * 0.016);
+				const x = Math.round(node.width * 0.085 - size / 2);
+				const y = Math.round(node.height / 2 - size / 2);
+				const { data } = node.getContext("2d")!.getImageData(x, y, size, size);
+				let sum = 0;
+				for (let i = 0; i < data.length; i += 4) sum += data[i] + data[i + 1] + data[i + 2];
+				return sum / (size * size);
+			});
+		const start = () =>
+			mark.evaluate((node) =>
+				window.scrollBy(0, node.getBoundingClientRect().top - window.innerHeight + 65)
+			);
+		const end = () =>
+			page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+
+		await start();
+		await expect(canvas).toBeAttached();
+		await expect(mark.locator("span")).toHaveCount(0);
+		await expect.poll(light).toBeLessThan(20);
+		await end();
+		await expect(mark).toBeInViewport({ ratio: 1 });
+		await expect.poll(light).toBeGreaterThan(90);
+		const bounds = await canvas.boundingBox();
+		await canvas.hover({ position: { x: bounds!.width * 0.085, y: bounds!.height / 2 } });
+		await expect.poll(light).toBeLessThan(75);
+		await page.mouse.move(2, 2);
+		await expect.poll(light).toBeGreaterThan(90);
+		await start();
+		await expect.poll(light).toBeLessThan(20);
+		await page.evaluate(() => window.scrollTo(0, 0));
+		await expect(canvas).toHaveCount(0);
+	});
+
+	test("reducing motion on mobile keeps a static wordmark in the same space", async ({ page }) => {
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.emulateMedia({ reducedMotion: "no-preference" });
+		await page.goto("/?season=off");
+		await expect(page.locator("[data-preview-card] .save[aria-pressed]").first()).toBeAttached();
+		const mark = page.locator('[data-scroll="wordmark"]');
+		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+		await expect(mark.locator("canvas")).toBeInViewport({ ratio: 1 });
+		const height = await mark.evaluate((node) => node.clientHeight);
+		await page.emulateMedia({ reducedMotion: "reduce" });
+		await expect(mark.locator("canvas")).toHaveCount(0);
+		await expect(mark.getByText("FancyUI")).toBeVisible();
+		expect(await mark.evaluate((node) => node.clientHeight)).toBe(height);
+	});
 });
