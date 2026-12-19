@@ -87,6 +87,7 @@
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",
+		"bg-sea",
 		"border-beam",
 		"marquee",
 		"datamosh-transition",
