@@ -48,7 +48,7 @@ Animated UI components for **Vue 3.5+**, styled with Tailwind CSS v4 &mdash; the
 - **Accessible and SSR-safe** &mdash; keyboard support where it applies, `prefers-reduced-motion` respected, a `seed` prop wherever the source randomises in render so server and client agree, clean hydration under Nuxt, canvas and WebGL work deferred to mount
 - **Opt-in sound** &mdash; eleven synthesised interface cues, a `SoundToggle` switch and the `useSound` / `useSoundFeedback` composables; silent until the user turns it on
 - **AI-ready docs** &mdash; `llms.txt` with a Vue section, a Markdown page per component and a JSON registry, so coding agents use the library correctly
-- **Tested** &mdash; 5,600+ unit tests with Vitest and Vue Test Utils, a Vue 3.5 floor job and a Nuxt consumer app generated in CI
+- **Tested** &mdash; unit tests with Vitest and Vue Test Utils, a Vue 3.5 floor job and a Nuxt consumer app generated in CI
 
 ## Quick Start
 
