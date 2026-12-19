@@ -1,10 +1,9 @@
 {
 	"name": "fancy-ui-svelte",
 	"private": false,
-	"version": "0.20.0",
-	"description": "180 UI components for Svelte 5 — core primitives plus WebGL, GSAP and CSS motion, styled with Tailwind CSS v4. Also published for React and Vue.",
+	"version": "0.21.0",
+	"description": "181 UI components for Svelte 5 — core primitives plus WebGL, GSAP and CSS motion, styled with Tailwind CSS v4. Also published for React and Vue.",
 	"author": "Rama Herbin",
-	"funding": "https://github.com/sponsors/RamaHerbin",
 	"type": "module",
 	"license": "MIT",
 	"repository": {
@@ -92,6 +91,8 @@
 		"build:brand-assets": "node scripts/build-brand-assets.mjs",
 		"build:og": "node scripts/build-og-images.mjs",
 		"build:thumbs": "node scripts/build-component-thumbs.mjs",
+		"record:clips": "node scripts/record-clips.mjs",
+		"test:clips": "node --test scripts/record-clips.test.mjs",
 		"build:sitemap-lastmod": "node scripts/build-sitemap-lastmod.mjs",
 		"parity:capture": "node scripts/parity/capture.mjs",
 		"parity:diff": "node scripts/parity/diff.mjs",
@@ -133,6 +134,7 @@
 		"three": "^0.183.2"
 	},
 	"devDependencies": {
+		"@axe-core/playwright": "^4.14.0",
 		"@changesets/cli": "^2.30.0",
 		"@internationalized/date": "^3.10.1",
 		"@lucide/svelte": "^0.562.0",

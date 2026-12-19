@@ -87,6 +87,7 @@
 		"mosaic-glow",
 		"magnetic-field",
 		"pixel-scene",
+		"bg-sea",
 		"border-beam",
 		"marquee",
 		"datamosh-transition",
@@ -476,10 +477,10 @@
 			{:else if slug === "button"}
 				<Comp {...props}>Button</Comp>
 			{:else if slug === "confetti"}
-				<Comp {...props}
-					><button class="bg-foreground text-background rounded-md px-4 py-2 text-sm font-medium"
-						>Click for Confetti</button
-					></Comp
+				<Comp
+					{...props}
+					class="bg-foreground text-background rounded-md px-4 py-2 text-sm font-medium"
+					>Click for Confetti</Comp
 				>
 			{:else if slug === "box-reveal"}
 				<Comp color="var(--primary)" duration={0.5}>

@@ -57,7 +57,6 @@
 			links: [
 				{ label: "Contribute", href: CONTRIBUTING_URL, external: true },
 				{ label: "Issues", href: `${GITHUB_URL}/issues`, external: true },
-				{ label: "Sponsors", href: "https://github.com/sponsors/RamaHerbin", external: true },
 			],
 		},
 	];

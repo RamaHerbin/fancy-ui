@@ -1,5 +1,24 @@
 # fancy-ui-react
 
+## 0.10.0
+
+_The keyboard release._
+
+Hover effects now have a keyboard twin. Buttons, cards, links and reveals that lit up, lifted or drew a line under the pointer reach the same state on focus, and touch screens no longer leave a hover parked after a tap. Contrast is fixed where an accent or a muted label fell short, and an automated accessibility gate now runs on the docs. Also in this release: BgSea, a procedural sea background.
+
+### Minor Changes
+
+- 1e73dbf: Add BgSea, a procedural WebGL sea background. Two crossing wave trains catch a crimson and orange sky, the troughs go black, and short glints flash along the crests. Dusk, moon and noon presets, per-colour overrides, choppiness, glint, horizon tilt and a quality tier; reduced motion draws one still frame, and a CSS gradient stands in without WebGL2.
+- 4e7a5ba: Link now underlines its default variant at rest, so an in-text link is no longer told apart by colour alone; `underline="hover"` stays the default value and the muted variant is unchanged. ApprovalCard keeps both buttons focusable while `busy` (they carry `aria-busy` and ignore presses instead of going `disabled`) and announces the verdict through a static `role="status"` region. ContextMenuTrigger gains an opt-in `focusable` prop that makes the region a tab stop with an `aria-description`, so the Menu key and Shift+F10 can reach the menu; it is off by default.
+
+### Patch Changes
+
+- 11b45ae: The package manifests no longer carry a `funding` link, and the README opens with a complete install and first example for each framework.
+- 782221c: RippleButton, CardContainer (3D card) and GlareCard now give keyboard focus the same cue as hover: the ripple glow and ring appear on `:focus-visible`, the 3D card lifts its layers with a flat tilt when focus is inside it, and the glare foil lights up when something inside the card is focused. RippleButton keeps its hover glow to devices that hover (`@media (hover: hover)`), CardContainer and GlareCard ignore touch pointers, and both RippleButton and GlareCard recentre their glow when the pointer leaves, so the focus cue starts from the middle. Mouse and pen behaviour, props and the resting look did not change.
+- 782221c: ShimmerButton, GradientButton, InteractiveHoverButton, RainbowButton, BentoGrid, DimSiblings, LineHoverLink, ThreadList, Marquee review cards and Book now keep their hover motion inside `@media (hover: hover)` and give every hover effect a keyboard twin: a touch screen that fakes a hover after a tap no longer leaves a glow, a lift or a parked line behind, and `:focus-visible` (or `:focus-within`) reaches the same state on its own, including the Book cover, which is now focusable and opens on focus. BentoGrid cards keep their call-to-action visible on touch through the same gate instead of a separate `hover: none` fallback. Hover-only rules that already had a twin keep their look, timings and reduced-motion behaviour.
+- 782221c: DirectionAwareHover and TextRevealCard are now reachable by keyboard: the card takes focus, and focus shows the fully presented state (the overlay and caption, or the whole revealed text) while Escape or blur returns to rest. The hover overlay classes gain focus-within twins and DirectionAwareHover's hover path ignores touch pointers; the pointer scrub and the touch reveal are unchanged. DirectionAwareHover now keeps its caption in the DOM at rest, faded out, so assistive technology reads it with the figure.
+- 4e7a5ba: The light-theme `--muted-foreground` token is now darker (`oklch(0.5 0.046 257.417)`), so muted text keeps at least 4.5:1 on white, on the muted surface and on 5 to 7 % tinted backgrounds; the dark value did not change. Badge and Button now use a darker red for the destructive soft variant in the light theme (4.5:1 or more); the dark theme still uses `--destructive`. Slider's value bubble now reads its own `--ft-slider-bubble-fg` (the foreground colour) instead of the cyan fill end, which stays on the fill. Step descriptions and SidebarGroup labels are no longer dimmed with an opacity modifier (the sidebar label is 11px instead of 10px), CodeDiff line numbers now use the muted foreground colour instead of a dimmed opacity (the +/- markers keep their previous look), Timeline's muted text is stronger in both themes, and the marquee ReviewCard muted text now has a separate value per theme.
+
 ## 0.9.0
 
 _The smoked-glass release._

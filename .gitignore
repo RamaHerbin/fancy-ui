@@ -72,3 +72,6 @@ scripts/lib/*.d.mts
 
 # Declarations generated when the server entry is packaged.
 server/*.d.mts
+
+# Component clips (pnpm record:clips): build outputs, never committed
+.clips/

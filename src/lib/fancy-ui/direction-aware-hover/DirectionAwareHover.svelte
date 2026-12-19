@@ -63,7 +63,35 @@
 		}
 	}
 
-	function handleMouseEnter(event: MouseEvent) {
+	// Keyboard path: focus shows the fully presented state (overlay in from the top,
+	// image shifted, caption shown). Nothing is announced: the caption stays in the DOM at rest,
+	// only faded out, so assistive technology reads it with the figure.
+	let focusPresented = false;
+
+	function handleFocusIn() {
+		// A click focuses the root too, while the pointer already chose a direction: keep it.
+		// Keyboard focus still arms the flag, so the card stays presented once the pointer leaves.
+		if (direction !== null) {
+			try {
+				if (divRef?.matches(":focus-visible")) focusPresented = true;
+			} catch {
+				// `:focus-visible` unsupported: treat it as pointer focus
+			}
+			return;
+		}
+		focusPresented = true;
+		direction = "top";
+	}
+
+	function handleFocusOut(event: FocusEvent) {
+		if (event.relatedTarget instanceof Node && divRef?.contains(event.relatedTarget)) return;
+		if (!focusPresented) return;
+		focusPresented = false;
+		direction = null;
+	}
+
+	function handlePointerEnter(event: PointerEvent) {
+		if (event.pointerType === "touch") return;
 		if (isMobile) return;
 		if (!divRef) return;
 
@@ -71,9 +99,10 @@
 		direction = mapDirection(fetchedDirection);
 	}
 
-	function handleMouseLeave() {
+	function handlePointerLeave(event: PointerEvent) {
+		if (event.pointerType === "touch") return;
 		if (isMobile) return;
-		direction = null;
+		direction = focusPresented ? "top" : null;
 	}
 
 	function handleTouchStart(event: TouchEvent) {
@@ -133,13 +162,18 @@
 		)
 	);
 
+	// The caption is always rendered. At rest it is faded out and lets the pointer through,
+	// but it stays in the accessibility tree; the CSS opacity transition is the 300ms fade.
+	let captionShown = $derived(direction !== null || isTouched);
+
 	let childrenClass = $derived(
 		cn(
-			"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300",
+			"absolute z-40 text-white motion-safe:transition-opacity motion-safe:duration-300 motion-safe:ease-linear",
 			"bottom-2 left-2 text-sm",
 			"sm:bottom-3 sm:left-3 sm:text-base",
 			"md:bottom-4 md:left-4 md:text-lg",
-			childrenClassProp
+			childrenClassProp,
+			!captionShown && "pointer-events-none opacity-0"
 		)
 	);
 
@@ -150,16 +184,20 @@
 		let transformClasses = "";
 		switch (direction) {
 			case "top":
-				transformClasses = "-translate-y-full group-hover/card:translate-y-0";
+				transformClasses =
+					"-translate-y-full group-hover/card:translate-y-0 group-focus-within/card:translate-y-0";
 				break;
 			case "bottom":
-				transformClasses = "translate-y-full group-hover/card:translate-y-0";
+				transformClasses =
+					"translate-y-full group-hover/card:translate-y-0 group-focus-within/card:translate-y-0";
 				break;
 			case "left":
-				transformClasses = "-translate-x-full group-hover/card:translate-x-0";
+				transformClasses =
+					"-translate-x-full group-hover/card:translate-x-0 group-focus-within/card:translate-x-0";
 				break;
 			case "right":
-				transformClasses = "translate-x-full group-hover/card:translate-x-0";
+				transformClasses =
+					"translate-x-full group-hover/card:translate-x-0 group-focus-within/card:translate-x-0";
 				break;
 			default:
 				transformClasses = "";
@@ -169,12 +207,15 @@
 	});
 
 	let imageContainerClass = $derived(
-		cn("relative size-full bg-gray-50 motion-safe:transition-transform motion-safe:duration-300 dark:bg-black", {
-			"translate-y-2 md:translate-y-5": direction === "top",
-			"-translate-y-2 md:-translate-y-5": direction === "bottom",
-			"translate-x-2 md:translate-x-5": direction === "left",
-			"-translate-x-2 md:-translate-x-5": direction === "right",
-		})
+		cn(
+			"relative size-full bg-gray-50 motion-safe:transition-transform motion-safe:duration-300 dark:bg-black",
+			{
+				"translate-y-2 md:translate-y-5": direction === "top",
+				"-translate-y-2 md:-translate-y-5": direction === "bottom",
+				"translate-x-2 md:translate-x-5": direction === "left",
+				"-translate-x-2 md:-translate-x-5": direction === "right",
+			}
+		)
 	);
 
 	onMount(() => {
@@ -190,31 +231,37 @@
 	});
 </script>
 
+<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <div
 	bind:this={divRef}
 	class={containerClass}
-	onmouseenter={handleMouseEnter}
-	onmouseleave={handleMouseLeave}
+	tabindex="0"
+	onpointerenter={handlePointerEnter}
+	onpointerleave={handlePointerLeave}
+	onfocusin={handleFocusIn}
+	onfocusout={handleFocusOut}
 	ontouchstart={handleTouchStart}
 	ontouchend={handleTouchEnd}
 	role="figure"
 >
 	<div class="relative size-full overflow-hidden">
 		{#if direction !== null}
-			<div class={overlayClass} transition:fade={{ duration: reducedMotion.current ? 0 : 300 }}></div>
+			<div
+				class={overlayClass}
+				transition:fade={{ duration: reducedMotion.current ? 0 : 300 }}
+			></div>
 		{/if}
 
 		<div class={imageContainerClass}>
 			<img src={imageUrl} alt={imageAlt} class={imageClass} width="1000" height="1000" />
 		</div>
 
-		{#if direction !== null || isTouched}
-			<div class={childrenClass} transition:fade={{ duration: reducedMotion.current ? 0 : 300 }}>
-				{#if children}
-					{@render children()}
-				{/if}
-			</div>
-		{/if}
+		<div class={childrenClass}>
+			{#if children}
+				{@render children()}
+			{/if}
+		</div>
 	</div>
 </div>
 
@@ -226,5 +273,4 @@
 			min-width: 44px;
 		}
 	}
-
 </style>

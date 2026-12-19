@@ -1124,6 +1124,66 @@ export const registry: Record<string, ComponentMeta> = {
 		slots: [{ name: "children", description: "Child content to render over the stars" }],
 	},
 
+	"bg-sea": {
+		name: "BgSea",
+		slug: "bg-sea",
+		description:
+			"A procedural WebGL sea at dusk: crossing wave trains lit by a crimson sky, black troughs and short glints along the crests, with a gradient fallback without WebGL2.",
+		category: "backgrounds",
+		group: "fancy",
+		status: "done",
+		tags: ["background", "sea", "water", "waves", "webgl", "shader", "ocean", "dusk"],
+		props: [
+			{
+				name: "preset",
+				type: '"dusk" | "moon" | "noon"',
+				default: '"dusk"',
+				description: "Named palette: crimson and orange, silver blue, or bright cyan",
+			},
+			{
+				name: "colors",
+				type: "Partial<{ trough: string; face: string; accent: string; glint: string }>",
+				description:
+					"Override palette colours, as #rgb or #rrggbb: trough (deep water), face (lit wave faces), accent (warm sky light), glint (crest highlights)",
+			},
+			{
+				name: "speed",
+				type: "number",
+				default: "1",
+				description: "Time multiplier; 0 holds the sea still",
+			},
+			{
+				name: "choppiness",
+				type: "number",
+				default: "1",
+				description: "Wave steepness, 0 (glassy) to 2 (rough)",
+			},
+			{ name: "glint", type: "number", default: "1", description: "Crest glints, 0 to 3" },
+			{
+				name: "tilt",
+				type: "number",
+				default: "0",
+				description: "Horizon tilt in degrees, -8 to 8",
+			},
+			{
+				name: "quality",
+				type: '"high" | "medium" | "low"',
+				default: '"high"',
+				description: "Internal resolution of the sea: full, 0.75 or 0.5 of the canvas",
+			},
+			{
+				name: "paused",
+				type: "boolean",
+				default: "false",
+				description: "Hold the sea still without tearing it down",
+			},
+			{ name: "seed", type: "number", default: "1", description: "Same seed, same sea" },
+			{ name: "time", type: "number", description: "Freeze the sea at this many seconds" },
+			{ name: "class", type: "string", description: "Additional CSS classes" },
+		],
+		slots: [{ name: "children", description: "Content rendered above the sea" }],
+	},
+
 	dock: {
 		name: "Dock",
 		slug: "dock",
@@ -8068,7 +8128,8 @@ export const registry: Record<string, ComponentMeta> = {
 				name: "underline",
 				type: '"hover" | "always" | "none"',
 				default: '"hover"',
-				description: "When the underline shows",
+				description:
+					"When the underline shows: `hover` (the default) draws a thin resting underline on the default variant and the full one on hover/focus, and underlines the muted variant on hover/focus only; `always` underlines every variant; `none` never",
 			},
 			{
 				name: "target",
