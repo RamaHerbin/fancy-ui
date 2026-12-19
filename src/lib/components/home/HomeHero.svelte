@@ -3,6 +3,7 @@
 	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 	import Compass from "@lucide/svelte/icons/compass";
 	import { PACKAGE_VERSION } from "$lib/site.js";
+	import { inView } from "$lib/fancy-ui/_internals/motion/in-view.js";
 	import ParticlePlayground from "./ParticlePlayground.svelte";
 
 	let {
@@ -10,6 +11,8 @@
 		paused = false,
 		palette = $bindable(0),
 	}: { components: number; paused?: boolean; palette?: number } = $props();
+
+	let visible = $state(false);
 </script>
 
 <section class="hero" data-scroll="hero" aria-labelledby="home-title">
@@ -19,7 +22,15 @@
 			<span>{components} components</span>
 			<ArrowUpRight size={13} aria-hidden="true" />
 		</a>
-		<h1 id="home-title">Interfaces<br />that feel <em>alive.</em></h1>
+		<h1 id="home-title">
+			Interfaces<br />that feel
+			<em
+				data-decorative
+				class:lit={visible && !paused}
+				use:inView={{ once: false, onChange: (inside) => (visible = inside) }}
+				><span>alive.</span></em
+			>
+		</h1>
 		<p class="lede">
 			Open-source animated UI components and inspiration for Svelte 5, React and Vue 3.
 		</p>
@@ -149,18 +160,126 @@
 	}
 
 	em {
+		/* Keep the star and the cutout on the dot of the Instrument Serif italic i. */
+		--dot-x: 45.3%;
+		--dot-y: 9.5%;
+		--sheen: linear-gradient(
+			110deg,
+			transparent 40%,
+			#ffffff75 47%,
+			white 50%,
+			#ffffff60 53%,
+			transparent 60%
+		);
+		position: relative;
 		display: inline-block;
-		filter: var(--palette-filter);
-		padding-right: 0.11em;
+		filter: drop-shadow(0 0 0.065em #c689ff70) var(--palette-filter, hue-rotate(0deg));
 		font-family: var(--fx-font-serif);
 		font-style: italic;
 		font-weight: 400;
 		font-size: 1.12em;
 		line-height: 0.8;
 		letter-spacing: -0.034em;
+	}
+
+	em span {
+		display: block;
+		padding-right: 0.11em;
 		color: transparent;
-		background: var(--spectrum);
+		mask-image: radial-gradient(
+			circle at var(--dot-x) var(--dot-y),
+			transparent 0.066em,
+			black 0.075em
+		);
+		background:
+			var(--sheen) 100% 50% / 260% 100% no-repeat,
+			var(--spectrum);
 		background-clip: text;
+	}
+
+	em::before,
+	em::after {
+		content: "";
+		position: absolute;
+		pointer-events: none;
+	}
+
+	em::before {
+		inset: -34% -11% -38% -18%;
+		z-index: -1;
+		background:
+			radial-gradient(ellipse 29% 45% at 30% 53%, #ff438c, transparent),
+			radial-gradient(ellipse 33% 48% at 49% 50%, #ab4bff, transparent),
+			radial-gradient(ellipse 27% 44% at 70% 53%, #278fff, transparent);
+		opacity: 0.2;
+	}
+
+	em::after {
+		left: var(--dot-x);
+		top: var(--dot-y);
+		translate: -50% -50%;
+		width: 0.265em;
+		aspect-ratio: 1;
+		background: radial-gradient(white 12%, #f8deff 36%, #d89aff);
+		clip-path: polygon(
+			50% 0,
+			58% 27%,
+			65% 35%,
+			75% 42%,
+			100% 50%,
+			75% 58%,
+			65% 65%,
+			58% 73%,
+			50% 100%,
+			42% 73%,
+			35% 65%,
+			25% 58%,
+			0 50%,
+			25% 42%,
+			35% 35%,
+			42% 27%
+		);
+		scale: 0.78;
+		rotate: 9deg;
+		opacity: 0.85;
+	}
+
+	@keyframes sheen {
+		30%,
+		100% {
+			background-position: 0% 50%;
+		}
+	}
+
+	@keyframes glint {
+		5% {
+			rotate: 9deg;
+		}
+		13% {
+			scale: 1;
+			rotate: 90deg;
+			opacity: 1;
+		}
+		24%,
+		100% {
+			scale: 0.78;
+			rotate: 99deg;
+			opacity: 0.85;
+		}
+	}
+
+	@media (forced-colors: active) {
+		em {
+			filter: none;
+		}
+		em span {
+			color: CanvasText;
+			mask-image: none;
+		}
+		em::before,
+		em::after {
+			display: none;
+		}
 	}
 
 	.lede {
@@ -220,8 +339,21 @@
 	}
 
 	@media (prefers-reduced-motion: no-preference) {
-		em {
+		em.lit {
+			--cycle: 5.6s;
 			transition: filter 450ms var(--fx-ease);
+		}
+		em.lit span {
+			animation: sheen var(--cycle) linear infinite;
+		}
+		em.lit::before {
+			transition: opacity 400ms var(--fx-ease);
+		}
+		em.lit::after {
+			animation: glint var(--cycle) ease-in-out infinite;
+		}
+		em.lit:hover::before {
+			opacity: 0.34;
 		}
 		.actions a:active {
 			transform: scale(0.97);

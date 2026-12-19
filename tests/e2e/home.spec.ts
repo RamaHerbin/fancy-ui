@@ -171,10 +171,22 @@ test.describe("Home", () => {
 	});
 
 	test("the motion toggle pauses the page", async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: "no-preference" });
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto("/");
 		await hydrated(page);
+		const title = page.getByRole("heading", { level: 1, name: "Interfaces that feel alive." });
+		const shimmering = () =>
+			title.evaluate((node) =>
+				node
+					.getAnimations({ subtree: true })
+					.some(
+						(animation) => animation instanceof CSSAnimation && animation.playState === "running"
+					)
+			);
+		await expect.poll(shimmering).toBe(true);
 		await page.getByRole("banner").getByRole("button", { name: "Pause motion" }).click();
+		await expect.poll(shimmering).toBe(false);
 		await expect(page.locator("html")).toHaveAttribute("data-motion", "paused");
 		await position(page, "ribbon", 500);
 		await expect(page.locator('[data-scroll][style*="--enter:"]')).toHaveCount(0);
