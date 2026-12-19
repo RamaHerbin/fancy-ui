@@ -1,0 +1,249 @@
+.fancy-molten-switch-wrap {
+	-webkit-tap-highlight-color: transparent;
+}
+
+/* The liquid bulges past the track while the thumb crosses: the label
+   keeps clear of it, with extra room on top of the flex gap per size. */
+.fancy-molten-switch-label {
+	margin-inline-start: 10px;
+}
+
+.fancy-molten-switch-wrap[data-size="sm"] .fancy-molten-switch-label {
+	margin-inline-start: 8px;
+}
+
+.fancy-molten-switch-wrap[data-size="lg"] .fancy-molten-switch-label {
+	margin-inline-start: 14px;
+}
+
+/* The native switch is the host: the engine sizes the canvas around it and
+   writes data-molten="on" once the liquid is drawn. */
+.fancy-molten-switch {
+	--molten-switch-ring: #f4f2ee;
+	--molten-switch-ink: #1a1824;
+	position: relative;
+	isolation: isolate;
+	display: inline-block;
+	flex: none;
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-radius: 9999px;
+	background: transparent;
+	color: inherit;
+	font: inherit;
+	cursor: inherit;
+	vertical-align: middle;
+	appearance: none;
+	touch-action: pan-y;
+	-webkit-user-select: none;
+	user-select: none;
+}
+
+.fancy-molten-switch[data-theme="light"] {
+	--molten-switch-ring: #17151f;
+}
+
+/* Geometry per size, mirrored by MOLTEN_SWITCH_SIZES in the core. The thumb
+   is 0.86 of the height, as the engine draws it. */
+.fancy-molten-switch[data-size="sm"] {
+	width: 50px;
+	height: 24px;
+}
+
+.fancy-molten-switch[data-size="md"] {
+	width: 66px;
+	height: 30px;
+}
+
+.fancy-molten-switch[data-size="lg"] {
+	width: 88px;
+	height: 40px;
+}
+
+/* The engine writes the canvas's size and left/top: it overflows the track
+   to leave room for the bulge and the droplets. */
+.fancy-molten-switch-canvas {
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+}
+
+.fancy-molten-switch:focus-visible {
+	outline: 2px solid var(--molten-switch-ring);
+	outline-offset: 4px;
+}
+
+.fancy-molten-switch-inner {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+/* Rides on the thumb: the engine's spring position when it runs, the
+   resting end otherwise. */
+.fancy-molten-switch-thumb {
+	position: absolute;
+	top: 50%;
+	left: var(--molten-thumb-x, var(--molten-switch-rest-x));
+	height: 86%;
+	aspect-ratio: 1;
+	display: grid;
+	place-items: center;
+	border-radius: 9999px;
+	color: var(--molten-switch-ink);
+	transform: translate(-50%, -50%);
+}
+
+.fancy-molten-switch-icon {
+	grid-area: 1 / 1;
+	display: grid;
+	place-items: center;
+	width: 56%;
+	height: 56%;
+	opacity: 0;
+	/* A pale halo keeps the ink legible where the lens shows the liquid through. */
+	filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.7));
+}
+
+.fancy-molten-switch-icon svg {
+	width: 100%;
+	height: 100%;
+}
+
+.fancy-molten-switch[data-state="unchecked"] .fancy-molten-switch-icon[data-icon="off"],
+.fancy-molten-switch[data-state="checked"] .fancy-molten-switch-icon[data-icon="on"] {
+	opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.fancy-molten-switch-icon {
+		transition: opacity var(--ft-duration-fast, 150ms) ease;
+	}
+
+	.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-thumb {
+		transition: left 240ms cubic-bezier(0.34, 1.4, 0.64, 1); /* off-token: fallback thumb spring, softer than overshoot */
+	}
+
+	.fancy-molten-switch:not([data-molten="on"]) {
+		transition: background var(--ft-duration-exit, 200ms) ease;
+	}
+}
+
+/* CSS liquid: on the server, before the first frame, without WebGL2 and
+   after a lost context. A glossy pill of the same hue, a pearl thumb. */
+.fancy-molten-switch:not([data-molten="on"]) {
+	background:
+		linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%),
+		linear-gradient(
+			180deg,
+			hsl(var(--molten-switch-hue) 100% 70%),
+			hsl(var(--molten-switch-hue) 92% 46%) 58%,
+			hsl(var(--molten-switch-hue) 88% 32%)
+		);
+	box-shadow:
+		inset 0 0 0 1px hsl(var(--molten-switch-hue) 100% 85% / 0.7),
+		inset 0 -3px 6px hsl(var(--molten-switch-hue) 90% 22% / 0.45),
+		0 4px 14px hsl(var(--molten-switch-hue) 90% 40% / 0.35);
+}
+
+/* Off on a dark page: the liquid cools to dark chrome. */
+.fancy-molten-switch[data-theme="dark"][data-state="unchecked"]:not([data-molten="on"]) {
+	background:
+		linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 45%),
+		linear-gradient(180deg, #4a4655, #24212c 60%, #17151d);
+	box-shadow:
+		inset 0 0 0 1px rgb(255 255 255 / 0.22),
+		inset 0 -3px 6px rgb(0 0 0 / 0.4),
+		0 4px 12px rgb(0 0 0 / 0.35);
+}
+
+/* On a light page: off is a neutral steel of its own, and a dark rim on the
+   track plus a ring on the thumb hold 3:1 against the page and the liquid. */
+.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]) {
+	box-shadow:
+		inset 0 0 0 1px hsl(var(--molten-switch-hue) 90% 28%),
+		inset 0 -3px 6px hsl(var(--molten-switch-hue) 90% 22% / 0.45),
+		0 4px 14px hsl(var(--molten-switch-hue) 90% 40% / 0.35);
+}
+
+.fancy-molten-switch[data-theme="light"][data-state="unchecked"]:not([data-molten="on"]) {
+	background:
+		linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 45%),
+		linear-gradient(180deg, #8f8b9a, #6b6776 60%, #57535f);
+	box-shadow:
+		inset 0 0 0 1px #34303d,
+		inset 0 -3px 6px rgb(0 0 0 / 0.3),
+		0 3px 10px rgb(0 0 0 / 0.2);
+}
+
+.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-thumb {
+	background:
+		radial-gradient(circle at 50% 58%, #f7f6fb 0 46%, transparent 62%),
+		radial-gradient(circle at 32% 28%, #ffffff, #e4e1ee 55%, #b9b4c8);
+	box-shadow:
+		inset 0 0 0 1.5px rgb(255 255 255 / 0.85),
+		inset 0 -2px 3px rgb(80 70 110 / 0.25),
+		0 2px 5px rgb(0 0 0 / 0.3);
+}
+
+.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]) .fancy-molten-switch-thumb {
+	box-shadow:
+		0 0 0 1px rgb(23 21 31 / 0.55),
+		inset 0 0 0 1.5px rgb(255 255 255 / 0.85),
+		inset 0 -2px 3px rgb(80 70 110 / 0.25),
+		0 2px 5px rgb(0 0 0 / 0.3);
+}
+
+.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-canvas {
+	visibility: hidden;
+}
+
+@media (forced-colors: active) {
+	.fancy-molten-switch-canvas {
+		display: none;
+	}
+
+	.fancy-molten-switch,
+	.fancy-molten-switch:not([data-molten="on"]),
+	.fancy-molten-switch[data-theme="dark"][data-state="unchecked"]:not([data-molten="on"]),
+	.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]),
+	.fancy-molten-switch[data-theme="light"][data-state="unchecked"]:not([data-molten="on"]) {
+		background: Canvas;
+		border: 1px solid ButtonText;
+		box-shadow: none;
+	}
+
+	.fancy-molten-switch .fancy-molten-switch-thumb,
+	.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-thumb,
+	.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]) .fancy-molten-switch-thumb {
+		left: var(--molten-switch-rest-x);
+		background: ButtonText;
+		box-shadow: none;
+		color: Canvas;
+		forced-color-adjust: none;
+	}
+
+	.fancy-molten-switch[data-state="checked"] .fancy-molten-switch-thumb {
+		background: Highlight;
+		color: HighlightText;
+	}
+
+	.fancy-molten-switch-icon {
+		filter: none;
+	}
+
+	.fancy-molten-switch:focus-visible {
+		outline-color: Highlight;
+	}
+}
+
+/* A finger needs a 44 px target: an invisible margin around the track. */
+@media (pointer: coarse) {
+	.fancy-molten-switch::after {
+		content: "";
+		position: absolute;
+		inset: min(0px, calc(50% - 22px));
+		z-index: -2;
+	}
+}

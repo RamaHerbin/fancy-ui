@@ -45,6 +45,11 @@ export const SHARED_ITEMS: Readonly<Record<string, SharedItem>> = Object.freeze(
 		description:
 			"The smoked-glass engine: one WebGL2 context for every glass surface, its shader and its springs.",
 	},
+	"internals-molten": {
+		title: "Shared internals (molten)",
+		description:
+			"The liquid-chrome engine: one WebGL2 context for every Molten control, its shader and its springs.",
+	},
 	"internals-markdown": {
 		title: "Shared internals (markdown)",
 		description: "The streaming-safe markdown renderer and its styles.",
@@ -75,7 +80,8 @@ export function groupOf(relPath: string): string | null {
 			parts[1] === "dom" ||
 			parts[1] === "motion" ||
 			parts[1] === "markdown" ||
-			parts[1] === "glass"
+			parts[1] === "glass" ||
+			parts[1] === "molten"
 		) {
 			return `internals-${parts[1]}`;
 		}

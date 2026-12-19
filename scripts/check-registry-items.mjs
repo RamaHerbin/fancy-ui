@@ -41,9 +41,9 @@
  *     must not depend on the package it replaces;
  *   - an item lacks `author`, or its `meta` does not say MIT, the stack's
  *     package name and that package's current version;
- *   - the item count is not the stack's (React 188 = 181 components + 7
- *     shared modules; Svelte 185 = 181 components + 4 shared modules; Vue 187
- *     = 181 components + 6 shared modules), or (Svelte, Vue) the total file
+ *   - the item count is not the stack's (React 192 = 184 components + 8
+ *     shared modules; Svelte 189 = 184 components + 5 shared modules; Vue 191
+ *     = 184 components + 7 shared modules), or (Svelte, Vue) the total file
  *     count drifts from the pinned one.
  *
  * Usage:
@@ -84,7 +84,7 @@ const BRAND_WORDS = [
 const EXCLUDED = [/\.test\.tsx?$/, /Harness\.tsx$/, /(^|\/)README\.md$/, /web-audio-mock/];
 
 /** Vue files over all 187 items; the generator's real-tree test reports the same. */
-const VUE_EXPECTED_FILES = 645;
+const VUE_EXPECTED_FILES = 657;
 
 /** The one placeholder Svelte items may import: the consumer's `cn` module. */
 const SVELTE_UTILS_SPECIFIER = "$UTILS$.js";
@@ -98,7 +98,7 @@ const STACKS = {
 		id: "react",
 		dir: PAGES_R,
 		urlPath: "/r",
-		expectedCount: 188,
+		expectedCount: 192,
 		targetPrefix: "@ui/fancy/",
 		pathPrefix: "react/src/",
 		excluded: EXCLUDED,
@@ -113,9 +113,9 @@ const STACKS = {
 		id: "svelte",
 		dir: join(PAGES_R, "svelte"),
 		urlPath: "/r/svelte",
-		expectedCount: 185,
+		expectedCount: 189,
 		/** Files over all items, pinned so a stray helper or a lost file shows up. */
-		expectedFiles: 616,
+		expectedFiles: 628,
 		targetPrefix: "fancy/",
 		pathPrefix: "src/lib/fancy-ui/",
 		excluded: [...EXCLUDED, /\.test\.(ts|svelte)$/, /Harness/, /(^|\/)_template\//],
@@ -132,7 +132,7 @@ const STACKS = {
 		id: "vue",
 		dir: join(PAGES_R, "vue"),
 		urlPath: "/r/vue",
-		expectedCount: 187,
+		expectedCount: 191,
 		/** Files over all items, pinned so a stray helper or a lost file shows up. */
 		expectedFiles: VUE_EXPECTED_FILES,
 		/** No `target`: the Vue CLI places a file from its `path` (see the header). */

@@ -1,0 +1,197 @@
+/* --molten-hue is set on the host (degrees, unitless); every fallback colour
+   derives from it so the CSS pill matches the liquid the engine paints. */
+.fancy-molten-button {
+	--mb-ink-light: #fff;
+	--mb-ink-dark: #2a1606;
+	--mb-ink: var(--mb-ink-light);
+	--mb-ink-shadow: 0 1px 2px rgb(40 0 40 / 0.45);
+	--mb-ring: light-dark(#17171c, #f2f1ec);
+	--mb-halo: light-dark(rgb(255 255 255 / 0.75), rgb(16 16 20 / 0.6));
+	color: var(--mb-ink);
+	border: 0;
+	background: transparent;
+	text-decoration: none;
+	-webkit-tap-highlight-color: transparent;
+	touch-action: manipulation;
+}
+
+.fancy-molten-button[data-molten-theme="dark"] {
+	color-scheme: dark;
+}
+
+.fancy-molten-button[data-molten-theme="light"] {
+	color-scheme: light;
+}
+
+.fancy-molten-button[data-ink="dark"] {
+	--mb-ink: var(--mb-ink-dark);
+	--mb-ink-shadow: 0 1px 1px rgb(255 240 200 / 0.4);
+}
+
+/* The engine sizes and places the canvas (it overflows the button so the
+   ribbons, glow and reflection have room); this only layers it. */
+.fancy-molten-button-canvas {
+	position: absolute;
+	z-index: -1;
+	pointer-events: none;
+}
+
+.fancy-molten-button-inner {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.5em;
+	transform-origin: center;
+	transition: transform 260ms var(--ft-ease-overshoot, cubic-bezier(0.34, 1.56, 0.64, 1)); /* off-token: release spring paced to the liquid rebound */
+}
+
+/* The label rides the squash, a little less than the liquid. */
+.fancy-molten-button[data-pressed] .fancy-molten-button-inner {
+	transform: scale(0.96, 0.92);
+	transition-duration: 90ms; /* off-token: the press squash lands under the micro token */
+	transition-timing-function: cubic-bezier(
+		0.2,
+		0,
+		0,
+		1
+	); /* off-token: hard-in curve for the squash */
+}
+
+.fancy-molten-button-label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5em;
+	text-shadow: var(--mb-ink-shadow);
+	transition: opacity var(--ft-duration-fast, 150ms)
+		var(--ft-ease-inout, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.fancy-molten-button[data-loading] .fancy-molten-button-label {
+	opacity: 0;
+}
+
+.fancy-molten-button-spinner {
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 1.15em;
+	height: 1.15em;
+	border-radius: 9999px;
+	border: 1.5px solid color-mix(in srgb, currentColor 28%, transparent);
+	border-top-color: currentColor;
+	animation: fancy-molten-button-spin 0.9s linear infinite;
+}
+
+@keyframes fancy-molten-button-spin {
+	to {
+		transform: rotate(1turn);
+	}
+}
+
+.fancy-molten-button[data-disabled] {
+	opacity: 0.45;
+}
+
+/* The focus ring sits on the real element, with a halo so it reads on light
+   and dark pages alike; the ribbons rise behind it. */
+.fancy-molten-button:focus-visible {
+	outline: 2px solid var(--mb-ring);
+	outline-offset: 3px;
+	box-shadow: 0 0 0 6px var(--mb-halo);
+}
+
+/* CSS liquid: on the server, before the first frame and without WebGL2. A
+   saturated capsule with a specular band, a bright rim and a soft glow. */
+.fancy-molten-button:not([data-molten="on"]) {
+	background:
+		radial-gradient(
+			80% 34% at 50% 22%,
+			hsl(var(--molten-hue) 100% 92% / 0.75),
+			hsl(var(--molten-hue) 100% 80% / 0) 70%
+		),
+		linear-gradient(
+			180deg,
+			hsl(var(--molten-hue) 100% 64%) 0%,
+			hsl(var(--molten-hue) 92% 42%) 48%,
+			hsl(var(--molten-hue) 88% 36%) 70%,
+			hsl(calc(var(--molten-hue) - 18) 100% 58%) 100%
+		);
+	box-shadow:
+		inset 0 0 0 1.5px hsl(var(--molten-hue) 100% 82% / 0.7),
+		inset 0 -3px 6px hsl(calc(var(--molten-hue) + 24) 100% 70% / 0.45),
+		0 6px 22px -6px hsl(var(--molten-hue) 100% 55% / 0.55);
+}
+
+/* The CSS pill keeps the body's mid-tone behind the label: dark ink hues sit
+   lighter, so lift the mid-stops for them. */
+.fancy-molten-button[data-ink="dark"]:not([data-molten="on"]) {
+	background:
+		radial-gradient(
+			80% 34% at 50% 22%,
+			hsl(var(--molten-hue) 100% 94% / 0.8),
+			hsl(var(--molten-hue) 100% 80% / 0) 70%
+		),
+		linear-gradient(
+			180deg,
+			hsl(var(--molten-hue) 100% 70%) 0%,
+			hsl(var(--molten-hue) 95% 52%) 48%,
+			hsl(calc(var(--molten-hue) - 14) 95% 46%) 70%,
+			hsl(var(--molten-hue) 100% 62%) 100%
+		);
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.fancy-molten-button:not([data-molten="on"]):not([data-disabled]):not([data-loading]):hover {
+		filter: saturate(1.15) brightness(1.06);
+	}
+}
+
+.fancy-molten-button:not([data-molten="on"]):focus-visible {
+	box-shadow:
+		inset 0 0 0 1.5px hsl(var(--molten-hue) 100% 82% / 0.7),
+		0 0 0 6px var(--mb-halo);
+}
+
+.fancy-molten-button:not([data-molten="on"]) .fancy-molten-button-canvas {
+	visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.fancy-molten-button-inner,
+	.fancy-molten-button[data-pressed] .fancy-molten-button-inner {
+		transition: none;
+	}
+
+	.fancy-molten-button-spinner {
+		animation: none;
+	}
+}
+
+@media (forced-colors: active) {
+	.fancy-molten-button-canvas {
+		display: none;
+	}
+
+	.fancy-molten-button,
+	.fancy-molten-button:not([data-molten="on"]) {
+		background: ButtonFace;
+		color: ButtonText;
+		border: 1px solid ButtonText;
+		box-shadow: none;
+		filter: none;
+	}
+
+	.fancy-molten-button-label {
+		text-shadow: none;
+	}
+
+	.fancy-molten-button:focus-visible {
+		outline-color: Highlight;
+	}
+
+	.fancy-molten-button-spinner {
+		border-color: ButtonText;
+		border-top-color: Highlight;
+	}
+}
