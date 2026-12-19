@@ -1,125 +1,89 @@
-<!--
-	ReferenceToCode — how an entry goes from something seen to something
-	installed, in three steps. One beam laps the strip: the only moving light
-	in the section (parked under reduced motion by the component itself, and
-	frozen with the site's motion switch through `data-decorative`). No glow:
-	the hero panel keeps the page's only halo.
--->
 <script lang="ts">
-	import { BorderBeam } from "$lib/fancy-ui/border-beam/index.js";
+	import ArrowRight from "@lucide/svelte/icons/arrow-right";
+	import type { CollectionSummary } from "$lib/inspiration/catalog.js";
+	import CollectionTile from "./CollectionTile.svelte";
+	import ShowcaseSearch from "./ShowcaseSearch.svelte";
 
-	const STEPS = [
-		{
-			n: "01",
-			title: "Reference",
-			body: "An interaction worth keeping, captured with who made it and where it lives.",
-		},
-		{
-			n: "02",
-			title: "Analysis",
-			body: "Why it works, when it earns its place, and what to watch on touch and motion.",
-		},
-		{
-			n: "03",
-			title: "Implementation",
-			body: "The closest component, with its import line for Svelte, React, or Vue.",
-		},
-	];
+	let { collections, published }: { collections: CollectionSummary[]; published: number } =
+		$props();
 </script>
 
-<div class="strip">
-	<ol>
-		{#each STEPS as step (step.n)}
-			<li>
-				<span class="n fx-mono">{step.n}</span>
-				<h3>{step.title}</h3>
-				<p>{step.body}</p>
-			</li>
-		{/each}
-	</ol>
-	<div class="beam" data-decorative>
-		<BorderBeam
-			duration={18}
-			size={160}
-			borderWidth={1}
-			colorFrom="#22d3ee"
-			colorTo="#8b5cf6"
-			tail={0.2}
-			glow={0}
-			anchor={8}
-		/>
+<section aria-labelledby="home-collections">
+	<div class="intro" data-scroll="intro">
+		<h2 id="home-collections"><span>From reference</span> <span>to <em>code.</em></span></h2>
+		<p>Find an interaction, see how it works, and open the closest component in your framework.</p>
+		<ShowcaseSearch />
+		<a href="/inspiration"
+			>View all {published} references <ArrowRight size={15} aria-hidden="true" /></a
+		>
 	</div>
-</div>
+	<ul>
+		{#each collections as collection (collection.id)}
+			<li data-scroll="collection"><CollectionTile {collection} /></li>
+		{/each}
+	</ul>
+</section>
 
 <style>
-	.strip {
-		position: relative;
-		border-radius: 16px;
-		background: var(--fx-card);
-		box-shadow: inset 0 0 0 1px var(--fx-hairline);
-		--border-beam-radius: 16px;
-	}
-
-	ol {
+	section {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
+		grid-template-columns: 1fr 1.15fr;
+		gap: 6%;
+		align-items: center;
+		padding-block: 16px 12px;
 	}
-
-	li {
-		position: relative;
-		padding: 28px 28px 32px;
+	h2 {
+		font-weight: 490;
+		font-size: clamp(40px, 5vw, 72px);
+		perspective: 700px;
+		letter-spacing: -0.05em;
+		line-height: 1.12;
 	}
-
-	li + li {
-		box-shadow: inset 1px 0 0 var(--fx-hairline);
+	h2 span {
+		display: block;
+		transform-origin: 50% 100%;
+		--rest: max(0, 1 - var(--enter, 1) * 1.65);
+		transform: translateY(calc(24px * var(--rest))) rotateX(calc(-58deg * var(--rest)));
+		opacity: calc(1 - 0.46 * var(--rest));
 	}
-
-	.n {
-		font-size: 11px;
-		letter-spacing: 0.16em;
-		color: var(--fx-ink-3);
+	h2 span + span {
+		--rest: clamp(0, (0.78 - var(--enter, 1)) * 1.7, 1);
 	}
-
-	h3 {
-		margin-top: 40px;
-		font-size: 20px;
-		line-height: 1.2;
-		font-weight: 650;
-		letter-spacing: -0.02em;
+	em {
+		font: italic 1.18em/0.85 var(--fx-font-serif);
+		letter-spacing: -0.025em;
+		padding-right: 0.12em;
+		color: transparent;
+		filter: var(--palette-filter);
+		background: var(--spectrum);
+		background-clip: text;
 	}
-
 	p {
-		margin-top: 8px;
-		max-width: 340px;
-		font-size: 15px;
-		line-height: 1.5;
+		margin: 20px 0 22px;
 		color: var(--fx-ink-2);
+		letter-spacing: -0.012em;
+		font-size: 16px;
+		max-width: 390px;
 	}
-
-	.beam {
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		pointer-events: none;
+	a {
+		display: inline-flex;
+		gap: 8px;
+		align-items: center;
+		margin-top: 18px;
+		font-size: 14px;
+		font-weight: 470;
 	}
-
-	:global(html[data-motion="paused"]) .beam :global(*) {
-		animation-play-state: paused !important;
+	a:hover {
+		color: #c9b9ff;
 	}
-
-	@media (max-width: 700px) {
-		ol {
+	li + li {
+		border-top: 1px solid var(--fx-hairline);
+	}
+	@media (max-width: 800px) {
+		section {
 			grid-template-columns: minmax(0, 1fr);
-		}
-		li {
-			padding: 20px 20px 22px 20px;
-		}
-		li + li {
-			box-shadow: inset 0 1px 0 var(--fx-hairline);
-		}
-		h3 {
-			margin-top: 14px;
-			font-size: 18px;
+			gap: 24px;
+			padding-block: 0;
 		}
 	}
 </style>

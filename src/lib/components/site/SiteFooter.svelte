@@ -4,7 +4,7 @@
 	card-tier rim around the install block, lit on hover or focus.
 -->
 <script lang="ts">
-	import { onMount } from "svelte";
+	import { onMount, type Snippet } from "svelte";
 	import Logo from "$lib/components/Logo.svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
 	import type { Framework } from "$lib/inspiration/types.js";
@@ -24,9 +24,10 @@
 
 	interface Props {
 		class?: string;
+		children?: Snippet;
 	}
 
-	let { class: className = "" }: Props = $props();
+	let { class: className = "", children }: Props = $props();
 
 	const year = new Date().getFullYear();
 
@@ -127,6 +128,8 @@
 			</div>
 		</section>
 	</div>
+
+	{@render children?.()}
 
 	<div class="legal fx-mono">
 		<span>© {year} FancyUI</span>

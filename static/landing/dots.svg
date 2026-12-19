@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="340" viewBox="0 0 600 340">
+  <defs>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1.25" fill="#ddd7ff" opacity=".23"/>
+    </pattern>
+    <radialGradient id="fade">
+      <stop stop-color="#fff"/>
+      <stop offset="1" stop-color="#333"/>
+    </radialGradient>
+    <mask id="vignette"><path fill="url(#fade)" d="M0 0h600v340H0z"/></mask>
+  </defs>
+  <path fill="url(#dots)" mask="url(#vignette)" d="M0 0h600v340H0z"/>
+</svg>

@@ -4,6 +4,7 @@
 	a single link into the gallery, pre-filtered.
 -->
 <script lang="ts">
+	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 	import { posterFor, type CollectionSummary } from "$lib/inspiration/catalog.js";
 	import { COLLECTION_META } from "$lib/inspiration/types.js";
 
@@ -39,88 +40,91 @@
 	<span class="text">
 		<span class="title">{meta.title}</span>
 		<span class="blurb">{meta.blurb}</span>
-		<span class="count fx-mono"
-			>{collection.count} {collection.count === 1 ? "reference" : "references"}</span
-		>
 	</span>
+	<span class="count fx-mono">{collection.count}<span class="sr-only"> references</span></span>
+	<ArrowUpRight size={17} strokeWidth={1.6} aria-hidden="true" />
 </a>
 
 <style>
 	.tile {
+		--rest: max(0, 1 - var(--enter, 1) * 1.15);
+		--slide: calc(var(--rest) * var(--rest));
+		transform: translateX(calc(min(4vw, 38px) * var(--slide)));
 		display: flex;
-		flex-direction: column;
-		height: 100%;
-		padding: 8px;
-		border-radius: 16px;
-		background: var(--fx-card);
-		box-shadow: inset 0 0 0 1px var(--fx-hairline);
-		transition: box-shadow 180ms var(--fx-ease);
+		align-items: center;
+		min-height: 104px;
+		gap: 18px;
+		color: var(--fx-ink-3);
 	}
-
-	.tile:hover {
-		box-shadow: inset 0 0 0 1px var(--fx-hairline-strong);
-	}
-
 	.tile:focus-visible {
-		outline: 1px solid var(--fx-ink);
-		outline-offset: 2px;
+		--slide: 0;
 	}
-
-	/* Three posters fanned back to front; the front one is the collection's
-	   first pick. */
 	.stack {
+		opacity: calc(1 - 0.54 * var(--slide));
+		flex: none;
 		position: relative;
-		display: block;
-		height: 168px;
-		border-radius: 12px;
-		overflow: hidden;
-		background: var(--fx-canvas);
+		width: 90px;
+		height: 58px;
 	}
-
 	.stack img {
 		position: absolute;
-		left: calc(18px + var(--i) * 46px);
-		top: calc(36px - var(--i) * 12px);
-		width: 58%;
-		height: auto;
-		aspect-ratio: 16 / 10;
+		left: 8px;
+		top: 5px;
+		width: 74px;
+		height: 48px;
+		border-radius: 6px;
 		object-fit: cover;
-		border-radius: 8px;
 		box-shadow:
 			0 0 0 1px var(--fx-hairline-strong),
-			0 12px 28px rgb(0 0 0 / 0.55);
+			0 7px 12px #0007;
+		transform: translateX(calc((var(--i) - 1) * 7px)) rotate(calc((var(--i) - 1) * 8deg));
+		translate: calc((var(--i) - 1) * -22px * var(--slide))
+			calc((var(--i) - 1) * 20px * var(--slide));
+		rotate: calc((var(--i) - 1) * -29deg * var(--slide));
 		z-index: calc(3 - var(--i));
-		transition: transform 260ms var(--fx-ease);
 	}
-
-	.tile:hover .stack img {
-		transform: translateY(calc(var(--i) * -4px - 2px));
-	}
-
 	.text {
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-		padding: 14px 6px 6px;
+		display: grid;
+		gap: 3px;
+		margin-right: auto;
 	}
-
 	.title {
-		font-size: 15px;
-		line-height: 20px;
-		font-weight: 600;
+		font-size: 17px;
+		font-weight: 510;
+		letter-spacing: -0.025em;
+		color: var(--fx-ink);
 	}
-
 	.blurb {
 		font-size: 13px;
-		line-height: 18px;
-		color: var(--fx-ink-3);
 	}
-
 	.count {
-		margin-top: 8px;
-		font-size: 10.5px;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-		color: var(--fx-ink-3);
+		font-size: 12px;
+	}
+	.tile:is(:hover, :focus-visible) {
+		color: var(--fx-ink);
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		.stack img {
+			transition: transform 360ms var(--fx-ease);
+		}
+		.tile:is(:hover, :focus-visible) img {
+			transform: translate(calc((var(--i) - 1) * 14px), -4px) rotate(calc((var(--i) - 1) * 15deg));
+		}
+	}
+	@media (max-width: 1050px) {
+		.blurb {
+			display: none;
+		}
+		.tile {
+			min-height: 88px;
+		}
+	}
+	@media (max-width: 500px) {
+		.title {
+			font-size: 15px;
+		}
+		.tile {
+			gap: 12px;
+		}
 	}
 </style>

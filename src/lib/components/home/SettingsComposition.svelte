@@ -22,7 +22,27 @@
 	const SWITCH_ROW = "flex w-full flex-row-reverse justify-between text-[14px]";
 </script>
 
-<div class="settings">
+<div
+	class="settings"
+	class:lines={grid}
+	data-density={density}
+	style:border-radius="{radius}px"
+	style:--duration="{500 - speed * 4}ms"
+	role="group"
+	aria-label="Settings preview"
+	onpointermove={(event) => {
+		if (!parallax || event.pointerType !== "mouse") return;
+		const el = event.currentTarget;
+		const { left, top, width, height } = el.getBoundingClientRect();
+		el.style.setProperty("--x", `${(0.5 - (event.clientY - top) / height) * 5}deg`);
+		el.style.setProperty("--y", `${((event.clientX - left) / width - 0.5) * 5}deg`);
+	}}
+	onpointerleave={(event) => {
+		event.currentTarget.style.removeProperty("--x");
+		event.currentTarget.style.removeProperty("--y");
+	}}
+	class:parallax
+>
 	<p class="title">Workspace settings</p>
 	<Tabs bind:value={tab}>
 		<TabsList>
@@ -98,9 +118,31 @@
 		gap: 14px;
 		height: 100%;
 		padding: 20px 22px;
-		border-radius: 12px;
-		background: var(--fx-panel-solid);
+		background-color: var(--fx-panel-solid);
+		overflow: auto;
 		box-shadow: inset 0 0 0 1px var(--fx-hairline);
+	}
+
+	.lines {
+		background-image:
+			linear-gradient(90deg, #c0b9ff08 1px, transparent 1px),
+			linear-gradient(#c0b9ff08 1px, transparent 1px);
+		background-size: 24px 24px;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		:global(html:not([data-motion="paused"])) .parallax {
+			transform: perspective(900px) rotateX(var(--x, 0deg)) rotateY(var(--y, 0deg));
+			transition: transform var(--duration) var(--fx-ease);
+		}
+		.row {
+			transition: min-height var(--duration) var(--fx-ease);
+		}
+	}
+	[data-density="compact"] .row {
+		min-height: 44px;
+	}
+	[data-density="roomy"] .row {
+		min-height: 67px;
 	}
 
 	/* One-hue fill on --ft-accent. Set here, on the wrap's own rule: the
@@ -148,9 +190,15 @@
 
 	@media (max-width: 700px) {
 		.settings {
-			padding: 14px;
+			padding: 12px;
+			gap: 6px;
+		}
+		.settings :global([role="tab"]) {
+			font-size: 12px;
+			padding-inline: 8px;
 		}
 		.row:not(.stack) {
+			gap: 6px;
 			flex-wrap: wrap;
 		}
 	}
