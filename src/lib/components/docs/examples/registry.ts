@@ -806,6 +806,55 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 		},
 		{ name: "Playground", title: "Interactive Playground" },
 	],
+	"molten-button": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description:
+				"A calm glossy capsule; hover or focus it and ribbons of the same liquid erupt and orbit, then melt back.",
+		},
+		{ name: "Hues", title: "Hues", description: "The thin-film colour follows the hue prop." },
+		{ name: "Sizes", title: "Sizes", description: "Three heights: 36, 44 and 56 px." },
+		{
+			name: "States",
+			title: "States",
+			description: "Loading, disabled, a link, calm ribbons and a reflection.",
+		},
+	],
+	"molten-switch": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "Toggling drags the thumb through the liquid, which sheds a droplet.",
+		},
+		{
+			name: "ThemeSwitch",
+			title: "Theme Switch",
+			description: "A light and dark switch with icons on the thumb, driving the page it sits on.",
+		},
+		{
+			name: "Sizes",
+			title: "Sizes",
+			description: "Three track sizes, each with its own hue once on.",
+		},
+	],
+	"molten-slider": [
+		{
+			name: "BasicUsage",
+			title: "Basic Usage",
+			description: "Drag the thumb and the bar bulges around it and ripples.",
+		},
+		{
+			name: "HuePicker",
+			title: "Hue Picker",
+			description: "Hue mode paints the bar with the hue wheel and reports the angle.",
+		},
+		{
+			name: "Tinted",
+			title: "Tinted",
+			description: "A hue per slider, a step grid and a faint reflection.",
+		},
+	],
 	"smoked-slider": [
 		{
 			name: "BasicUsage",

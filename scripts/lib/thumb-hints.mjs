@@ -33,6 +33,7 @@
 export const THUMB_HINTS = {
 	"image-trail-cursor": { sweep: true },
 	"smooth-cursor": { hover: [0.5, 0.5] },
+	"molten-button": { hover: [0.5, 0.5] },
 	"direction-aware-hover": { hover: [0.5, 0.5] },
 	"card-spotlight": { hover: [0.4, 0.4] },
 	"glare-card": { hover: [0.35, 0.35] },

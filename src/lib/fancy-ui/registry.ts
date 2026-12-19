@@ -13074,6 +13074,314 @@ export const registry: Record<string, ComponentMeta> = {
 			},
 		],
 	},
+
+	"molten-button": {
+		name: "MoltenButton",
+		slug: "molten-button",
+		description:
+			"A glossy liquid-chrome pill. At rest a calm capsule; on hover or focus ribbons of the same liquid erupt and orbit it, and on leave they melt back. A press squashes it. Other native attributes are forwarded to the rendered element",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		tags: [
+			"molten",
+			"liquid",
+			"chrome",
+			"button",
+			"webgl",
+			"shader",
+			"iridescent",
+			"hover",
+			"press",
+		],
+		props: [
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Height (36 / 44 / 56 px), padding and type size",
+			},
+			{
+				name: "hue",
+				type: "number | null",
+				default: "318",
+				description:
+					"Liquid hue in degrees; the thin-film colour shifts around it. null lets the theme pick (324 dark, 56 light)",
+			},
+			{
+				name: "ribbons",
+				type: "boolean",
+				default: "true",
+				description: "Ribbons erupt and orbit the body on hover and keyboard focus",
+			},
+			{
+				name: "reflection",
+				type: "boolean",
+				default: "false",
+				description: "A faint blurred reflection under the button",
+			},
+			{
+				name: "theme",
+				type: '"auto" | "dark" | "light"',
+				default: '"auto"',
+				description:
+					"The page the control sits on; auto reads it from the page and follows changes",
+			},
+			{
+				name: "href",
+				type: "string",
+				description: "Render an <a> instead of a <button>",
+			},
+			{
+				name: "loading",
+				type: "boolean",
+				default: "false",
+				description: "aria-busy, a spinner over the label, clicks refused; keeps focus",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description:
+					"Native disabled on a button; on a link, href is dropped and it leaves the tab order",
+			},
+			{
+				name: "class",
+				type: "string",
+				default: '""',
+				description: "Additional CSS classes",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | HTMLAnchorElement | null",
+				default: "null",
+				description: "Bindable rendered element",
+			},
+		],
+		slots: [{ name: "children", description: "The label" }],
+	},
+
+	"molten-switch": {
+		name: "MoltenSwitch",
+		slug: "molten-switch",
+		description:
+			"A liquid-chrome switch: a round pearly thumb with an icon slot is dragged through the liquid, which bulges ahead of it, stretches behind and sheds small droplets that fall back in",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		tags: ["molten", "liquid", "chrome", "switch", "toggle", "webgl", "shader", "droplets", "form"],
+		props: [
+			{
+				name: "checked",
+				type: "boolean",
+				default: "false",
+				description: "Whether the switch is on. Bindable",
+			},
+			{
+				name: "onCheckedChange",
+				type: "(checked: boolean) => void",
+				description: "Called with the new value after a click, key, drag or form reset",
+			},
+			{
+				name: "size",
+				type: '"sm" | "md" | "lg"',
+				default: '"md"',
+				description: "Track size: 50x24, 66x30 or 88x40 px",
+			},
+			{
+				name: "hue",
+				type: "number",
+				description: "Liquid hue in degrees. Unset: 324 on a dark page, 56 on a light one",
+			},
+			{
+				name: "hueChecked",
+				type: "number",
+				description: "Hue while on, in degrees. Unset: hue",
+			},
+			{
+				name: "theme",
+				type: '"auto" | "dark" | "light"',
+				default: '"auto"',
+				description:
+					"The page the control sits on; auto reads it from the page and follows changes",
+			},
+			{
+				name: "droplets",
+				type: "boolean",
+				default: "true",
+				description: "A toggle sheds droplets that fall back into the track",
+			},
+			{
+				name: "reflection",
+				type: "boolean",
+				default: "false",
+				description: "A faint blurred reflection under the switch",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Native disabled; the value is not submitted",
+			},
+			{
+				name: "name",
+				type: "string",
+				description: "Name of the hidden input submitted while on",
+			},
+			{
+				name: "value",
+				type: "string",
+				default: '"on"',
+				description: "Value submitted while on",
+			},
+			{
+				name: "label",
+				type: "string",
+				description: "aria-label, for a switch with no visible children text",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Classes on the wrapping <label>",
+			},
+			{
+				name: "ref",
+				type: "HTMLButtonElement | null",
+				default: "null",
+				description: "Bindable native button",
+			},
+		],
+		slots: [
+			{ name: "children", description: "Visible label after the track; clicking it toggles" },
+			{ name: "iconOff", description: "Decorative icon on the thumb while off" },
+			{ name: "iconOn", description: "Decorative icon on the thumb while on" },
+		],
+	},
+
+	"molten-slider": {
+		name: "MoltenSlider",
+		slug: "molten-slider",
+		description:
+			"A thin liquid-chrome bar over a native range input: dragging bulges the bar around the round thumb and ripples it. A hue mode paints the bar with the hue wheel and reports the angle",
+		category: "buttons",
+		group: "fancy",
+		status: "done",
+		tags: [
+			"molten",
+			"liquid",
+			"chrome",
+			"slider",
+			"range",
+			"hue",
+			"color picker",
+			"webgl",
+			"shader",
+			"form",
+		],
+		props: [
+			{
+				name: "value",
+				type: "number",
+				default: "0",
+				description:
+					"Current value; bindable. Snapped to the step grid and clamped. In hue mode, the angle in degrees",
+			},
+			{
+				name: "min",
+				type: "number",
+				default: "0",
+				description: "Lower bound. Ignored in hue mode (0)",
+			},
+			{
+				name: "max",
+				type: "number",
+				default: "100",
+				description: "Upper bound. Ignored in hue mode (360)",
+			},
+			{
+				name: "step",
+				type: "number",
+				default: "1",
+				description: "Increment, fractional steps included",
+			},
+			{
+				name: "onValueChange",
+				type: "(value: number) => void",
+				description: "Called on every change: drag, key, assistive tech",
+			},
+			{
+				name: "onValueCommit",
+				type: "(value: number) => void",
+				description: "Called with the final value when a drag ends or a key sets a value",
+			},
+			{
+				name: "mode",
+				type: '"value" | "hue"',
+				default: '"value"',
+				description: "hue: a 0 to 360 picker, the bar painted with the hue wheel",
+			},
+			{
+				name: "hue",
+				type: "number",
+				description: "Liquid hue in degrees, value mode. Unset: 324 on dark pages, 56 on light",
+			},
+			{
+				name: "theme",
+				type: '"auto" | "dark" | "light"',
+				default: '"auto"',
+				description:
+					"The page the control sits on; auto reads it from the page and follows changes",
+			},
+			{
+				name: "reflection",
+				type: "boolean",
+				default: "false",
+				description: "A faint blurred reflection under the slider",
+			},
+			{
+				name: "disabled",
+				type: "boolean",
+				default: "false",
+				description: "Blocks dragging and keys",
+			},
+			{
+				name: "id",
+				type: "string",
+				description: "Id of the native input, for <label for>",
+			},
+			{
+				name: "name",
+				type: "string",
+				description: "Native name, read on form submission",
+			},
+			{
+				name: "aria-label",
+				type: "string",
+				description: "Accessible name when no visible label points at the slider",
+			},
+			{
+				name: "aria-labelledby",
+				type: "string",
+				description: "Id of the element that labels the slider",
+			},
+			{
+				name: "formatValue",
+				type: "(value: number) => string",
+				description: "aria-valuetext. Hue mode defaults to N degrees",
+			},
+			{
+				name: "class",
+				type: "string",
+				description: "Classes on the outer wrapper; set the width here",
+			},
+			{
+				name: "ref",
+				type: "HTMLInputElement | null",
+				default: "null",
+				description: "Bindable reference to the native range input",
+			},
+		],
+	},
 };
 
 // =============================================================================

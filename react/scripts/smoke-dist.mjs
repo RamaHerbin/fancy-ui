@@ -37,8 +37,14 @@ import { SERVER_MODULES } from "./client-boundary.mjs";
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
 
-/** Ceilings, not targets. Today: 708.4 kB of JS, 114.3 kB of CSS (both printed below). */
-const BUDGET_GZIP_JS = 720 * 1024;
+/**
+ * Ceilings, not targets. Today: 739.9 kB of JS (708.4 before the three molten controls and their
+ * engine), 114.3 kB of CSS (both printed below). The molten share, gzipped per emitted module
+ * (the build keeps one module per source file, so the engine is in dist once): engine 6.0 kB,
+ * shader source 5.2 kB, spring 0.7 kB, three wrappers 8.6 kB, three cores 3.8 kB, about 24.4 kB
+ * in all; the rest of the 31.5 kB step is the barrel and other modules that moved since 708.4.
+ */
+const BUDGET_GZIP_JS = 750 * 1024;
 const BUDGET_GZIP_CSS = 130 * 1024;
 
 const RENDERED_FLOOR = 150;

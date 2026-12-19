@@ -47,6 +47,11 @@ export const VUE_SHARED_ITEMS: Readonly<Record<string, SharedItem>> = Object.fre
 		description:
 			"The smoked-glass engine: one WebGL2 context for every glass surface, its shader and its springs.",
 	},
+	"internals-molten": {
+		title: "Shared internals (molten)",
+		description:
+			"The liquid-chrome engine: one WebGL2 context for every Molten control, its shader and its springs.",
+	},
 	sound: {
 		title: "Sound",
 		description: "The opt-in interface sound engine, its themes, composables and toggle.",
@@ -79,7 +84,7 @@ export function vueGroupOf(relPath: string): string | null {
 		if (parts.length === 2) return "internals";
 		if (
 			parts.length === 3 &&
-			(parts[1] === "dom" || parts[1] === "motion" || parts[1] === "glass")
+			(parts[1] === "dom" || parts[1] === "motion" || parts[1] === "glass" || parts[1] === "molten")
 		) {
 			return `internals-${parts[1]}`;
 		}
