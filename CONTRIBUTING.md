@@ -70,6 +70,23 @@ All of these run in CI and must pass. When you touch `react/` or `vue/`, also ru
 
 The other specs (`builder-*`, `inspiration`, `sound-lab`) are not run there yet. Run them locally with `pnpm test:e2e` when a change touches the builder, the Inspiration gallery or the sound lab. Keep specs offline: stub third-party requests with `page.route` instead of reaching the network.
 
+### Recording a component clip
+
+`pnpm record:clips` records a few seconds of a component in motion. It opens the component's doc preview on the dev-only stage `/_capture/<slug>?stage=component` (a 404 outside `vite dev`; the query picks the component when an Inspiration entry shares the slug) in headless Chromium, with the clock running, and writes the clips to `.clips/`, which git ignores. Clips are build outputs: never commit one.
+
+```bash
+pnpm dev --port 5173 --strictPort
+pnpm record:clips                                  # the first set, 6 s, 1280x720, dark
+pnpm record:clips --only compare,tick-nav --seconds 4 --size square --theme light
+pnpm record:clips --base http://localhost:5174     # another dev server
+```
+
+- **Outputs.** `<slug>.webm` always. With ffmpeg on your `PATH`, the lead-in before the page paints is trimmed and you also get `<slug>.mp4` (H.264, yuv420p, faststart) and an animated `<slug>.webp`, 640 px wide at 12 fps, sized for a README. Without ffmpeg the `.webm` is the raw, untrimmed recording, and the script says so.
+- **Size and scale.** `--size` takes `landscape` (1280x720), `square` (1080x1080), `portrait` (720x1280) or any even `WxH`. The recording is at 2x when the headless browser reaches a GPU, and at 1x on software GL, where 2x frames drop the clip to a few frames a second; `--scale` forces either. `--gl software` forces software GL. The demo is zoomed (up to 2x) to fill the stage.
+- **Pointer paths.** A component that only moves under the pointer, or once something is clicked, needs the pointer to act while it records. Paths are data in `scripts/lib/clip-paths.mjs`, next to the still-capture hints: glides, clicks, presses and waits, as fractions of the stage or of an element inside it. A slug without one gets a slow figure-eight over the stage.
+- **Blank and frozen clips fail.** Frames sampled from each clip must not be near-uniform, and consecutive samples must differ. A failing slug is named, its files are removed, and the script exits non-zero. `pnpm record:clips --self-test` checks the guard alone; `pnpm test:clips` runs the unit tests.
+- **Rendering limits.** Headless Chromium reports no HDR display, so the HDR layers of SunSwitch, PixelScene and the other HDR components never render in a clip: you get their standard-range look. On software GL, WebGL effects render but more slowly.
+
 ## Docs translations (i18n)
 
 The docs site is localized through a single mechanism: **message catalogs** in `src/lib/i18n/messages/`. `en.ts` is the source of truth; every other `<code>.ts` file translates the same keys. The catalog is a flat object of string messages, read at runtime with three helpers from `$lib/stores`, each falling back to English per key:

@@ -120,8 +120,10 @@ export async function applyPointerHint(page, stage, hint = {}) {
  * A browser context at 2x (or `scale`) with the motion preference left on, whose pages
  * start with the given localStorage keys already set (theme, motion…).
  *
+ * `recordVideo` is passed through to Playwright (scripts/record-clips.mjs).
+ *
  * @param {import("@playwright/test").Browser} browser
- * @param {{ theme?: "dark" | "light", scale?: number, viewport?: { width: number, height: number }, localStorage?: Record<string, string> }} options
+ * @param {{ theme?: "dark" | "light", scale?: number, viewport?: { width: number, height: number }, localStorage?: Record<string, string>, recordVideo?: { dir: string, size?: { width: number, height: number } } }} options
  */
 export async function newCaptureContext(
 	browser,
@@ -130,6 +132,7 @@ export async function newCaptureContext(
 		scale = 2,
 		viewport = { width: 1280, height: 900 },
 		localStorage: seed = {},
+		recordVideo,
 	} = {}
 ) {
 	const context = await browser.newContext({
@@ -137,6 +140,7 @@ export async function newCaptureContext(
 		viewport,
 		colorScheme: theme,
 		reducedMotion: "no-preference",
+		...(recordVideo ? { recordVideo } : {}),
 	});
 	await context.addInitScript((entries) => {
 		try {
