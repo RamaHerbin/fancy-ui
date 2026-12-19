@@ -102,8 +102,8 @@
 					stroke-linecap="round"
 				/>
 			</svg>
-			<span>Search</span>
-			<kbd class="fx-mono" aria-hidden="true">{modKey}K</kbd>
+			<span>Search the docs</span>
+			<kbd class="fx-mono" aria-hidden="true" data-key="{modKey}K"></kbd>
 		</button>
 
 		<a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="github">
@@ -267,6 +267,9 @@
 		color: var(--fx-ink-2, #a8a7a1);
 	}
 
+	.search kbd::after {
+		content: attr(data-key);
+	}
 	.search kbd {
 		margin-left: auto;
 		padding: 1px 5px;
