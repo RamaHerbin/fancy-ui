@@ -1,300 +1,174 @@
-<!--
-	PreviewCard — the home page's poster card: one reference, its poster, who
-	made it, which frameworks ship it and a save toggle. Posters only; the live
-	demo belongs to the Inspiration gallery.
-
-	The title link is stretched over the whole card; the save button sits above
-	it as a sibling, so nothing interactive is nested in the link.
--->
 <script lang="ts">
 	import { onMount } from "svelte";
-	import { RimLight } from "$lib/components/site/materials/index.js";
-	import { KNOWN_IDS, posterFor } from "$lib/inspiration/catalog.js";
+	import Bookmark from "@lucide/svelte/icons/bookmark";
+	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
+	import CodeXml from "@lucide/svelte/icons/code-xml";
+	import { KNOWN_IDS } from "$lib/inspiration/catalog.js";
 	import { FRAMEWORK_LABELS, type Framework, type Reference } from "$lib/inspiration/types.js";
+	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
 	import { createSavedState } from "$lib/stores/saved.svelte.js";
-	import { originBadge } from "$lib/components/inspiration/labels.js";
+	import { inView } from "$lib/fancy-ui/_internals/motion/in-view.js";
+	import PreviewDemo from "./PreviewDemo.svelte";
 
 	interface Props {
 		entry: Reference;
-		/** Frameworks with a port of the reference's library component. */
-		frameworks?: readonly Framework[];
-		/** Position in the grid: seeds the rim. */
-		index?: number;
-		paused?: boolean;
-		/** Load the poster right away (first row: it is the largest paint). */
-		eager?: boolean;
-		/** Fetch the poster ahead of other images (the very first card only). */
-		priority?: boolean;
+		frameworks: readonly Framework[];
+		paused: boolean;
+		eager: boolean;
 	}
 
-	let {
-		entry,
-		frameworks = [],
-		index = 0,
-		paused = false,
-		eager = false,
-		priority = false,
-	}: Props = $props();
-
-	const ORDER: Framework[] = ["react", "svelte", "vue"];
+	let { entry, frameworks, paused, eager }: Props = $props();
 
 	const saved = createSavedState(KNOWN_IDS);
+	const store = createFrameworkState();
 	let mounted = $state(false);
+	let visible = $state(false);
 	onMount(() => (mounted = true));
 
-	const poster = $derived(posterFor(entry));
-	const origin = $derived(originBadge(entry));
-	const byline = $derived(
-		entry.product && entry.product !== entry.creator
-			? `${entry.creator} · ${entry.product}`
-			: entry.creator
+	const name = $derived(
+		entry.slug
+			.split("-")
+			.map((word) => word[0].toUpperCase() + word.slice(1))
+			.join(" ")
 	);
-	const tags = $derived([...entry.styleTags, ...entry.interactionTags].slice(0, 2));
-	const shipped = $derived(ORDER.filter((fw) => frameworks.includes(fw)));
+	const framework = $derived(
+		mounted && frameworks.includes(store.framework) ? store.framework : "svelte"
+	);
+	const docs = $derived(`View ${FRAMEWORK_LABELS[framework]} code for ${name}`);
 	const isSaved = $derived(mounted && saved.ids.has(entry.id));
-
-	let active = $state(false);
-	let angle = $state<number | undefined>();
-
-	function pointerAngle(event: PointerEvent): number {
-		const r = (event.currentTarget as HTMLElement).getBoundingClientRect();
-		const dx = event.clientX - (r.left + r.width / 2);
-		const dy = event.clientY - (r.top + r.height / 2);
-		return (Math.atan2(dx, -dy) * 180) / Math.PI;
-	}
 </script>
 
 <article
-	class="card"
 	data-preview-card
-	onpointerenter={(e) => {
-		active = true;
-		angle = pointerAngle(e);
-	}}
-	onpointermove={(e) => (angle = pointerAngle(e))}
-	onpointerleave={() => (active = false)}
-	onfocusin={() => (active = true)}
-	onfocusout={(e) => {
-		if (!e.currentTarget.contains(e.relatedTarget as Node | null)) active = false;
-	}}
+	data-scroll="card"
+	aria-label={name}
+	use:inView={{ once: false, onChange: (inside) => (visible = inside) }}
 >
-	<div class="stage">
-		{#if poster}
-			<img
-				src={poster.src}
-				width={poster.width}
-				height={poster.height}
-				alt={poster.alt}
-				loading={eager ? "eager" : "lazy"}
-				fetchpriority={priority ? "high" : undefined}
-				decoding="async"
-			/>
-		{:else}
-			<div class="blank"><span>{entry.title}</span></div>
-		{/if}
-		<span class="origin fx-mono">{origin}</span>
-		<button
-			type="button"
-			class="save"
-			aria-pressed={mounted ? isSaved : undefined}
-			aria-label="Save {entry.title}"
-			onclick={() => saved.toggleSaved(entry.id)}
-		>
-			<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
-				<path
-					d="M4 2.5h8v11l-4-2.8-4 2.8z"
+	<div class="face" class:network={entry.slug === "animated-beam"}>
+		<PreviewDemo slug={entry.slug} running={visible && !paused} {framework} {eager} />
+		<div class="meta">
+			<h3>
+				<a href="/inspiration/{entry.slug}">
+					{name}<ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
+				</a>
+			</h3>
+			<a class="code" href="/docs/components/{entry.slug}" aria-label={docs} title={docs}>
+				<CodeXml size={17} strokeWidth={1.7} aria-hidden="true" />
+			</a>
+			<button
+				type="button"
+				class="save"
+				aria-pressed={mounted ? isSaved : undefined}
+				aria-label="Save {entry.title}"
+				title={isSaved ? "Remove from saved" : "Save"}
+				onclick={() => saved.toggleSaved(entry.id)}
+			>
+				<Bookmark
+					size={16}
+					strokeWidth={1.65}
 					fill={isSaved ? "currentColor" : "none"}
-					stroke="currentColor"
-					stroke-width="1.4"
-					stroke-linejoin="round"
+					aria-hidden="true"
 				/>
-			</svg>
-		</button>
-	</div>
-	<div class="meta">
-		<h3><a href="/inspiration/{entry.slug}" class="stretched">{entry.title}</a></h3>
-		<p class="byline">{byline}</p>
-		<div class="badges">
-			<span class="fws fx-mono">
-				<span class="sr-only"
-					>{shipped.length
-						? `Ships for ${shipped.map((fw) => FRAMEWORK_LABELS[fw]).join(", ")}`
-						: "No library port"}</span
-				>
-				{#each ORDER as fw (fw)}
-					<span class="fw" aria-hidden="true" class:off={!frameworks.includes(fw)}
-						>{FRAMEWORK_LABELS[fw][0]}</span
-					>
-				{/each}
-			</span>
-			<span class="tags">
-				{#each tags as tag (tag)}<span>#{tag}</span>{/each}
-			</span>
+			</button>
 		</div>
 	</div>
-	<RimLight tier="card" seed={index} {active} {angle} {paused} />
 </article>
 
 <style>
-	.card {
-		position: relative;
-		padding: 8px;
-		border-radius: 16px;
-		background: var(--fx-card);
-		box-shadow: inset 0 0 0 1px var(--fx-hairline);
+	article {
+		min-width: 0;
 	}
-
-	.stage {
-		position: relative;
-		border-radius: 12px;
-		overflow: hidden;
-		aspect-ratio: 16 / 10;
-		background: var(--fx-canvas);
+	.face {
+		--lag: 1;
+		--rest: min(1, (1 - var(--enter, 1)) * var(--lag));
+		--lift: calc(var(--rest) * var(--rest));
+		--travel: 12px;
+		transform-origin: 50% 0;
+		transform: perspective(860px) translateY(calc(var(--travel) * var(--lift)))
+			rotateX(calc(-12deg * var(--lift))) scale(calc(1 - 0.045 * var(--lift)));
+		opacity: calc(1 - 0.25 * var(--lift));
 	}
-
-	.stage img {
-		display: block;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
+	/* AnimatedBeam measures between endpoints with getBoundingClientRect.
+	   Keep those distances intact, including on resize during a scroll. */
+	.network {
+		transform: translateY(calc(var(--travel) * var(--lift)));
 	}
-
-	.blank {
-		display: grid;
-		place-items: center;
-		height: 100%;
-		padding: 24px;
-		background: var(--fx-card-raised);
-		font-size: 15px;
-		font-weight: 600;
-		text-align: center;
-		color: var(--fx-ink-2);
+	article:focus-within .face {
+		--lift: 0;
 	}
-
-	.origin {
-		position: absolute;
-		top: 10px;
-		left: 10px;
-		display: inline-flex;
-		align-items: center;
-		height: 20px;
-		padding: 0 7px;
-		border-radius: 6px;
-		font-size: 10px;
-		letter-spacing: 0.12em;
-		color: var(--fx-ink);
-		background: rgb(9 9 11 / 0.6);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.35);
-		backdrop-filter: blur(8px);
-	}
-
-	.save {
-		position: absolute;
-		top: 8px;
-		right: 8px;
-		z-index: 2;
-		display: grid;
-		place-items: center;
-		width: 32px;
-		height: 32px;
-		border-radius: 999px;
-		color: var(--fx-ink);
-		background: rgb(9 9 11 / 0.55);
-		box-shadow: inset 0 0 0 1px var(--fx-hairline-strong);
-		backdrop-filter: blur(8px);
-		cursor: pointer;
-		opacity: 0;
-		transition: opacity 180ms var(--fx-ease);
-	}
-
-	.card:hover .save,
-	.card:focus-within .save,
-	.save[aria-pressed="true"] {
-		opacity: 1;
-	}
-
-	@media (hover: none) {
-		.save {
-			opacity: 1;
+	@media (min-width: 701px) {
+		.face {
+			--travel: 40px;
 		}
 	}
-
-	/* A finger needs a 40 px target. */
-	@media (pointer: coarse) {
-		.save {
-			top: 6px;
-			right: 6px;
-			width: 40px;
-			height: 40px;
+	@media (min-width: 701px) and (max-width: 1000px) {
+		article:nth-child(even) .face {
+			--lag: 1.28;
+		}
+	}
+	@media (min-width: 1001px) {
+		article:nth-child(3n + 2) .face {
+			--lag: 1.18;
+		}
+		article:nth-child(3n + 3) .face {
+			--lag: 1.42;
 		}
 	}
 
 	.meta {
-		padding: 12px 6px 4px;
-	}
-
-	h3 {
-		font-size: 15px;
-		line-height: 20px;
-		font-weight: 600;
-	}
-
-	.stretched::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		z-index: 1;
-		border-radius: 16px;
-	}
-
-	.stretched:focus-visible {
-		outline: none;
-	}
-
-	.card:has(.stretched:focus-visible) {
-		outline: 1px solid var(--fx-ink);
-		outline-offset: 2px;
-	}
-
-	.byline {
-		margin-top: 2px;
-		font-size: 13px;
-		line-height: 18px;
-		color: var(--fx-ink-3);
-	}
-
-	.badges {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		margin-top: 10px;
-	}
-
-	.fws {
-		display: flex;
+		margin: 6px -4px 0 3px;
 		gap: 4px;
 	}
-
-	.fws .fw {
-		display: grid;
-		place-items: center;
-		width: 20px;
-		height: 20px;
-		border-radius: 5px;
-		font-size: 10px;
-		color: var(--fx-ink-2);
-		box-shadow: inset 0 0 0 1px var(--fx-hairline);
+	h3 {
+		margin-right: auto;
+		font-size: 15px;
+		font-weight: 500;
+		letter-spacing: -0.025em;
 	}
-
-	.fws .fw.off {
-		color: var(--fx-ink-3);
-		box-shadow: inset 0 0 0 1px rgb(242 241 236 / 0.05);
-	}
-
-	.tags {
+	a,
+	button {
 		display: flex;
-		gap: 10px;
-		font-size: 12px;
+		align-items: center;
+		justify-content: center;
+	}
+	h3 a {
+		gap: 5px;
+		height: 36px;
+	}
+	h3 :global(svg) {
 		color: var(--fx-ink-3);
+		transition: transform 180ms;
+	}
+	h3 a:hover :global(svg) {
+		color: white;
+		transform: translate(1px, -1px);
+	}
+	.code,
+	.save {
+		height: 34px;
+		width: 34px;
+		cursor: pointer;
+		color: var(--fx-ink-3);
+		border-radius: 9px;
+		transition:
+			color 180ms,
+			background 180ms;
+	}
+	.save[aria-pressed="true"] {
+		color: #c5acff;
+	}
+	.code:hover,
+	.save:hover {
+		background: var(--fx-card-raised);
+		color: var(--fx-ink);
+	}
+	@media (pointer: coarse) {
+		.code,
+		.save {
+			height: 42px;
+			width: 42px;
+		}
 	}
 </style>

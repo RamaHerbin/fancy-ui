@@ -33,9 +33,11 @@
 	const uid = $props.id();
 </script>
 
-<article class="comp" aria-labelledby="comp-{uid}">
+<article class="comp" data-scroll="composition" aria-labelledby="comp-{uid}">
 	<div
 		class="stage"
+		role="group"
+		aria-label="{title} demo"
 		use:inView={{ rootMargin: "240px", onChange: (v) => v && (visible = true) }}
 		onpointerenter={() => (active = true)}
 		onpointerleave={() => (active = false)}
@@ -45,7 +47,7 @@
 		}}
 	>
 		{#if visible}
-			{@render children()}
+			<div class="screen">{@render children()}</div>
 		{/if}
 		<RimLight tier="card" {seed} {active} {paused} />
 	</div>
@@ -74,16 +76,52 @@
 	}
 
 	.stage {
+		--rest: calc(1 - var(--enter, 1));
+		--fold: calc(var(--rest) * var(--rest));
+		--tint: #c396ff;
+		transform-origin: 50% 0;
+		transform: perspective(1050px) rotateX(calc(-32deg * var(--fold)));
 		position: relative;
 		height: 420px;
 		padding: 20px;
 		border-radius: 16px;
 		background:
-			radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.03), transparent 60%), var(--fx-card);
+			radial-gradient(ellipse at 10% 110%, #847fff40, transparent 63%),
+			radial-gradient(ellipse at 90% 4%, #9158c64d, transparent 60%), var(--fx-card);
 		box-shadow: inset 0 0 0 1px var(--fx-hairline);
 		overflow: hidden;
 	}
 
+	.comp:focus-within .stage {
+		--rest: 0;
+	}
+
+	.screen {
+		height: 100%;
+		transform: translateY(calc(45px * var(--fold))) scale(calc(1 - 0.07 * var(--fold)));
+		opacity: calc(1 - 0.22 * var(--fold));
+	}
+
+	.stage::after {
+		content: "";
+		position: absolute;
+		pointer-events: none;
+		inset: 0;
+		background:
+			linear-gradient(180deg, #fff1, transparent 40%),
+			radial-gradient(ellipse at 50% 0, var(--tint), transparent 70%);
+		transform: translateY(calc((0.66 - var(--rest)) * 160%));
+		opacity: calc(0.32 * var(--rest));
+		mask-image: linear-gradient(transparent, black 24%, transparent 85%);
+		filter: var(--palette-filter);
+	}
+
+	.comp:nth-child(2) .stage {
+		--tint: #81bcff;
+		background:
+			radial-gradient(ellipse at 8% 0%, #579cf23b, transparent 66%),
+			radial-gradient(ellipse at 90% 99%, #5d77cb47, transparent 54%), var(--fx-card);
+	}
 	.meta {
 		padding: 14px 4px 0;
 	}
@@ -154,7 +192,7 @@
 
 	@media (max-width: 700px) {
 		.stage {
-			height: 380px;
+			height: 400px;
 			padding: 12px;
 		}
 		.head {
