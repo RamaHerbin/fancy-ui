@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"Steel balls in a glass tube trade momentum like a desk cradle; the far ball's strike flips a quiet/ring switch and swings a cream gauge.",
 	background: "own",
+	tint: "#2a9d7a",
+	credits: [
+		{
+			title: "Newton's Cradle DND Toggle",
+			author: "Chris Tate",
+			url: "https://x.com/ctatedev/status/2124758781280002536",
+		},
+	],
 	controls: [
 		{
 			type: "number",

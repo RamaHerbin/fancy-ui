@@ -41,9 +41,9 @@ Three WebGL2 passes per frame, no image assets:
 - **Scatter food** button: 7 pellets land near the last pointer position (or the open
   water farthest from the school). The school dashes over and each pellet makes a gulp
   ripple when it is eaten.
-- Reduced motion: no simulation, no petals, no wakes; the koi glide at about a quarter
-  speed with a damped body wave, and a click draws one soft static ring that fades over
-  1.6 s.
+- Reduced motion: a still pond. No simulation, no petals, no wakes and no loop; one
+  frame is painted. A click draws one soft static ring, and the loop runs only for its
+  1.6 s fade.
 - `active = false` stops the loop. The last frame stays on the canvas.
 
 ## Tunables (`controls`)

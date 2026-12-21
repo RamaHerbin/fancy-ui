@@ -39,6 +39,7 @@
 				{ label: "Getting Started", href: "/docs/getting-started/introduction" },
 				{ label: "Components", href: "/docs/components" },
 				{ label: "Inspiration", href: "/inspiration" },
+				{ label: "Lab", href: "/lab" },
 				{ label: "Theming", href: "/docs/getting-started/theming" },
 				{ label: "Installation", href: "/docs/getting-started/installation" },
 			],

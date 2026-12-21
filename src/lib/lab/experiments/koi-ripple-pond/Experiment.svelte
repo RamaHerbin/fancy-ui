@@ -55,9 +55,24 @@
 
 	$effect(() => {
 		const engine = pond;
-		if (!engine || !active) return;
-		// reduced motion keeps a slow glide (no ripples, no petals), so the loop still runs
+		// Reduced motion: a still pond. The params effect above paints the pose
+		// once; interactions repaint it themselves.
+		if (!engine || !active || reducedMotion) return;
 		return frameLoop((_t, dt) => engine.frame(dt));
+	});
+
+	// Reduced motion: a click's soft ring still fades, so the loop runs for
+	// that fade only, then stops again.
+	let touch = $state(0);
+	$effect(() => {
+		const engine = pond;
+		if (!engine || !active || !reducedMotion || touch === 0) return;
+		const until = performance.now() + 1700;
+		const stop = frameLoop((t, dt) => {
+			engine.frame(dt);
+			if (t > until) stop();
+		});
+		return stop;
 	});
 
 	function local(e: PointerEvent): [number, number] {
@@ -69,6 +84,7 @@
 		if (!pond || e.button > 0) return;
 		surface?.setPointerCapture(e.pointerId);
 		pond.pointerDown(...local(e));
+		if (reducedMotion) touch++;
 	}
 	function onPointerMove(e: PointerEvent) {
 		pond?.pointerMove(...local(e));

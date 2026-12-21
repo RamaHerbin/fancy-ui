@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A member card on holographic foil: spring tilt, a pastel rainbow band, a cursor glare and an embossed guilloche rosette, all from custom properties.",
 	background: "own",
+	tint: "#c4b5fd",
+	credits: [
+		{
+			title: "Holo Card Effect",
+			author: "Arlan",
+			url: "https://x.com/arlanoska/status/2085761610862510242",
+		},
+	],
 	controls: [
 		{ type: "select", key: "foil", label: "Foil", options: ["holo", "silver"], default: "holo" },
 		{ type: "number", key: "tilt", label: "Max tilt (deg)", min: 0, max: 28, step: 1, default: 16 },

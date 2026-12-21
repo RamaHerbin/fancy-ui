@@ -1,6 +1,7 @@
 import { getAllRecipes } from "$lib/docs/recipes/registry.js";
 import { getAllComponents } from "$lib/fancy-ui/registry.js";
 import { publishedSlugs } from "$lib/inspiration/catalog.js";
+import { lab } from "$lib/lab/registry.js";
 import { SITE_URL } from "$lib/site.js";
 import generated from "$lib/generated/sitemap-lastmod.json";
 import type { RequestHandler } from "./$types";
@@ -28,6 +29,7 @@ const STATIC_PATHS = [
 	"/docs/components",
 	"/docs/recipes",
 	"/inspiration",
+	"/lab",
 	"/docs/getting-started/introduction",
 	"/docs/getting-started/installation",
 	"/docs/getting-started/copy-source",
@@ -68,6 +70,10 @@ export const GET: RequestHandler = () => {
 			path: `/inspiration/${slug}`,
 			lastmod: lastmod.inspiration[slug],
 		})),
+		// Lab stages share the gallery's date; the dev-only samples never list.
+		...lab.entries
+			.filter((e) => !e.sample)
+			.map((e) => ({ path: `/lab/${e.meta.slug}`, lastmod: lastmod.static["/lab"] })),
 	];
 
 	const body = `<?xml version="1.0" encoding="UTF-8"?>

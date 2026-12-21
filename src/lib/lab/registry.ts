@@ -5,6 +5,7 @@
  */
 
 import type { Component } from "svelte";
+import { dev } from "$app/environment";
 import type {
 	ControlValue,
 	ControlValues,
@@ -23,6 +24,15 @@ const HEX = /^#[0-9a-f]{6}$/i;
 function folderOf(path: string): string | null {
 	const match = /\/experiments\/([^/]+)\/(?:meta\.ts|Experiment\.svelte)$/.exec(path);
 	return match ? match[1] : null;
+}
+
+function isHttpsUrl(raw: unknown): boolean {
+	if (typeof raw !== "string") return false;
+	try {
+		return new URL(raw).protocol === "https:";
+	} catch {
+		return false;
+	}
 }
 
 /** Problems with one experiment's metadata; empty when it honours the contract. */
@@ -48,6 +58,14 @@ export function validateMeta(folder: string, meta: ExperimentMeta | undefined): 
 		if (c.type === "color" && !HEX.test(c.default))
 			at(`control "${c.key}" default must be #rrggbb`);
 	}
+	if (meta.tint !== undefined && !HEX.test(meta.tint)) at("tint must be #rrggbb");
+	for (const credit of meta.credits ?? []) {
+		if (typeof credit.title !== "string" || credit.title.trim() === "")
+			at("every credit needs a title");
+		if (credit.author !== undefined && credit.author.trim() === "")
+			at("a credit author, when given, must not be empty");
+		if (!isHttpsUrl(credit.url)) at(`credit url "${credit.url}" must be an https:// address`);
+	}
 	return problems;
 }
 
@@ -63,9 +81,19 @@ export interface LabRegistry {
 	neighbours(slug: string): { prev: ExperimentEntry; next: ExperimentEntry } | undefined;
 }
 
+export interface RegistryOptions {
+	/**
+	 * Keep the `_sample-*` folders in the listing. They document the contract
+	 * for authors and only show under `vite dev`; a production build drops
+	 * them, so they get no page and no link.
+	 */
+	includeSamples?: boolean;
+}
+
 export function buildRegistry(
 	metaModules: Record<string, ExperimentMeta | undefined>,
-	componentModules: Record<string, Loader>
+	componentModules: Record<string, Loader>,
+	{ includeSamples = true }: RegistryOptions = {}
 ): LabRegistry {
 	const problems: string[] = [];
 	const loaders = new Map<string, Loader>();
@@ -81,7 +109,9 @@ export function buildRegistry(
 		const found = validateMeta(folder, meta);
 		if (!loaders.has(folder)) found.push(`${folder}: Experiment.svelte is missing`);
 		problems.push(...found);
-		if (found.length === 0 && meta) entries.push({ meta, sample: folder.startsWith("_") });
+		const sample = folder.startsWith("_");
+		if (sample && !includeSamples) continue;
+		if (found.length === 0 && meta) entries.push({ meta, sample });
 	}
 	const withMeta = new Set(Object.keys(metaModules).map(folderOf));
 	for (const folder of loaders.keys()) {
@@ -118,7 +148,10 @@ export function buildRegistry(
 
 export const lab: LabRegistry = buildRegistry(
 	import.meta.glob<ExperimentMeta>("./experiments/*/meta.ts", { eager: true, import: "meta" }),
-	import.meta.glob<{ default: ExperimentComponent }>("./experiments/*/Experiment.svelte")
+	import.meta.glob<{ default: ExperimentComponent }>("./experiments/*/Experiment.svelte"),
+	// Vite's own flag too: a dev server started with `--mode test` drops the
+	// `development` export condition that `dev` follows.
+	{ includeSamples: dev || import.meta.env.DEV }
 );
 
 /** Every control at its declared default. */

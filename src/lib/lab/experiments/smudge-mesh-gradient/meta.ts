@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A full-bleed OKLab mesh gradient whose colour pins you drag like wet paint, leaving smears that relax back.",
 	background: "own",
+	tint: "#e86bff",
+	credits: [
+		{
+			title: "Mesh Gradient Drawing Tool",
+			author: "Isaiah",
+			url: "https://x.com/eyexayuh/status/2107517313943564771",
+		},
+	],
 	controls: [
 		{
 			type: "select",

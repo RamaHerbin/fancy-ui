@@ -125,3 +125,96 @@ describe("controls", () => {
 		expect(parseControl(m.controls![1], "yes")).toBeUndefined();
 	});
 });
+
+describe("samples outside dev", () => {
+	const metas = {
+		[at("_s", "meta.ts")]: meta("_s"),
+		[at("real", "meta.ts")]: meta("real"),
+	};
+	const loaders = {
+		[at("_s", "Experiment.svelte")]: stub,
+		[at("real", "Experiment.svelte")]: stub,
+	};
+
+	it("leaves the samples out of a production listing", () => {
+		const reg = buildRegistry(metas, loaders, { includeSamples: false });
+		expect(reg.entries.map((e) => e.meta.slug)).toEqual(["real"]);
+		expect(reg.get("_s")).toBeUndefined();
+		expect(reg.load("_s")).toBeUndefined();
+		expect(reg.neighbours("real")).toMatchObject({
+			prev: { meta: { slug: "real" } },
+			next: { meta: { slug: "real" } },
+		});
+	});
+
+	it("keeps them in dev, listed last", () => {
+		const reg = buildRegistry(metas, loaders, { includeSamples: true });
+		expect(reg.entries.map((e) => e.meta.slug)).toEqual(["real", "_s"]);
+	});
+});
+
+describe("credits and tint", () => {
+	it("accepts https credits and a #rrggbb tint", () => {
+		expect(
+			validateMeta(
+				"x",
+				meta("x", {
+					tint: "#22d3ee",
+					credits: [{ title: "A piece", author: "Someone", url: "https://example.com/a" }],
+				})
+			)
+		).toEqual([]);
+	});
+
+	it("rejects a non-https url, an empty title or author, and a bad tint", () => {
+		const problems = validateMeta(
+			"x",
+			meta("x", {
+				tint: "teal",
+				credits: [
+					{ title: "Plain", url: "http://example.com" },
+					{ title: " ", url: "https://example.com" },
+					{ title: "Nobody", author: "", url: "https://example.com" },
+					{ title: "Relative", url: "/feed/1" },
+				],
+			})
+		);
+		expect(problems).toHaveLength(5);
+	});
+});
+
+describe("every real experiment folder", () => {
+	const metas = import.meta.glob<ExperimentMeta>("./experiments/*/meta.ts", {
+		eager: true,
+		import: "meta",
+	});
+	const folders = Object.keys(metas).map((path) => /experiments\/([^/]+)\//.exec(path)![1]);
+
+	it("has a meta whose slug equals its folder", () => {
+		expect(folders.length).toBeGreaterThanOrEqual(12);
+		for (const [path, m] of Object.entries(metas)) {
+			expect(m?.slug, path).toBe(/experiments\/([^/]+)\//.exec(path)![1]);
+		}
+	});
+
+	it("credits, where given, carry a title and an https link; tints are #rrggbb", () => {
+		for (const folder of folders) {
+			const m = metas[`./experiments/${folder}/meta.ts`]!;
+			if (m.tint !== undefined) expect(m.tint, folder).toMatch(/^#[0-9a-f]{6}$/i);
+			for (const credit of m.credits ?? []) {
+				expect(credit.title.trim(), folder).not.toBe("");
+				expect(new URL(credit.url).protocol, folder).toBe("https:");
+				if (credit.author !== undefined) expect(credit.author.trim(), folder).not.toBe("");
+			}
+		}
+	});
+
+	it("every non-sample experiment credits its inspiration", () => {
+		for (const folder of folders.filter((f) => !f.startsWith("_"))) {
+			expect(
+				metas[`./experiments/${folder}/meta.ts`]!.credits?.length ?? 0,
+				folder
+			).toBeGreaterThan(0);
+		}
+	});
+});

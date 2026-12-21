@@ -72,8 +72,8 @@ pulses, eight tentacles trail and sway, and the creature swims away from the poi
 - Arrow keys, with the canvas focused: nudge the creature. These keys are kept from the
   stage's previous/next navigation while the canvas has focus.
 - Reduced motion: a composed still pose with the bell upright and the tentacles fanned.
-  Only the bell breathes, with one cycle per 4 s at about 30 fps. There is no swimming,
-  pointer chase or input.
+  The loop does not run: one frame is painted, and again only when a control changes.
+  There is no swimming, pointer chase or input.
 - Inactive: the loop stops and the last frame stays on the canvas.
 
 ## Cost

@@ -12,12 +12,17 @@
 export function frameLoop(tick: (timeMs: number, deltaMs: number) => void): () => void {
 	let raf = 0;
 	let last = -1;
+	let stopped = false;
 	const step = (now: number) => {
 		const dt = last < 0 ? 0 : Math.min(now - last, 100);
 		last = now;
 		tick(now, dt);
-		raf = requestAnimationFrame(step);
+		// The tick may have stopped the loop itself.
+		if (!stopped) raf = requestAnimationFrame(step);
 	};
 	raf = requestAnimationFrame(step);
-	return () => cancelAnimationFrame(raf);
+	return () => {
+		stopped = true;
+		cancelAnimationFrame(raf);
+	};
 }

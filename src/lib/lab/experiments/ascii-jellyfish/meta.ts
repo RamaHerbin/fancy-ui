@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A procedural jellyfish drawn only with monospace glyphs: a pulsing scalloped bell, eight verlet tentacles and an additive glow on a dark teal grid.",
 	background: "own",
+	tint: "#2dd4bf",
+	credits: [
+		{
+			title: "ASCII Jellyfish Drift",
+			author: "Kailash",
+			url: "https://x.com/kail_designs/status/2126013891524378719",
+		},
+	],
 	controls: [
 		{
 			type: "number",

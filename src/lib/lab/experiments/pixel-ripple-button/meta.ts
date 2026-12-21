@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A cobalt button tiled in dithered square cells: rings of light ripple out from the pointer, a click flips an ivory ring and leaves sparkles.",
 	background: "light",
+	tint: "#3b6bff",
+	credits: [
+		{
+			title: "Pixel Ripple Button",
+			author: "Raul",
+			url: "https://x.com/raul_dronca/status/2093270659824529461",
+		},
+	],
 	controls: [
 		{ type: "number", key: "cell", label: "Cell size (px)", min: 3, max: 10, step: 1, default: 5 },
 		{

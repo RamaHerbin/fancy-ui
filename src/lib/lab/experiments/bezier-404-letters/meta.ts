@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A not-found page set in live outlines: drag anchors and handles to break the type, and it springs back.",
 	background: "light",
+	tint: "#4f7dff",
+	credits: [
+		{
+			title: "Click Drag Interaction",
+			author: "ana howard",
+			url: "https://x.com/AnaArsonist/status/2059627297896829050",
+		},
+	],
 	controls: [
 		{ type: "color", key: "accent", label: "Handle colour", default: "#ff4d1a" },
 		{

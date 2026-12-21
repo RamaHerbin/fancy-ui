@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A line-drawn isometric key deck: keys sink under the pointer or your typing, and each press sends a sprung wave through its neighbours.",
 	background: "own",
+	tint: "#7aa7ff",
+	credits: [
+		{
+			title: "Isometric Typing Laptop Sketch",
+			author: "Shahid",
+			url: "https://x.com/shahidux/status/2107353315973665239",
+		},
+	],
 	controls: [
 		{
 			type: "number",

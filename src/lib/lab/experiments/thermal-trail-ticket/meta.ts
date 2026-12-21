@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A die-cut event ticket that reads the pointer like a heat camera: lingering goes white-hot, the trail cools back to blue.",
 	background: "own",
+	tint: "#ff8a1f",
+	credits: [
+		{
+			title: "Ticket UI",
+			author: "Ankur",
+			url: "https://x.com/ankur5ahu/status/2082743094550913309",
+		},
+	],
 	controls: [
 		{
 			type: "select",

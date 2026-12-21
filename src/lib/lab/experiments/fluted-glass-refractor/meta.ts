@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A pane of reeded glass over two drifting sunset blobs: every rib re-slices the shape, splits its edges into colour and carries a glare line you steer by dragging.",
 	background: "own",
+	tint: "#ff7a45",
+	credits: [
+		{
+			title: "Fluted Glass Effect Editor",
+			author: "Morflax",
+			url: "https://x.com/morflax_com/status/2097669729859043410",
+		},
+	],
 	controls: [
 		{
 			type: "select",

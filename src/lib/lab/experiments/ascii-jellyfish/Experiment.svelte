@@ -29,6 +29,11 @@
 	const fringe = $derived(String(controls.fringe ?? "#8f6bff"));
 
 	let canvas: HTMLCanvasElement | undefined = $state();
+	/** No 2D context (locked-down browser): show a sentence instead of a blank grid. */
+	let noCanvas = $state(false);
+	$effect(() => {
+		if (canvas) noCanvas = !canvas.getContext("2d");
+	});
 	let size = $state({ w: 0, h: 0, dpr: 1 });
 	/** Bumped whenever the field is rebuilt so the static paint re-runs. */
 	let generation = $state(0);
@@ -102,18 +107,11 @@
 	});
 
 	$effect(() => {
-		if (!active || size.w === 0) return;
-		let lastPaint = 0;
-		return frameLoop((now, dtMs) => {
+		// Reduced motion: no loop at all; the effect above paints one still pose.
+		if (!active || size.w === 0 || reducedMotion) return;
+		return frameLoop((_now, dtMs) => {
 			const dt = dtMs / 1000;
 			clock += dt;
-			if (reducedMotion) {
-				// slow breath only: ~30 fps is plenty
-				if (now - lastPaint < 33) return;
-				lastPaint = now;
-				paint();
-				return;
-			}
 			if (!jelly) return;
 			carry = Math.min(carry + dt, STEP * 5);
 			const params = { w: size.w, h: size.h, period, skittish };
@@ -184,6 +182,9 @@
 	tabindex="0"
 	aria-label="A jellyfish drawn in text glyphs. It swims away from the pointer; click, Space or Enter makes it thrust upward, arrow keys nudge it."
 ></canvas>
+{#if noCanvas}
+	<p class="lab-ascii-jellyfish-note">A jellyfish drawn in text glyphs needs a 2D canvas.</p>
+{/if}
 
 <style>
 	.lab-ascii-jellyfish {
@@ -203,6 +204,18 @@
 		cursor: crosshair;
 		outline: none;
 		border: 0 solid transparent;
+	}
+
+	.lab-ascii-jellyfish-note {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		margin: 0;
+		padding: 10%;
+		text-align: center;
+		color: #7ff0dc;
+		pointer-events: none;
 	}
 
 	.lab-ascii-jellyfish:focus-visible {

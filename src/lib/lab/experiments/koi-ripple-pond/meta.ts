@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"A top-down pastel pond: a wave-equation height field refracts a procedural pebble floor while a school of segmented koi flocks, flees ripples and chases food.",
 	background: "own",
+	tint: "#f7a08c",
+	credits: [
+		{
+			title: "Komorebi Zen Koi Pond",
+			author: "siddharth",
+			url: "https://x.com/buildwithsid/status/2106763583250108511",
+		},
+	],
 	controls: [
 		{ type: "number", key: "koi", label: "Koi", min: 8, max: 16, step: 1, default: 12 },
 		{

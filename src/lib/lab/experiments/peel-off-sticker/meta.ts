@@ -8,6 +8,14 @@ export const meta: ExperimentMeta = {
 	summary:
 		"Drag the curled corner: a paper sticker folds back along a true fold line, reveals a dithered strip and drops aside.",
 	background: "own",
+	tint: "#ff5a36",
+	credits: [
+		{
+			title: "Don't Peel Me Off Sticker",
+			author: "Naz",
+			url: "https://x.com/nazyurtal/status/2116859263633019108",
+		},
+	],
 	controls: [
 		{ type: "color", key: "ink", label: "Ink", default: "#e2461d" },
 		{

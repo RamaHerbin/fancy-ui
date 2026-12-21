@@ -48,6 +48,18 @@ export type ControlValue = number | boolean | string;
 /** Current value of every declared control, keyed by `LabControl.key`. */
 export type ControlValues = Record<string, ControlValue>;
 
+/**
+ * The published piece an experiment was inspired by. Shown as "Inspired by
+ * <title> by <author>", linking to `url` (an `https://` address of the
+ * original post or site). This is the only place a third-party name may
+ * appear in the lab.
+ */
+export interface ExperimentCredit {
+	title: string;
+	author?: string;
+	url: string;
+}
+
 export interface ExperimentMeta {
 	/** Must equal the folder name. Lowercase, digits and dashes; a leading "_" marks a sample. */
 	slug: string;
@@ -65,6 +77,13 @@ export interface ExperimentMeta {
 	 * full stage itself and the host offers no toggle.
 	 */
 	background: LabBackground;
+	/**
+	 * `#rrggbb`, the experiment's dominant hue. The index lights a soft halo of
+	 * it behind the tile on hover and focus. Defaults to the site ivory.
+	 */
+	tint?: string;
+	/** What it was inspired by. Empty or absent when no source is known. */
+	credits?: readonly ExperimentCredit[];
 }
 
 /** Everything an experiment receives. Nothing else crosses the boundary. */
