@@ -1,7 +1,7 @@
 <!--
 	ChatComposition — an AI chat surface from the library's chat family, with
 	seeded turns. Nothing streams and nothing is sent: the composer keeps the
-	draft locally.
+	most recent message locally.
 -->
 <script lang="ts">
 	import { ChatPanel } from "$lib/fancy-ui/chat-panel/index.js";
@@ -9,7 +9,7 @@
 	import { ThinkingIndicator } from "$lib/fancy-ui/thinking-indicator/index.js";
 	import { Composer, ComposerInput, ComposerSubmit } from "$lib/fancy-ui/composer/index.js";
 
-	let draft = $state("");
+	let message = $state("");
 </script>
 
 <div class="chat">
@@ -22,21 +22,22 @@
 		{/snippet}
 
 		<div class="turns">
-			<ChatMessage
-				role="user"
-				content="Draft the changelog entry for the new pagination, two lines max."
-			/>
+			<ChatMessage role="user" content="What changed in pagination?" />
 			<ChatMessage
 				role="assistant"
-				content="Pagination now slides its active pill between pages and flips the digits as they change. Keyboard and reduced motion behave as before."
+				content="The active tab slides between pages. Only the digits that change roll into place."
 			/>
-			<ThinkingIndicator status="Checking the release diff" elapsedMs={4200} />
+			{#if message}
+				<ChatMessage role="user" content={message} markdown={false} />
+			{:else}
+				<ThinkingIndicator status="Checking the release diff" elapsedMs={4200} />
+			{/if}
 		</div>
 
 		{#snippet composer()}
 			<div class="foot">
-				<Composer bind:value={draft} onSubmit={() => (draft = "")}>
-					<ComposerInput placeholder="Ask for a shorter version…" />
+				<Composer onSubmit={({ text }) => (message = text)}>
+					<ComposerInput placeholder="Type a message…" />
 					<div class="row">
 						<ComposerSubmit />
 					</div>

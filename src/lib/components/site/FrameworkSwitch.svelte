@@ -11,18 +11,25 @@
 <script lang="ts">
 	import { onMount } from "svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import { FRAMEWORK_LABELS, type Framework } from "$lib/inspiration/types.js";
+	import svelteMark from "$lib/assets/favicon.svg";
+	import { FRAMEWORKS, FRAMEWORK_LABELS, type Framework } from "$lib/inspiration/types.js";
 
 	interface Props {
 		size?: "sm" | "md";
+		showLogos?: boolean;
 		/** Accessible name of the group. */
 		label?: string;
 		class?: string;
 	}
 
-	let { size = "md", label = "Framework", class: className = "" }: Props = $props();
+	let {
+		size = "md",
+		showLogos = false,
+		label = "Framework",
+		class: className = "",
+	}: Props = $props();
 
-	const ORDER: Framework[] = ["react", "svelte", "vue"];
+	const order = $derived<readonly Framework[]>(showLogos ? FRAMEWORKS : ["react", "svelte", "vue"]);
 
 	const store = createFrameworkState();
 	let mounted = $state(false);
@@ -33,20 +40,26 @@
 
 	function onKeydown(event: KeyboardEvent, index: number) {
 		let next = index;
-		if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % ORDER.length;
+		if (event.key === "ArrowRight" || event.key === "ArrowDown") next = (index + 1) % order.length;
 		else if (event.key === "ArrowLeft" || event.key === "ArrowUp")
-			next = (index - 1 + ORDER.length) % ORDER.length;
+			next = (index - 1 + order.length) % order.length;
 		else if (event.key === "Home") next = 0;
-		else if (event.key === "End") next = ORDER.length - 1;
+		else if (event.key === "End") next = order.length - 1;
 		else return;
 		event.preventDefault();
-		store.set(ORDER[next]);
+		store.set(order[next]);
 		buttons[next]?.focus();
 	}
 </script>
 
-<div class="fs fx-mono {className}" data-size={size} role="radiogroup" aria-label={label}>
-	{#each ORDER as fw, i (fw)}
+<div
+	class="fs fx-mono {className}"
+	class:logos={showLogos}
+	data-size={size}
+	role="radiogroup"
+	aria-label={label}
+>
+	{#each order as fw, i (fw)}
 		<button
 			bind:this={buttons[i]}
 			type="button"
@@ -54,8 +67,33 @@
 			aria-checked={current === fw}
 			tabindex={current === fw ? 0 : -1}
 			onclick={() => store.set(fw)}
-			onkeydown={(e) => onKeydown(e, i)}>{FRAMEWORK_LABELS[fw]}</button
-		>
+			onkeydown={(e) => onKeydown(e, i)}
+			>{FRAMEWORK_LABELS[fw]}{#if showLogos}
+				{#if fw === "svelte"}
+					<img src={svelteMark} alt="" width="15" height="17" />
+				{:else if fw === "react"}
+					<svg
+						width="16"
+						height="16"
+						viewBox="-12 -12 24 24"
+						fill="none"
+						stroke="#61dafb"
+						stroke-width="1.25"
+						aria-hidden="true"
+					>
+						{#each [0, 60, 120] as angle (angle)}
+							<ellipse rx="11" ry="4.3" transform="rotate({angle})" />
+						{/each}
+						<circle r="1.6" fill="#61dafb" />
+					</svg>
+				{:else}
+					<svg width="15" height="15" viewBox="0 0 24 21" aria-hidden="true">
+						<path fill="#42b883" d="M0 0h5l7 12L19 0h5L12 21z" />
+						<path fill="#88a4c4" d="M5 0h4l3 5.2L15 0h4l-7 12z" />
+					</svg>
+				{/if}
+			{/if}
+		</button>
 	{/each}
 </div>
 
@@ -99,6 +137,47 @@
 		color: var(--fx-ink, #f2f1ec);
 		background: var(--fx-card-raised, #15151a);
 		box-shadow: inset 0 0 0 1px var(--fx-hairline-strong, rgba(242, 241, 236, 0.18));
+	}
+
+	.logos {
+		padding: 3px;
+		gap: 2px;
+		border-radius: 11px;
+		background: var(--fx-card);
+		box-shadow: inset 0 0 0 1px var(--fx-hairline);
+		font-family: var(--fx-font-sans);
+	}
+	.logos button {
+		display: inline-flex;
+		justify-content: center;
+		align-items: center;
+		gap: 6px;
+		height: 29px;
+		font-size: 12.5px;
+		font-weight: 470;
+		letter-spacing: -0.01em;
+		box-shadow: none;
+		color: var(--fx-ink-2);
+	}
+	.logos button[aria-checked="true"] {
+		background: #28282f;
+		color: white;
+		box-shadow:
+			inset 0 0 0 1px #ffffff12,
+			0 1px 3px #0005;
+	}
+	.logos :is(svg, img) {
+		order: -1;
+		transition: filter 180ms;
+	}
+	.logos button[aria-checked="false"]:not(:hover) :is(svg, img) {
+		filter: grayscale(1) brightness(1.35);
+	}
+	@media (max-width: 700px) {
+		.logos button {
+			flex: 1;
+			padding-inline: 8px;
+		}
 	}
 
 	/* Touch: hit areas of at least 40 px tall (sm 24 px, md 28 px visually);

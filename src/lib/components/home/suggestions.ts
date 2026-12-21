@@ -1,5 +1,5 @@
 /**
- * The hero panel's search suggestions, each linked to /inspiration?q=<phrase>.
+ * The home page's inspiration search suggestions, each linked to /inspiration?q=<phrase>.
  * Every phrase must return at least one published reference (query.test.ts).
  */
 export const SEARCH_SUGGESTIONS = [

@@ -52,15 +52,16 @@ describe("+page.svelte", () => {
 		renderPage();
 		expect(data.stats.components).toBeGreaterThan(0);
 		expect(
-			screen.getByText(new RegExp(`${data.stats.components} components · Svelte · React · Vue`))
+			screen.getByRole("link", { name: new RegExp(`v.+ ${data.stats.components} components`) })
 		).toBeInTheDocument();
 	});
 
-	it("shows six preview cards with sized posters", () => {
+	it("shows six live component previews with sized backdrops", () => {
 		const { container } = renderPage();
 		const cards = container.querySelectorAll("[data-preview-card]");
 		expect(cards).toHaveLength(6);
 		for (const card of cards) {
+			expect(card.querySelector("[data-demo]")).toBeInTheDocument();
 			const img = card.querySelector("img");
 			expect(img).not.toBeNull();
 			expect(Number(img!.getAttribute("width"))).toBeGreaterThan(0);
