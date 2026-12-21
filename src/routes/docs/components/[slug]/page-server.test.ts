@@ -16,7 +16,7 @@ describe("component page data", () => {
 				'import { RainbowButton } from "#lib/components/ui/fancy/rainbow-button/index.js";',
 		});
 		expect(react).toMatchObject({
-			copyLine: copyCommandFor("rainbow-button", "react"),
+			copyLine: "npx shadcn@latest add @fancy-ui/rainbow-button",
 			copyImportLine:
 				'import { RainbowButton } from "@/components/ui/fancy/components/rainbow-button";',
 		});
