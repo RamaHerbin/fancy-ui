@@ -19,7 +19,7 @@ import {
 	REGISTRY_BASE,
 	REGISTRY_BASE_SVELTE,
 	REGISTRY_BASE_VUE,
-	copyCommandFor,
+	copyInstallCommandFor,
 	copyImportPath,
 } from "$lib/copy-source.js";
 import { FRAMEWORKS, type Framework } from "$lib/inspiration/types.js";
@@ -84,7 +84,7 @@ export function copySourceFor(slug: string, framework: Framework): CopySource | 
 	const root = info.stack.isComponent(slug) ? info.componentRoot : info.sharedRoot;
 	return {
 		url: `${info.base}/${slug}.json`,
-		command: copyCommandFor(slug, framework),
+		command: copyInstallCommandFor(slug, framework),
 		importPath: copyImportPath(root, slug, framework),
 	};
 }

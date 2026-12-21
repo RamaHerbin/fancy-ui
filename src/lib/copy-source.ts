@@ -37,6 +37,16 @@ export const copyCommandFor = (name: string, framework: CopyFramework = "react")
 			: `${COPY_CLI} ${REGISTRY_BASE}/${name}.json`;
 
 /**
+ * The command the install blocks print (component pages, quick start). React
+ * gets the short namespace form, since its registry is listed in the CLI's
+ * directory; Svelte and Vue keep the item URL, the only form their CLIs
+ * resolve without configuration. `copyCommandFor` stays the URL form for the
+ * guide and the machine-readable surfaces.
+ */
+export const copyInstallCommandFor = (name: string, framework: CopyFramework = "react") =>
+	framework === "react" ? copyShortCommandFor(name) : copyCommandFor(name, framework);
+
+/**
  * Where the CLI writes a component, relative to the project's `ui` alias
  * (`@/components/ui` by default), and how to import it.
  *

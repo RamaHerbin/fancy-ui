@@ -9,7 +9,7 @@
  */
 
 import type { Framework } from "$lib/inspiration/types.js";
-import { copyCommandFor } from "$lib/copy-source.js";
+import { copyInstallCommandFor } from "$lib/copy-source.js";
 
 export interface InstallSnippets {
 	stylesheet: string;
@@ -46,7 +46,7 @@ function variantFor(framework: Framework): InstallVariant {
 		package: pkg,
 		importLine: `import { RainbowButton } from '${pkg}';`,
 		installLine: `pnpm add ${pkg}`,
-		copyLine: copyCommandFor("rainbow-button", framework),
+		copyLine: copyInstallCommandFor("rainbow-button", framework),
 		note: null,
 		availability: "available",
 	};

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
 	REGISTRY_BASE,
 	copyCommandFor,
+	copyInstallCommandFor,
 	copyImportFor,
 	copyImportForSvelteKit2,
 	copyImportPath,
@@ -62,5 +63,16 @@ describe("React registry short form", () => {
 		expect(copyCommandFor("rainbow-button", "react")).toBe(
 			`npx shadcn@latest add ${REGISTRY_BASE}/rainbow-button.json`
 		);
+	});
+
+	it("prints the short form in React install blocks and the item URL elsewhere", () => {
+		expect(copyInstallCommandFor("rainbow-button", "react")).toBe(
+			copyShortCommandFor("rainbow-button")
+		);
+		for (const framework of ["svelte", "vue"] as const) {
+			expect(copyInstallCommandFor("rainbow-button", framework)).toBe(
+				copyCommandFor("rainbow-button", framework)
+			);
+		}
 	});
 });

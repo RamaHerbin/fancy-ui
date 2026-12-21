@@ -20,7 +20,7 @@ describe("copySourceFor", () => {
 		expect(react?.url).toBe("https://fancy-ui.rama.app/r/rainbow-button.json");
 		expect(vue?.url).toBe("https://fancy-ui.rama.app/r/vue/rainbow-button.json");
 		expect(svelte?.command).toBe(copyCommandFor("rainbow-button", "svelte"));
-		expect(react?.command).toBe(copyCommandFor("rainbow-button", "react"));
+		expect(react?.command).toBe("npx shadcn@latest add @fancy-ui/rainbow-button");
 		expect(vue?.command).toBe(copyCommandFor("rainbow-button", "vue"));
 		expect(svelte?.importPath).toBe("#lib/components/ui/fancy/rainbow-button/index.js");
 		expect(react?.importPath).toBe("@/components/ui/fancy/components/rainbow-button");

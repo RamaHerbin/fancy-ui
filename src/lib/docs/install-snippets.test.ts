@@ -107,3 +107,13 @@ describe("install snippets", () => {
 		}
 	});
 });
+
+describe("quick start copy line", () => {
+	it("uses the namespace form for React and the item URL for Svelte and Vue", () => {
+		const line = (framework: string) =>
+			INSTALL_VARIANTS.find((variant) => variant.framework === framework)?.copyLine;
+		expect(line("react")).toBe("npx shadcn@latest add @fancy-ui/rainbow-button");
+		expect(line("svelte")).toMatch(/\/r\/svelte\/rainbow-button\.json$/);
+		expect(line("vue")).toMatch(/\/r\/vue\/rainbow-button\.json$/);
+	});
+});
