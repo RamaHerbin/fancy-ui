@@ -29,8 +29,8 @@ describe("framework variants", () => {
 
 	it("offers a copy-source line for React, Svelte and Vue", () => {
 		const [svelte, react, vue] = variantsFor("pulse-beam");
-		expect(react.copyLine).toBe(copyCommandFor("pulse-beam"));
-		expect(react.copyLine).toMatch(/\/r\/pulse-beam\.json$/);
+		expect(react.copyLine).toBe("npx shadcn@latest add @fancy-ui/pulse-beam");
+		expect(react.copyLine).toMatch(/ @fancy-ui\/pulse-beam$/);
 		expect(react.copyImportLine).toBe(
 			'import { PulseBeam } from "@/components/ui/fancy/components/pulse-beam";'
 		);
