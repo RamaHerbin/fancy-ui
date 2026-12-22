@@ -75,3 +75,37 @@ pointer.
 | `--tn-border`     | `currentColor` at 16% | Resting lines and ticks         |
 | `--tn-row-gap`    | `0.5rem`              | Space between lines and ticks   |
 | `--tn-preview-bg` | `Canvas`              | Card background                 |
+
+## Subtle neon
+
+Use this variant for a table of contents on a dark background. Labels stay aligned,
+the selected row has a longer line and a heavier label, and only the hovered or
+keyboard-focused row lights up. A single CSS sweep runs on entry. The current row
+stays still at rest. Reduced motion skips the sweep and width transition.
+The full row is clickable, with a minimum height of 44 px on coarse pointers.
+
+```svelte
+<div style="--ft-accent: #f6c9a0; --tn-glow-radius: 5px">
+	<TickNav {items} bind:value variant="neon-subtle" minorTicks={1} ariaLabel="Sections" />
+</div>
+```
+
+Set `labelPosition="fixed"` to keep labels aligned in any variant, or use
+`"follow"` to move them with their lines. The default is fixed for
+`neon-subtle` and follow for the other variants. The subtle variant ignores
+`reach` and `hdr`. Ticks stay static and silent even with sound enabled.
+
+Set these CSS properties on a wrapper to customize `neon-subtle`.
+
+| Variable              | Default | Role                                                 |
+| --------------------- | ------- | ---------------------------------------------------- |
+| `--tn-current-width`  | 52px    | Current line and fixed column width                  |
+| `--tn-rest-width`     | 22px    | Idle line, capped at the current width               |
+| `--tn-hover-width`    | 42px    | Hovered or focused line, capped at the current width |
+| `--tn-tick-width`     | 11px    | Minor tick                                           |
+| `--tn-row-height`     | 36px    | Minimum row height                                   |
+| `--tn-label-gap`      | 16px    | Space between the rail and label                     |
+| `--tn-label-opacity`  | 0.82    | Idle text opacity                                    |
+| `--tn-current-weight` | 600     | Selected label weight                                |
+| `--tn-glow-radius`    | 5px     | Active line shadow blur                              |
+| `--tn-beam-duration`  | 180ms   | Sweep and length transition duration                 |
