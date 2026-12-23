@@ -104,6 +104,19 @@
 		max-width: 1440px;
 		margin-inline: auto;
 	}
+	/* Colour in the air behind the letters, reaching up under the links. */
+	.frame::before {
+		content: "";
+		position: absolute;
+		z-index: -1;
+		inset: -26% 0 -8%;
+		pointer-events: none;
+		filter: var(--palette-filter);
+		background:
+			radial-gradient(closest-side at 22% 56%, #f551a11c, transparent),
+			radial-gradient(closest-side at 50% 58%, #7a2bff24, transparent),
+			radial-gradient(closest-side at 79% 56%, #3882ff20, transparent);
+	}
 	.wordmark {
 		position: relative;
 		aspect-ratio: 3;
@@ -121,11 +134,16 @@
 	}
 	canvas {
 		mix-blend-mode: screen;
-		filter: drop-shadow(0 0 7px #9363ff66);
+		/* Drawn again in the HDR canvas: see `wordmark-hdr.ts`. */
+		filter: drop-shadow(0 0 7px #9363ff66) brightness(1);
+		transition: filter 700ms var(--fx-ease);
 	}
-	/* Still the pointer target while the HDR canvas shows the letters. */
+	/* Still the pointer target while the HDR canvas shows the letters. The
+	   filter is not seen here: when the HDR light goes out, the letters start
+	   from it and dim to their SDR look instead of cutting to it. */
 	.unlit {
 		opacity: 0;
+		filter: drop-shadow(0 0 16px #a07affcc) brightness(1.7);
 	}
 	span {
 		display: grid;

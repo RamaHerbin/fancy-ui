@@ -254,18 +254,9 @@
 	.home :global(.landing-header .season-strand) {
 		opacity: 0.58;
 	}
-	.home :global(.landing-footer .grid),
-	.home :global(.landing-footer .legal) {
-		max-width: calc(var(--content) + 2 * var(--gutter));
-	}
-	.home :global(.landing-footer .legal) {
-		padding-inline: var(--gutter);
-	}
-	.home :global(.landing-footer .grid > :first-child) {
-		padding-inline-start: var(--gutter);
-	}
-	.home :global(.landing-footer .grid > :last-child) {
-		padding-inline-end: var(--gutter);
+	.home :global(.landing-footer) {
+		--sf-gutter: var(--gutter);
+		--sf-content: var(--content);
 	}
 
 	.previews {
