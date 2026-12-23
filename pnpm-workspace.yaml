@@ -24,3 +24,19 @@ onlyBuiltDependencies:
 # Keep this block LAST: the Svelte 5.39, React 18 and Vue 3.5 floor CI jobs append their pins under it.
 overrides:
   "@axe-core/playwright>playwright-core": 1.58.2
+  # Security floors for transitive packages, within the major their dependents already use.
+  "brace-expansion@5": ^5.0.12
+  "cross-spawn@7": ^7.1.2
+  "es-toolkit@1": ^1.53.1
+  "fflate@0.8": ^0.8.3
+  "js-yaml@3": ^3.15.2
+  "js-yaml@4": ^4.3.2
+  "parse5@8": ^8.1.1
+  "postcss@8": ^8.5.23
+  "postcss-selector-parser@6": ^6.1.6
+  "postcss-selector-parser@7": ^7.1.8
+  "semver@6": ^6.3.2
+  "semver@7": ^7.8.6
+  "source-map-js@1": ^1.2.2
+  "undici@7": ^7.30.1
+  "ws@8": ^8.23.0
