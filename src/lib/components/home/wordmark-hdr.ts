@@ -4,6 +4,9 @@
  */
 import { GRAIN_FLOATS, startHdrStage, type HdrStage } from "./hdr-stage.js";
 
+/** Of the same CSS shadow, in CSS px. */
+const SHADOW_BLUR = 7;
+
 export interface WordmarkHdr extends Pick<HdrStage, "rising" | "lost" | "destroy"> {
 	/** Starts a frame. */
 	clear(): void;
@@ -21,8 +24,11 @@ export async function startWordmarkHdr(
 	const stage = await startHdrStage(canvas, {
 		capacity,
 		round: false,
-		drive: 0.16,
-		bloom: 0.95,
+		drive: 0.5,
+		bloom: 1.05,
+		// The drop shadow of `ParticleWordmark`, which the bloom then covers.
+		shadow: [0x93 / 255, 0x63 / 255, 1, 0.4],
+		device: "footer",
 	});
 	if (!stage) return null;
 	const data = new Float32Array(capacity * GRAIN_FLOATS);
@@ -51,7 +57,13 @@ export async function startWordmarkHdr(
 		},
 		draw(width, height) {
 			if (count) stage.device.queue.writeBuffer(stage.grains, 0, data, 0, count * GRAIN_FLOATS);
-			return stage.draw({ width, height, count, filter: filter() });
+			return stage.draw({
+				width,
+				height,
+				count,
+				filter: filter(),
+				shadowBlur: (SHADOW_BLUR * width) / (canvas.clientWidth || width),
+			});
 		},
 	};
 }

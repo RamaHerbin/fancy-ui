@@ -41,7 +41,7 @@ function fakeGpu(refuse?: Refusal) {
 		createShaderModule: () => ({}),
 		createRenderPipelineAsync: vi.fn(makePipeline),
 		createComputePipelineAsync: vi.fn(makePipeline),
-		createBuffer: vi.fn((descriptor: object) => descriptor),
+		createBuffer: vi.fn((descriptor: object) => ({ ...descriptor, destroy: vi.fn() })),
 		createSampler: () => ({}),
 		createTexture: vi.fn(texture),
 		createBindGroup: () => ({}),
@@ -63,10 +63,10 @@ function fakeGpu(refuse?: Refusal) {
 		getCurrentTexture: texture,
 	};
 	const adapter = {
-		requestDevice: async () => {
+		requestDevice: vi.fn(async () => {
 			if (refuse === "device") throw new Error("refused");
 			return device;
-		},
+		}),
 	};
 	vi.stubGlobal(
 		"navigator",
@@ -78,7 +78,16 @@ function fakeGpu(refuse?: Refusal) {
 	vi.stubGlobal("GPUTextureUsage", { RENDER_ATTACHMENT: 16, TEXTURE_BINDING: 4 });
 	const canvas = document.createElement("canvas");
 	canvas.getContext = vi.fn(() => (refuse === "context" ? null : context)) as never;
-	return { canvas, device, context, draws, uploads, fail: (event: Event) => fail(event) };
+	const { requestDevice } = adapter;
+	return {
+		canvas,
+		device,
+		requestDevice,
+		context,
+		draws,
+		uploads,
+		fail: (event: Event) => fail(event),
+	};
 }
 
 const options = { capacity: 10, round: true, drive: 1, bloom: 1 };
@@ -223,6 +232,7 @@ describe("HDR stage", () => {
 		const event = new Event("uncapturederror", { cancelable: true });
 		late.fail(event);
 		expect(event.defaultPrevented).toBe(true);
+		await a!.lost;
 		expect(a!.draw(frame)).toBe(false);
 
 		const throwing = fakeGpu();
@@ -232,6 +242,43 @@ describe("HDR stage", () => {
 		const b = await startHdrStage(throwing.canvas, options);
 		expect(b!.draw(frame)).toBe(false);
 		await b!.lost;
+	});
+
+	it("shares a named device, and ends it with the last canvas", async () => {
+		const { canvas, device, requestDevice } = fakeGpu();
+		const named = { ...options, device: "test" };
+		const [a, b] = await Promise.all([
+			startHdrStage(canvas, named),
+			startHdrStage(document.createElement("canvas"), named),
+		]);
+		// The second canvas has no WebGPU context: refusing it leaves the first lit.
+		expect(b).toBeNull();
+		expect(requestDevice).toHaveBeenCalledTimes(1);
+		expect(device.destroy).not.toHaveBeenCalled();
+		expect(a!.draw(frame)).toBe(true);
+		const c = await startHdrStage(canvas, named);
+		a!.destroy();
+		a!.destroy();
+		expect(device.destroy).not.toHaveBeenCalled();
+		expect(c!.draw(frame)).toBe(true);
+		c!.destroy();
+		expect(device.destroy).toHaveBeenCalledTimes(1);
+		// Nothing is left behind: the next canvas asks for a new device.
+		const d = await startHdrStage(canvas, named);
+		expect(requestDevice).toHaveBeenCalledTimes(2);
+		d!.destroy();
+	});
+
+	it("draws a shadow only for a figure that has one", async () => {
+		const plain = fakeGpu();
+		(await startHdrStage(plain.canvas, options))!.draw(frame);
+		expect([...plain.uploads.at(-1)!.slice(17)]).toEqual([0, 0, 0, 0, 0, 0, 0]);
+		const shaded = fakeGpu();
+		const stage = await startHdrStage(shaded.canvas, { ...options, shadow: [1, 0.5, 0, 0.25] });
+		stage!.draw({ ...frame, shadowBlur: 8 });
+		const uploaded = shaded.uploads.at(-1)!;
+		expect(uploaded[17]).toBe(2);
+		expect([...uploaded.slice(20)]).toEqual([1, 0.5, 0, 0.25]);
 	});
 
 	it("releases the context and the device", async () => {

@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
+import { createRawSnippet } from "svelte";
 import { render } from "svelte/server";
 import SiteHeader from "./SiteHeader.svelte";
 import FrameworkSwitch from "./FrameworkSwitch.svelte";
@@ -54,6 +55,42 @@ describe("SiteFooter (SSR)", () => {
 		expect(body).toContain("CONTRIBUTING.md");
 		expect(body).not.toContain("/discussions");
 		expect(body).not.toContain(">Discussions<");
+	});
+
+	const figure = createRawSnippet(() => ({ render: () => "<i>closing figure</i>" }));
+	it.each([
+		["alone", undefined],
+		["with a closing figure", figure],
+	])("keeps every link, the install block and the legal line %s", (_name, children) => {
+		const { body } = render(SiteFooter, { props: { children } });
+		const links = [
+			...body.matchAll(/<a href="([^"]+)"[^>]*>[^<]*(?:<!--[^>]*>)*<span[^>]*>([^<]+)</g),
+		].map(([, href, label]) => [label, href]);
+		expect(links.map(([label]) => label)).toEqual([
+			"Getting Started",
+			"Components",
+			"Inspiration",
+			"Theming",
+			"Installation",
+			"Theme Generator",
+			"React package",
+			"Vue package",
+			"llms.txt",
+			"Changelog",
+			"Contribute",
+			"Issues",
+		]);
+		for (const [, href] of links) expect(href).toMatch(/^(\/|https:\/\/)/);
+		for (const title of ["Docs", "Resources", "Community"]) {
+			expect(body).toMatch(new RegExp(`<nav aria-label="${title}"`));
+		}
+		expect(body.match(/pnpm add fancy-ui-/g)).toHaveLength(3);
+		expect(body).toContain('aria-label="Install for"');
+		expect(body).toContain("MIT License");
+		expect(body).toContain(`© ${new Date().getFullYear()} FancyUI`);
+		expect(body.includes("closing figure")).toBe(!!children);
+		// The light is decoration, and its HDR canvas never comes from the server.
+		expect(body).not.toContain("<canvas");
 	});
 });
 

@@ -12,6 +12,9 @@
  *   blur       two Gaussian passes over it: the bloom
  *   composite  figure + bloom, shoulder to the peak, dither → canvas
  *
+ * A figure with a CSS `drop-shadow` gets it here too: its coverage rides in the
+ * alpha channel of the bright and blur passes.
+ *
  * The canvas is configured like the library's HDR layers (`rgba16float`,
  * extended sRGB, `toneMapping: { mode: "extended" }`), whose peak, encoding
  * and display probe are reused.
@@ -21,6 +24,7 @@
  * the shader instead, from the computed filter (see `paletteMatrix`).
  */
 import { encodeExt, SUN_HDR_PEAK } from "$lib/fancy-ui/sun-switch/sun-switch-hdr.js";
+import { holdDevice, type DeviceHold } from "./hdr-device.js";
 
 /** Same ceiling as every HDR layer of the library: 4.9 × SDR white, ≈1000 nits. */
 export const HDR_PEAK = SUN_HDR_PEAK;
@@ -122,6 +126,9 @@ struct Frame {
 	green: vec4f,
 	blue: vec4f,
 	rise: f32,
+	// Of the drop shadow: deviation in texels of the blur, then encoded colour.
+	blur: f32,
+	shadow: vec4f,
 };
 struct Grain { at: vec2f, size: f32, pad: f32, light: vec4f };
 @group(0) @binding(0) var<uniform> frame: Frame;
@@ -194,30 +201,35 @@ fn expose(light: vec3f) -> vec3f {
 
 @fragment fn bright(@builtin(position) at: vec4f) -> @location(0) vec4f {
 	var sum = vec3f(0.);
+	var covered = 0.;
 	let base = vec2i(at.xy) * ${BLOOM_SCALE};
 	let limit = vec2i(textureDimensions(figure)) - 1;
 	for (var y = 0; y < ${BLOOM_SCALE}; y++) {
 		for (var x = 0; x < ${BLOOM_SCALE}; x++) {
-			let light = expose(lightOf(textureLoad(figure, min(base + vec2i(x, y), limit), 0).rgb));
+			let raw = textureLoad(figure, min(base + vec2i(x, y), limit), 0).rgb;
+			covered += f32(any(raw > vec3f(0.)));
+			let light = expose(lightOf(raw));
 			let top = max(light.r, max(light.g, light.b));
 			if (top > 1.) {
 				sum += light * (1. - 1. / top) * min(1., ${PALE} / luminanceOf(light, top));
 			}
 		}
 	}
-	return vec4f(sum / ${BLOOM_SCALE * BLOOM_SCALE}., 1.);
+	return vec4f(sum, covered) / ${BLOOM_SCALE * BLOOM_SCALE}.;
 }
 
 fn blur(at: vec2f, step_: vec2f) -> vec4f {
 	let size = vec2f(textureDimensions(figure));
-	var sum = vec3f(0.);
-	var total = 0.;
+	var sum = vec4f(0.);
+	var total = vec4f(0.);
 	for (var i = -12; i <= 12; i++) {
-		let weight = exp(-f32(i * i) / 40.);
-		sum += weight * textureSampleLevel(figure, smooth_, (at + f32(i) * step_) / size, 0.).rgb;
+		// The light spreads by √20 texels, the shadow by its own deviation.
+		let d = f32(i * i);
+		let weight = vec4f(vec3f(exp(-d / 40.)), exp(-d / max(1e-3, 2. * frame.blur * frame.blur)));
+		sum += weight * textureSampleLevel(figure, smooth_, (at + f32(i) * step_) / size, 0.);
 		total += weight;
 	}
-	return vec4f(sum / total, 1.);
+	return sum / total;
 }
 @fragment fn blurX(@builtin(position) at: vec4f) -> @location(0) vec4f { return blur(at.xy, vec2f(1., 0.)); }
 @fragment fn blurY(@builtin(position) at: vec4f) -> @location(0) vec4f { return blur(at.xy, vec2f(0., 1.)); }
@@ -226,7 +238,8 @@ fn blur(at: vec2f, step_: vec2f) -> vec4f {
 	let uv = at.xy / frame.size;
 	// The halo ends before the canvas does.
 	let edge = smoothstep(vec2f(0.), vec2f(.07), uv) * smoothstep(vec2f(0.), vec2f(.07), 1. - uv);
-	let halo = textureSampleLevel(glow, smooth_, uv, 0.).rgb * frame.bloom * edge.x * edge.y;
+	let blurred = textureSampleLevel(glow, smooth_, uv, 0.);
+	let halo = blurred.rgb * frame.bloom * edge.x * edge.y;
 	let sum = textureLoad(figure, vec2i(at.xy), 0).rgb;
 	// Takes over from the SDR picture, then the light above white comes up.
 	let light = mix(sdrOf(sum), expose(lightOf(sum) + halo), frame.rise);
@@ -236,7 +249,9 @@ fn blur(at: vec2f, step_: vec2f) -> vec4f {
 	var c = encode(light);
 	let top = max(c.r, max(c.g, c.b));
 	c = clamp(c + noise / 255. * smoothstep(0., .02, top), vec3f(0.), vec3f(${encodeExt(HDR_PEAK)}));
-	return vec4f(c, min(1., top));
+	// The shadow is behind the figure and does not wait for the light.
+	let shade = frame.shadow.a * blurred.a * f32(all(sum <= vec3f(0.)));
+	return vec4f(c + shade * saturate(palette(frame.shadow.rgb)), max(min(1., top), shade));
 }
 `;
 
@@ -250,6 +265,8 @@ export interface HdrFrame {
 	count: number;
 	/** Computed CSS filter of the SDR figure. */
 	filter: string;
+	/** Standard deviation of the shadow, in device px. */
+	shadowBlur?: number;
 	/** Fills the grain buffer on the GPU before it is drawn. */
 	prepare?: (encoder: GPUCommandEncoder) => void;
 }
@@ -276,6 +293,10 @@ export interface HdrStageOptions {
 	drive: number;
 	/** Strength of the bloom. */
 	bloom: number;
+	/** Drop shadow of the SDR figure: encoded r, g, b and opacity, from 0 to 1. */
+	shadow?: readonly [number, number, number, number];
+	/** Name of a device to share (see `holdDevice`); its own by default. */
+	device?: string;
 }
 
 /**
@@ -286,28 +307,24 @@ export async function startHdrStage(
 	canvas: HTMLCanvasElement,
 	options: HdrStageOptions
 ): Promise<HdrStage | null> {
-	let device: GPUDevice | undefined;
+	const hold = await holdDevice(options.device);
+	if (!hold) return null;
+	let context: GPUCanvasContext | null = null;
 	try {
-		const adapter = await navigator.gpu?.requestAdapter();
-		if (!adapter) return null;
-		device = await adapter.requestDevice();
-		return await build(canvas, device, options);
+		context = openHdrCanvas(canvas, hold.device);
+		if (context) return await build(canvas, context, hold, options);
 	} catch {
-		device?.destroy();
-		return null;
+		// Refused along the way.
 	}
+	context?.unconfigure();
+	hold.release();
+	return null;
 }
 
-async function build(
-	canvas: HTMLCanvasElement,
-	device: GPUDevice,
-	{ capacity, round, drive, bloom }: HdrStageOptions
-): Promise<HdrStage | null> {
+/** An extended-range float canvas, or null when the browser cannot keep one. */
+export function openHdrCanvas(canvas: HTMLCanvasElement, device: GPUDevice) {
 	const context = canvas.getContext("webgpu");
-	if (!context) {
-		device.destroy();
-		return null;
-	}
+	if (!context) return null;
 	context.configure({
 		device,
 		format: FORMAT,
@@ -316,12 +333,17 @@ async function build(
 		toneMapping: { mode: "extended" },
 	});
 	// A browser that ignores tone mapping omits it from the applied configuration.
-	if (context.getConfiguration?.()?.toneMapping?.mode !== "extended") {
-		context.unconfigure();
-		device.destroy();
-		return null;
-	}
+	if (context.getConfiguration?.()?.toneMapping?.mode === "extended") return context;
+	context.unconfigure();
+	return null;
+}
 
+async function build(
+	canvas: HTMLCanvasElement,
+	context: GPUCanvasContext,
+	{ device, release }: DeviceHold,
+	{ capacity, round, drive, bloom, shadow = [0, 0, 0, 0] }: HdrStageOptions
+): Promise<HdrStage> {
 	const module = device.createShaderModule({ code: WGSL });
 	const add: GPUBlendComponent = { srcFactor: "one", dstFactor: "one", operation: "add" };
 	const pipeline = (fragment: string, vertex = "screen") =>
@@ -347,10 +369,11 @@ async function build(
 	]);
 
 	const uniform = device.createBuffer({
-		size: 80,
+		size: 96,
 		usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
 	});
-	const uniforms = new Float32Array(20);
+	const uniforms = new Float32Array(24);
+	uniforms.set(shadow, 20);
 	const grains = device.createBuffer({
 		size: capacity * GRAIN_FLOATS * 4,
 		usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST,
@@ -389,6 +412,7 @@ async function build(
 		const [figure, a, b] = textures.map((texture) => texture.createView());
 		const blurGroup = (target: GPURenderPipeline, source: GPUTextureView) =>
 			bind(target, [
+				[0, frameBuffer],
 				[2, source],
 				[4, sampler],
 			]);
@@ -420,13 +444,6 @@ async function build(
 	const lost = device.lost.then(() => {
 		over = true;
 	});
-	// A late validation or memory error ends the layer instead of reaching the
-	// console on every frame.
-	device.addEventListener("uncapturederror", (event) => {
-		event.preventDefault();
-		over = true;
-		device.destroy();
-	});
 
 	return {
 		device,
@@ -448,6 +465,7 @@ async function build(
 				uniforms[2] = drive;
 				uniforms[3] = bloom;
 				uniforms[16] = rise;
+				uniforms[17] = (frame.shadowBlur ?? 0) / BLOOM_SCALE;
 				if (filter !== frame.filter) {
 					filter = frame.filter;
 					paletteMatrix(filter).forEach((n, i) => {
@@ -490,8 +508,9 @@ async function build(
 			} catch {
 				// Already gone.
 			}
-			// Releases every buffer, texture and pipeline with it.
-			device.destroy();
+			// The device may live on in another canvas.
+			for (const resource of [uniform, grains, ...textures]) resource.destroy();
+			release();
 		},
 	};
 }
