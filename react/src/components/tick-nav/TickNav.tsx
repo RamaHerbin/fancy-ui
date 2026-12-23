@@ -51,9 +51,12 @@ export interface TickNavProps {
 	/**
 	 * `"neon"` turns the lines into glowing tubes: proximity raises the glow,
 	 * a hot beam of light rides every pluck, labels glow on hover, and the
-	 * current line breathes. Made for dark surfaces.
+	 * current line breathes. "neon-subtle" lights just the active line once,
+	 * with static ticks and no HDR. Both are designed for dark surfaces.
 	 */
-	variant?: "default" | "neon";
+	variant?: "default" | "neon" | "neon-subtle";
+	/** Keep labels in a fixed column or let them follow the line. Defaults to fixed for neon-subtle. */
+	labelPosition?: "fixed" | "follow";
 	/** Additional CSS classes on the `<nav>`. */
 	className?: string;
 }
@@ -73,6 +76,7 @@ export function TickNav({
 	ariaLabel = "Navigation",
 	sound = false,
 	variant = "default",
+	labelPosition,
 	hdr = true,
 	className,
 }: TickNavProps) {
@@ -95,17 +99,19 @@ export function TickNav({
 
 	const reduced = useReducedMotion();
 
+	const subtle = variant === "neon-subtle";
 	const ticks = Math.max(0, Math.round(minorTicks));
 	const currentIndex = items.findIndex((item) => item.id === value);
 	const activeItem = active >= 0 ? items[active] : undefined;
 
-	const live = useLiveRef({ reach, currentIndex, reduced, sound });
+	const live = useLiveRef({ subtle, reach, currentIndex, reduced, sound });
 
 	useEffect(() => {
 		if (!root || !list) return;
-		const { reach, currentIndex, reduced } = live.current;
+		const { reach, subtle, currentIndex, reduced } = live.current;
 		const instance = createTickNavCore(root, list, {
 			reach,
+			subtle,
 			current: currentIndex,
 			reducedMotion: reduced,
 			onActiveChange(index) {
@@ -126,8 +132,8 @@ export function TickNav({
 	}, [root, list, live]);
 
 	useEffect(() => {
-		core?.update({ reach, current: currentIndex, reducedMotion: reduced });
-	}, [core, reach, currentIndex, reduced]);
+		core?.update({ reach, subtle, current: currentIndex, reducedMotion: reduced });
+	}, [core, reach, subtle, currentIndex, reduced]);
 
 	// Rows were added, removed or reordered, or their tick and beam paths
 	// changed: the core re-reads them after the DOM update.
@@ -199,7 +205,8 @@ export function TickNav({
 			ref={rootRef}
 			aria-label={ariaLabel}
 			className={cn("tn-root", className)}
-			data-variant={variant === "neon" ? "neon" : undefined}
+			data-variant={variant === "default" ? undefined : variant}
+			data-label-position={labelPosition ?? (subtle ? "fixed" : "follow")}
 			data-hdr={hdrOn ? "" : undefined}
 		>
 			{variant === "neon" && hdr ? (
@@ -217,7 +224,7 @@ export function TickNav({
 								aria-hidden="true"
 							>
 								<path className="tn-path" d={TICK_NAV_FLAT_PATH} />
-								{variant === "neon" ? (
+								{variant !== "default" ? (
 									<path className="tn-beam" d={TICK_NAV_FLAT_PATH} pathLength={100} />
 								) : null}
 							</svg>

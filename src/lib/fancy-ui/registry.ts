@@ -10924,17 +10924,23 @@ export const registry: Record<string, ComponentMeta> = {
 			},
 			{
 				name: "variant",
-				type: '"default" | "neon"',
+				type: '"default" | "neon" | "neon-subtle"',
 				default: '"default"',
 				description:
-					"Neon turns the lines into glowing tubes: proximity raises the glow, a beam of light rides every pluck, labels glow on hover, and the current line breathes. Made for dark surfaces.",
+					"Neon lights nearby lines and ticks. Neon-subtle keeps the ruler still and sends one short beam along the hovered or focused line. Both work best on dark surfaces.",
+			},
+			{
+				name: "labelPosition",
+				type: '"fixed" | "follow"',
+				default: '"fixed" for neon-subtle, "follow" otherwise',
+				description: "Keep labels aligned in one column or let them follow the line as it grows.",
 			},
 			{
 				name: "hdr",
 				type: "boolean",
 				default: "true",
 				description:
-					"Neon only: on a display that reports HDR, draws the light in a WebGPU canvas with extended tone mapping, so the tubes reach SDR white and the beam peaks around 1000 nits. Elsewhere the CSS glow carries the effect alone.",
+					"Only for the neon variant. On a display that reports HDR, draws the light in a WebGPU canvas with extended tone mapping, so the tubes reach SDR white and the beam peaks around 1000 nits. Elsewhere the CSS glow carries the effect alone.",
 			},
 			{
 				name: "ariaLabel",

@@ -38,6 +38,7 @@ describe("TickNav", () => {
 		const { container } = render(<TickNav items={items} ariaLabel="Guide" />);
 		const nav = container.querySelector("nav")!;
 		expect(nav.getAttribute("aria-label")).toBe("Guide");
+		expect(nav.dataset.labelPosition).toBe("follow");
 		expect(nav.querySelectorAll("li")).toHaveLength(4);
 		expect(nav.textContent).toContain("New");
 	});
@@ -243,6 +244,36 @@ describe("TickNav", () => {
 			fireEvent.click(container.querySelectorAll("button")[1]!);
 			expect(play).not.toHaveBeenCalled();
 		});
+	});
+
+	it("keeps subtle ticks static and responds only to the active row", () => {
+		const { container, rerender } = render(
+			<TickNav items={items} variant="neon-subtle" value="a" minorTicks={1} />
+		);
+		const nav = container.querySelector("nav")!;
+		expect(nav.dataset.variant).toBe("neon-subtle");
+		expect(nav.dataset.labelPosition).toBe("fixed");
+		expect(nav.querySelectorAll(".tn-bar .tn-beam")).toHaveLength(items.length);
+		expect(nav.querySelectorAll(".tn-tick")).toHaveLength(items.length - 1);
+		expect(nav.querySelector(".tn-tick .tn-beam, canvas")).toBeNull();
+		const rows = Array.from(nav.querySelectorAll("li"));
+		over(nav.querySelectorAll(".tn-link")[1]!);
+
+		expect(rows.map((row) => Number(row.style.getPropertyValue("--tn-near")))).toEqual([
+			0, 1, 0, 0,
+		]);
+		expect(rows.every((row) => Number(row.style.getPropertyValue("--tn-tick-near")) === 0)).toBe(
+			true
+		);
+		expect(nav.querySelector("[data-current]")?.textContent).toContain("Alpha");
+		expect(nav.querySelector("[data-active]")?.textContent).toContain("Beta");
+		leave(nav.querySelector("ul")!);
+
+		expect(nav.querySelector("[data-active], [data-plucking]")).toBeNull();
+		rerender(<TickNav items={items} variant="neon" labelPosition="fixed" />);
+
+		expect(nav.dataset.labelPosition).toBe("fixed");
+		expect(nav.querySelector(".tn-tick .tn-beam")).not.toBeNull();
 	});
 
 	it("adds a beam to every line only in the neon variant", () => {

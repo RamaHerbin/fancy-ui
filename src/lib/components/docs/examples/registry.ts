@@ -1801,6 +1801,11 @@ export const examplesRegistry: Record<string, ExampleMeta[]> = {
 				"Glowing lines and a beam of light riding every pluck. On an HDR display the light runs brighter than white.",
 		},
 		{
+			name: "Subtle",
+			title: "Subtle neon",
+			description: "A fixed text column and one short sweep on hover or keyboard focus.",
+		},
+		{
 			name: "WithPreview",
 			title: "With Preview",
 			description: "A card that follows the pointer while a row is hovered.",

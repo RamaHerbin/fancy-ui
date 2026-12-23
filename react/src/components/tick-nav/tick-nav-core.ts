@@ -33,6 +33,8 @@
 export interface TickNavCoreOptions {
 	/** Rows over which proximity falls to zero. */
 	reach: number;
+	/** Animate only the active row with CSS. Disable strumming and neighbour reactions. */
+	subtle: boolean;
 	/** Resting line length, px. */
 	restLength: number;
 	/** Line length of the hovered and the current row, px. */
@@ -200,6 +202,7 @@ export function createTickNavCore(
 ): TickNavCore {
 	const options: TickNavCoreOptions = {
 		reach: TICK_NAV_DEFAULTS.reach,
+		subtle: false,
 		restLength: TICK_NAV_DEFAULTS.restLength,
 		activeLength: TICK_NAV_DEFAULTS.activeLength,
 		proximityLength: TICK_NAV_DEFAULTS.proximityLength,
@@ -300,7 +303,7 @@ export function createTickNavCore(
 	}
 
 	function retarget(): void {
-		const reach = Math.max(0.5, options.reach);
+		const reach = options.subtle ? 0.5 : Math.max(0.5, options.reach);
 		rows.forEach((row, i) => {
 			row.length.target =
 				i === hovered || i === options.current ? options.activeLength : options.restLength;
@@ -401,7 +404,8 @@ export function createTickNavCore(
 	}
 
 	function kick(): void {
-		if (options.reducedMotion) {
+		// Subtle uses CSS for the beam and length, so no spring loop is needed.
+		if (options.reducedMotion || options.subtle) {
 			snapAll();
 			paint();
 			return;
@@ -417,7 +421,7 @@ export function createTickNavCore(
 	/** Restarts the line's pluck (a new strike interrupts a running one). */
 	function pluck(line: Line, pointer: boolean, now: number): void {
 		line.lastPluck = now;
-		if (!options.reducedMotion) {
+		if (!options.reducedMotion && !options.subtle) {
 			line.pluckStart = now;
 			kick();
 		}
@@ -521,7 +525,7 @@ export function createTickNavCore(
 
 	function onPointerMove(event: PointerEvent): void {
 		if (event.pointerType === "touch") return;
-		if (list.contains(event.target as Node)) strum(event);
+		if (!options.subtle && list.contains(event.target as Node)) strum(event);
 		const box = root.getBoundingClientRect();
 		root.style.setProperty(
 			"--tn-px",
@@ -566,9 +570,10 @@ export function createTickNavCore(
 
 	return {
 		update(next) {
-			const reducedBefore = options.reducedMotion;
+			const animating = !options.reducedMotion && !options.subtle;
 			Object.assign(options, next);
-			if (options.reducedMotion && !reducedBefore) {
+			if (animating && (options.reducedMotion || options.subtle)) {
+				lastY = null;
 				for (const line of lines) stopPluck(line);
 			}
 			retarget();

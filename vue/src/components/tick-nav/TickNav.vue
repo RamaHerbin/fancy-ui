@@ -17,9 +17,12 @@ export interface TickNavProps {
 	/**
 	 * `"neon"` turns the lines into glowing tubes: proximity raises the glow,
 	 * a hot beam of light rides every pluck, labels glow on hover, and the
-	 * current line breathes. Made for dark surfaces.
+	 * current line breathes. "neon-subtle" lights just the active line once,
+	 * with static ticks and no HDR. Both are designed for dark surfaces.
 	 */
-	variant?: "default" | "neon";
+	variant?: "default" | "neon" | "neon-subtle";
+	/** Keep labels in a fixed column or let them follow the line. Defaults to fixed for neon-subtle. */
+	labelPosition?: "fixed" | "follow";
 	/**
 	 * Neon only: on a display that reports HDR, draw the light in a WebGPU
 	 * canvas with extended tone mapping, so the tubes run brighter than SDR
@@ -91,6 +94,7 @@ const hdrOn = ref(false);
 
 const reduced = useReducedMotion();
 
+const subtle = computed(() => props.variant === "neon-subtle");
 const ticks = computed(() => Math.max(0, Math.round(props.minorTicks)));
 const currentIndex = computed(() => props.items.findIndex((item) => item.id === value.value));
 const activeItem = computed(() => (active.value >= 0 ? props.items[active.value] : undefined));
@@ -99,6 +103,7 @@ onMounted(() => {
 	if (!root.value || !list.value) return;
 	core.value = createTickNavCore(root.value, list.value, {
 		reach: props.reach,
+		subtle: subtle.value,
 		current: currentIndex.value,
 		reducedMotion: reduced.value,
 		onActiveChange(index) {
@@ -119,10 +124,11 @@ onBeforeUnmount(() => {
 });
 
 watch(
-	[() => props.reach, currentIndex, reduced],
+	[() => props.reach, subtle, currentIndex, reduced],
 	() => {
 		core.value?.update({
 			reach: props.reach,
+			subtle: subtle.value,
 			current: currentIndex.value,
 			reducedMotion: reduced.value,
 		});
@@ -203,7 +209,8 @@ function activate(item: TickNavItem, event: MouseEvent): void {
 		ref="root"
 		:aria-label="ariaLabel"
 		:class="cn('tn-root', props.class)"
-		:data-variant="variant === 'neon' ? 'neon' : undefined"
+		:data-variant="variant === 'default' ? undefined : variant"
+		:data-label-position="labelPosition ?? (subtle ? 'fixed' : 'follow')"
 		:data-hdr="hdrOn ? '' : undefined"
 	>
 		<canvas
@@ -231,7 +238,7 @@ function activate(item: TickNavItem, event: MouseEvent): void {
 					<svg class="tn-bar" viewBox="0 0 54 8" preserveAspectRatio="none" aria-hidden="true">
 						<path class="tn-path" :d="TICK_NAV_FLAT_PATH" />
 						<path
-							v-if="variant === 'neon'"
+							v-if="variant !== 'default'"
 							class="tn-beam"
 							:d="TICK_NAV_FLAT_PATH"
 							pathLength="100"
@@ -253,7 +260,7 @@ function activate(item: TickNavItem, event: MouseEvent): void {
 					<svg class="tn-bar" viewBox="0 0 54 8" preserveAspectRatio="none" aria-hidden="true">
 						<path class="tn-path" :d="TICK_NAV_FLAT_PATH" />
 						<path
-							v-if="variant === 'neon'"
+							v-if="variant !== 'default'"
 							class="tn-beam"
 							:d="TICK_NAV_FLAT_PATH"
 							pathLength="100"
@@ -444,6 +451,135 @@ function activate(item: TickNavItem, event: MouseEvent): void {
 	opacity: var(--tn-po, 0);
 	transform: translate(var(--tn-px, 0), var(--tn-py, 0));
 }
+/* A fixed column keeps the text still as its line grows. The two spring
+   variants reach 55 + 16 px. The subtle one uses its current line as the rail. */
+.tn-root[data-label-position="fixed"] .tn-link {
+	display: grid;
+	grid-template-columns: var(--tn-rail-width, 71px) minmax(0, 1fr);
+	grid-template-rows: 100%;
+	justify-items: start;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-list {
+	gap: 0;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item {
+	position: relative;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-link {
+	--tn-rail-width: var(--tn-current-width, 52px);
+	height: auto;
+	min-height: var(--tn-row-height, 36px);
+	gap: var(--tn-label-gap, 16px);
+}
+
+/* Full-height links own the whole hit area, including between ticks. */
+.tn-root[data-variant="neon-subtle"] .tn-link::after {
+	content: none;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-ticks {
+	position: absolute;
+	inset-inline-start: 0;
+	top: 50%;
+	height: 100%;
+	gap: 0;
+	justify-content: space-evenly;
+	pointer-events: none;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-tick {
+	width: var(--tn-tick-width, 11px);
+	height: 0;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-tick-path {
+	stroke: var(--tn-border);
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-label {
+	white-space: normal;
+	overflow-wrap: anywhere;
+	line-height: 1.3;
+}
+
+.tn-root[data-variant="neon-subtle"]
+	.tn-item:not([data-current], [data-active], [data-disabled])
+	.tn-label {
+	opacity: var(--tn-label-opacity, 0.82);
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item[data-active]:not([data-current]) .tn-label {
+	color: inherit;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item[data-current] .tn-label {
+	font-weight: var(--tn-current-weight, 600);
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-bar {
+	width: min(var(--tn-rest-width, 22px), var(--tn-rail-width));
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-path {
+	stroke: color-mix(in oklab, currentColor 28%, transparent);
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item[data-active] .tn-bar {
+	width: min(var(--tn-hover-width, 42px), var(--tn-rail-width));
+	filter: drop-shadow(0 0 var(--tn-glow-radius, 5px) var(--tn-accent));
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item[data-current] .tn-bar {
+	width: var(--tn-rail-width);
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item[data-current] .tn-path {
+	stroke: var(--tn-accent);
+	stroke-width: 2;
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-item[data-active] .tn-path {
+	stroke: color-mix(in oklab, var(--tn-accent) 55%, white);
+}
+
+.tn-root[data-variant="neon-subtle"] .tn-beam {
+	filter: none;
+}
+
+@keyframes tn-sweep {
+	from {
+		stroke-dashoffset: 0;
+		opacity: 0;
+	}
+	30% {
+		opacity: 1;
+	}
+	to {
+		stroke-dashoffset: -84;
+		opacity: 0;
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.tn-root[data-variant="neon-subtle"] .tn-bar {
+		transition: width var(--tn-beam-duration, 180ms)
+			var(--ft-ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+	}
+
+	.tn-root[data-variant="neon-subtle"] .tn-item[data-active] .tn-beam {
+		animation: tn-sweep var(--tn-beam-duration, 180ms) ease-out;
+	}
+}
+
+@media (pointer: coarse) {
+	.tn-root[data-variant="neon-subtle"] .tn-link {
+		min-height: max(44px, var(--tn-row-height, 36px));
+	}
+}
+
 /* ------------------------------------------------------------------ neon */
 
 .tn-root[data-variant="neon"] {
