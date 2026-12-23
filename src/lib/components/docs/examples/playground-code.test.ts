@@ -3,7 +3,7 @@ import { dialogCode } from "./dialog/code.js";
 import { toastCode } from "./toast/code.js";
 import { selectCode } from "./select/code.js";
 import { serializePlayground } from "$lib/docs/playground-code.js";
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 
 const FRAMEWORKS: Framework[] = ["svelte", "react", "vue"];
 

@@ -1,9 +1,9 @@
 /**
- * Saved references — the ids the visitor bookmarked on /inspiration, kept in
+ * Saved references — the ids the visitor bookmarked on /lab, kept in
  * this browser's localStorage. No account: the UI says so.
  *
  * Storage shape is versioned (`{ v: 1, ids }`) so a future change can migrate
- * instead of guessing. The first read also copies the pre-Inspiration
+ * instead of guessing. The first read also copies the older
  * `fancy-ui-finds-saved` array (same ids) into the new key. A payload stamped
  * with a higher version was written by a newer build: this one cannot read it,
  * so it never overwrites it either (status `readonly`, changes stay in memory).
@@ -17,6 +17,7 @@
 import { browser } from "$app/environment";
 import { untrack } from "svelte";
 
+/** Named after the page's first address; renaming it would lose bookmarks. */
 export const SAVED_STORAGE_KEY = "fancy-ui-inspiration-saved";
 export const LEGACY_SAVED_KEY = "fancy-ui-finds-saved";
 const VERSION = 1;

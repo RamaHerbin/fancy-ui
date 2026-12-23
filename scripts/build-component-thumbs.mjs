@@ -21,7 +21,7 @@
  *
  * Playwright only encodes PNG/JPEG, so the PNG capture is re-encoded to WebP
  * by Chromium's own canvas encoder in a blank page -- no image dependency
- * (see scripts/lib/stage-capture.mjs, shared with the Inspiration posters).
+ * (see scripts/lib/stage-capture.mjs).
  *
  * Animations read the clock, so captures are not byte-stable across runs;
  * regenerate only the slugs that changed with --only. Slugs that cannot be
@@ -221,7 +221,7 @@ async function main() {
 
 	// The headless shell has no GPU, so WebGL demos (the smoked glass family,
 	// shader backgrounds) would be photographed on their CSS fallback.
-	// SwiftShader gives them a real context, as in build-inspiration-media.mjs.
+	// SwiftShader gives them a real context.
 	const browser = await chromium.launch({
 		args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader", "--ignore-gpu-blocklist"],
 	});

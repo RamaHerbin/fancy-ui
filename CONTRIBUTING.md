@@ -68,11 +68,11 @@ All of these run in CI and must pass. When you touch `react/` or `vue/`, also ru
 
 `pnpm test:e2e` runs the Playwright suite in `tests/e2e/`. The `E2E` workflow (`.github/workflows/e2e.yml`) runs a stable subset on every pull request to `develop` or `main` and on pushes to both: `docs-framework`, `components-gallery`, `home`, `landing-footer`, `overlays-keyboard` and `touch-scroll`. It starts the dev server in test mode, runs Chromium with two retries, and uploads the HTML report and the traces as artifacts when it fails. Download them from the run page and open a trace with `pnpm exec playwright show-trace <trace.zip>`.
 
-The other specs (`builder-*`, `inspiration`, `sound-lab`) are not run there yet. Run them locally with `pnpm test:e2e` when a change touches the builder, the Inspiration gallery or the sound lab. Keep specs offline: stub third-party requests with `page.route` instead of reaching the network.
+The other specs (`builder-*`, `lab`, `sound-lab`) are not run there yet. Run them locally with `pnpm test:e2e` when a change touches the builder, the Lab gallery or the sound lab. Keep specs offline: stub third-party requests with `page.route` instead of reaching the network.
 
 ### Recording a component clip
 
-`pnpm record:clips` records a few seconds of a component in motion. It opens the component's doc preview on the dev-only stage `/_capture/<slug>?stage=component` (a 404 outside `vite dev`; the query picks the component when an Inspiration entry shares the slug) in headless Chromium, with the clock running, and writes the clips to `.clips/`, which git ignores. Clips are build outputs: never commit one.
+`pnpm record:clips` records a few seconds of a component in motion. It opens the component's doc preview on the dev-only stage `/_capture/<slug>` (a 404 outside `vite dev`) in headless Chromium, with the clock running, and writes the clips to `.clips/`, which git ignores. Clips are build outputs: never commit one.
 
 ```bash
 pnpm dev --port 5173 --strictPort

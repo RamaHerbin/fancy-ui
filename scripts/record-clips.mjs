@@ -4,9 +4,7 @@
  * ffmpeg is on PATH), a few seconds of a component in motion.
  *
  * Each clip is a recording of the component's doc preview mounted alone on
- * the dev-only stage /_capture/<slug>?stage=component, which fills the
- * viewport (the query asks for the registry component even when an
- * Inspiration entry shares the slug). That route
+ * the dev-only stage /_capture/<slug>, which fills the viewport. That route
  * 404s outside `vite dev`, so point the script at a dev server:
  *
  *   pnpm dev --port 5173
@@ -311,13 +309,9 @@ async function fitStage(page, maxZoom) {
 	}, maxZoom);
 }
 
-/**
- * The capture stage for a registry component. `stage=component` makes the
- * route pick the component even when an Inspiration entry has the same slug
- * (its default shape there is the Inspiration card).
- */
+/** The capture stage for a registry component. */
 function captureUrl(base, slug) {
-	return `${base}/_capture/${slug}?stage=component`;
+	return `${base}/_capture/${slug}`;
 }
 
 /**

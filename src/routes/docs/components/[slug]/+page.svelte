@@ -26,7 +26,7 @@
 	import { getUsageSnippet } from "$lib/docs/framework-snippets.js";
 	import { usageSnippet } from "$lib/docs/usage-snippet.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import { portEventName, portSlotName } from "$lib/docs/port-names.js";
 	import PortName from "$lib/components/docs/PortName.svelte";
 	import { onMount } from "svelte";

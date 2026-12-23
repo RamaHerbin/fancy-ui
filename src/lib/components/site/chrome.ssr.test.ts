@@ -10,16 +10,16 @@ import SiteFonts from "./SiteFonts.svelte";
 describe("SiteHeader (SSR)", () => {
 	it("links the three destinations and Saved", () => {
 		const { body } = render(SiteHeader);
-		expect(body).toContain('href="/inspiration"');
+		expect(body).toContain('href="/lab"');
 		expect(body).toContain('href="/docs/components"');
 		expect(body).toContain('href="/docs/getting-started/introduction"');
-		expect(body).toContain('href="/inspiration/saved"');
+		expect(body).toContain('href="/lab/saved"');
 		expect(body).toContain('aria-label="Search the docs"');
 	});
 
 	it("marks the current section and renders no saved count on the server", () => {
-		const { body } = render(SiteHeader, { props: { current: "inspiration" } });
-		expect(body).toMatch(/href="\/inspiration" aria-current="page"/);
+		const { body } = render(SiteHeader, { props: { current: "lab" } });
+		expect(body).toMatch(/href="\/lab" aria-current="page"/);
 		expect(body).not.toMatch(/href="\/docs\/components" aria-current/);
 		expect(body).not.toContain('class="count');
 	});
@@ -40,10 +40,10 @@ describe("FrameworkSwitch (SSR)", () => {
 describe("SectionHeading (SSR)", () => {
 	it("renders the index, title and optional link", () => {
 		const { body } = render(SectionHeading, {
-			props: { index: "01", title: "Previews", href: "/inspiration" },
+			props: { index: "01", title: "Previews", href: "/lab" },
 		});
 		expect(body).toMatch(/<h2[^>]*>.*01.*Previews/s);
-		expect(body).toContain('href="/inspiration"');
+		expect(body).toContain('href="/lab"');
 	});
 });
 

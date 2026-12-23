@@ -66,12 +66,12 @@ describe("SearchGlow (SSR)", () => {
 	it("renders a GET search form whose input is labelled and named q", () => {
 		const { body } = render(SearchGlow);
 		expect(body).toContain('role="search"');
-		expect(body).toContain('action="/inspiration"');
+		expect(body).toContain('action="/lab"');
 		expect(body).toContain('method="get"');
 		expect(body).toContain('name="q"');
 		const id = /<input[^>]*id="([^"]+)"/.exec(body)?.[1];
 		expect(id).toBeTruthy();
 		expect(body).toContain(`for="${id}"`);
-		expect(body).toMatch(/<label[^>]*>Search inspiration<\/label>/);
+		expect(body).toMatch(/<label[^>]*>Search the Lab<\/label>/);
 	});
 });

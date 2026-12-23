@@ -19,7 +19,7 @@
  * source folder, its docs examples and its React/Vue ports, and also the
  * shared template every component page renders through
  * (SHARED_COMPONENT_SOURCES); a recipe page follows the recipes module; an
- * inspiration page follows its entry file. A page that nobody touched keeps
+ * Lab page follows its entry file. A page that nobody touched keeps
  * its old date — too old is honest, too new is not.
  *
  * Pending changes count: when a source behind a page has uncommitted edits
@@ -48,7 +48,7 @@ const STATIC_SOURCES = {
 	],
 	"/docs/components": ["src/routes/docs/components/+page.svelte"],
 	"/docs/recipes": ["src/routes/docs/recipes", "src/lib/docs/recipes"],
-	"/inspiration": ["src/routes/inspiration/+page.svelte", "src/lib/inspiration"],
+	"/lab": ["src/routes/lab/+page.svelte", "src/lib/lab"],
 	"/docs/getting-started/introduction": [
 		"src/routes/docs/getting-started/introduction",
 		"src/lib/components/docs/IntroductionPage.svelte",
@@ -216,13 +216,13 @@ function build() {
 		if (date) components[slug] = date;
 	}
 
-	const inspiration = {};
-	const entriesDir = "src/lib/inspiration/entries";
+	const lab = {};
+	const entriesDir = "src/lib/lab/entries";
 	for (const file of readdirSync(join(ROOT, entriesDir)).sort()) {
 		if (!file.endsWith(".ts") || file.endsWith(".test.ts")) continue;
 		const slug = file.slice(0, -3);
-		const date = lastChangeDate([`${entriesDir}/${file}`, `src/lib/inspiration/demos/${slug}`]);
-		if (date) inspiration[slug] = date;
+		const date = lastChangeDate([`${entriesDir}/${file}`]);
+		if (date) lab[slug] = date;
 	}
 
 	const statics = {};
@@ -235,7 +235,7 @@ function build() {
 		static: statics,
 		components,
 		recipes: lastChangeDate(["src/lib/docs/recipes", "src/routes/docs/recipes"]),
-		inspiration,
+		lab,
 	};
 }
 

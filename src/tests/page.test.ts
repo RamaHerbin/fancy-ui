@@ -38,10 +38,7 @@ describe("+page.svelte", () => {
 
 	it("links the two ways in", () => {
 		renderPage();
-		expect(screen.getByRole("link", { name: /Explore inspiration/i })).toHaveAttribute(
-			"href",
-			"/inspiration"
-		);
+		expect(screen.getByRole("link", { name: /Explore the Lab/i })).toHaveAttribute("href", "/lab");
 		expect(screen.getByRole("link", { name: /Browse components/i })).toHaveAttribute(
 			"href",
 			"/docs/components"
@@ -80,7 +77,7 @@ describe("+page.svelte", () => {
 
 	it("links three collections into the filtered gallery", () => {
 		const { container } = renderPage();
-		const links = container.querySelectorAll('a[href^="/inspiration?collection="]');
+		const links = container.querySelectorAll('a[href^="/lab?collection="]');
 		expect(links).toHaveLength(3);
 	});
 

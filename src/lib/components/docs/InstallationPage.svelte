@@ -6,7 +6,7 @@
 	import { INSTALL_SNIPPETS, INSTALL_VARIANTS } from "$lib/docs/install-snippets.js";
 	import { ASTRO_GUIDE, inlineCode } from "$lib/docs/astro-snippets.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import type { MessageKey } from "$lib/i18n/messages/en.js";
 	import { onMount, type ComponentProps } from "svelte";
 

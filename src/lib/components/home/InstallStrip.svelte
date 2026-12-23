@@ -9,7 +9,7 @@
 	import { FrameworkSwitch } from "$lib/components/site/index.js";
 	import { createCopy } from "$lib/fancy-ui/_internals/clipboard.svelte.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import { INSTALL_SNIPPETS } from "$lib/docs/install-snippets.js";
 	import {
 		PACKAGE_NAME,

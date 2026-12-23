@@ -76,7 +76,7 @@
 	<meta property="og:url" content={url} />
 	<meta property="og:image" content={imageUrl} />
 	<!-- The default /og.png and the per-component /og/<slug>.jpg are 1200×630;
-	     a page passing its own image (an Inspiration poster) passes its size. -->
+	     a page passing its own image (a Lab still) passes its size. -->
 	<meta property="og:image:width" content={String(imageWidth)} />
 	<meta property="og:image:height" content={String(imageHeight)} />
 	<meta property="og:image:alt" content={alt} />

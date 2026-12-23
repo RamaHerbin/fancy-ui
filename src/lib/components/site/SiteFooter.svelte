@@ -7,7 +7,7 @@
 	import { onMount, type Snippet } from "svelte";
 	import Logo from "$lib/components/Logo.svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import {
 		CONTRIBUTING_URL,
 		GITHUB_URL,
@@ -38,7 +38,7 @@
 			links: [
 				{ label: "Getting Started", href: "/docs/getting-started/introduction" },
 				{ label: "Components", href: "/docs/components" },
-				{ label: "Inspiration", href: "/inspiration" },
+				{ label: "Lab", href: "/lab" },
 				{ label: "Theming", href: "/docs/getting-started/theming" },
 				{ label: "Installation", href: "/docs/getting-started/installation" },
 			],

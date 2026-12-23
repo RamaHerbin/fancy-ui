@@ -6,7 +6,7 @@
 	rounded pill on the library's theme tokens with no rest-props, and this field needs a
 	52 px / radius 14 smoked body, a `name` that a plain GET form submits, and a
 	positioned wrapper for the rim. Without JS the form submits to
-	/inspiration?q=…; with JS the same URL is reached through `goto`.
+	/lab?q=…; with JS the same URL is reached through `goto`.
 -->
 <script lang="ts">
 	import { onMount } from "svelte";
@@ -23,7 +23,7 @@
 
 	let {
 		value = $bindable(""),
-		placeholder = "Describe an interaction…",
+		placeholder = "Search the Lab…",
 		autofocus = false,
 		seed = 0,
 		class: className = "",
@@ -40,13 +40,13 @@
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
 		const q = value.trim();
-		goto(q ? `/inspiration?q=${encodeURIComponent(q)}` : "/inspiration");
+		goto(q ? `/lab?q=${encodeURIComponent(q)}` : "/lab");
 	}
 </script>
 
 <form
 	role="search"
-	action="/inspiration"
+	action="/lab"
 	method="get"
 	class="sg {className}"
 	onsubmit={submit}
@@ -55,7 +55,7 @@
 		if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focused = false;
 	}}
 >
-	<label for="sg-{uid}" class="sr-only">Search inspiration</label>
+	<label for="sg-{uid}" class="sr-only">Search the Lab</label>
 	<svg class="sg-icon" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true">
 		<circle cx="9" cy="9" r="5.75" fill="none" stroke="currentColor" stroke-width="1.5" />
 		<path d="m13.5 13.5 3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />

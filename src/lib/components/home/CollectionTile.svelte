@@ -1,12 +1,13 @@
 <!--
-	CollectionTile — one editorial collection: a short stack of its posters,
+	CollectionTile — one editorial collection: a short stack of its drawn tiles,
 	the title, the blurb and how many references it holds. The whole tile is
 	a single link into the gallery, pre-filtered.
 -->
 <script lang="ts">
 	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
-	import { posterFor, type CollectionSummary } from "$lib/inspiration/catalog.js";
-	import { COLLECTION_META } from "$lib/inspiration/types.js";
+	import LabSurface from "$lib/components/lab/LabSurface.svelte";
+	import type { CollectionSummary } from "$lib/lab/catalog.js";
+	import { COLLECTION_META } from "$lib/lab/types.js";
 
 	interface Props {
 		collection: CollectionSummary;
@@ -15,26 +16,12 @@
 	let { collection }: Props = $props();
 
 	const meta = $derived(COLLECTION_META[collection.id]);
-	const posters = $derived(
-		collection.sample
-			.map((entry) => posterFor(entry))
-			.filter((poster) => poster !== null)
-			.slice(0, 3)
-	);
 </script>
 
-<a href="/inspiration?collection={collection.id}" class="tile">
+<a href="/lab?collection={collection.id}" class="tile">
 	<span class="stack" aria-hidden="true">
-		{#each posters as poster, i (poster.src)}
-			<img
-				src={poster.src}
-				width={poster.width}
-				height={poster.height}
-				alt=""
-				loading="lazy"
-				decoding="async"
-				style:--i={i}
-			/>
+		{#each collection.sample as entry, i (entry.slug)}
+			<span class="tile-face" style:--i={i} style:--tint={entry.tint}><LabSurface {entry} /></span>
 		{/each}
 	</span>
 	<span class="text">
@@ -66,14 +53,14 @@
 		width: 90px;
 		height: 58px;
 	}
-	.stack img {
+	.tile-face {
 		position: absolute;
 		left: 8px;
 		top: 5px;
 		width: 74px;
 		height: 48px;
 		border-radius: 6px;
-		object-fit: cover;
+		overflow: hidden;
 		box-shadow:
 			0 0 0 1px var(--fx-hairline-strong),
 			0 7px 12px #0007;
@@ -82,6 +69,12 @@
 			calc((var(--i) - 1) * 20px * var(--slide));
 		rotate: calc((var(--i) - 1) * -29deg * var(--slide));
 		z-index: calc(3 - var(--i));
+	}
+	/* At this size the pattern only reads close up, around its light. */
+	.tile-face :global(svg) {
+		inset: -40% auto auto -150%;
+		width: 300%;
+		height: 300%;
 	}
 	.text {
 		display: grid;
@@ -104,10 +97,10 @@
 		color: var(--fx-ink);
 	}
 	@media (prefers-reduced-motion: no-preference) {
-		.stack img {
+		.tile-face {
 			transition: transform 360ms var(--fx-ease);
 		}
-		.tile:is(:hover, :focus-visible) img {
+		.tile:is(:hover, :focus-visible) .tile-face {
 			transform: translate(calc((var(--i) - 1) * 14px), -4px) rotate(calc((var(--i) - 1) * 15deg));
 		}
 	}

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { PropDef } from "$lib/types.js";
 	import { t } from "$lib/stores";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import { portPropName, type PortOptions } from "$lib/docs/port-names.js";
 	import PortName from "./PortName.svelte";
 

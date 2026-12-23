@@ -26,11 +26,11 @@
 	role="group"
 	aria-label="Find an interaction"
 >
-	<SearchGlow bind:value={query} placeholder="Search inspiration…" seed={2} class="field" />
+	<SearchGlow bind:value={query} placeholder="Search the Lab…" seed={2} class="field" />
 	{#if expanded && !query}
 		<ul>
 			{#each SEARCH_SUGGESTIONS as phrase (phrase)}
-				<li><a href="/inspiration?q={encodeURIComponent(phrase)}">{phrase}</a></li>
+				<li><a href="/lab?q={encodeURIComponent(phrase)}">{phrase}</a></li>
 			{/each}
 		</ul>
 	{/if}

@@ -17,7 +17,7 @@
 	import { PulseBeam } from "$lib/fancy-ui/pulse-beam/index.js";
 	import { createCopy } from "$lib/fancy-ui/_internals/clipboard.svelte.js";
 	import { PACKAGE_NAME, REACT_PACKAGE_NAME, VUE_PACKAGE_NAME } from "$lib/site.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import BeamDemo from "./BeamDemo.svelte";
 
 	interface Props {

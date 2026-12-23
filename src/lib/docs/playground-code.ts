@@ -9,7 +9,7 @@
  * Svelte spelling is the registry's own.
  */
 
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 import { portEventName, portPropName, type PortOptions } from "./port-names.js";
 import { INSTALL_SNIPPETS } from "./install-snippets.js";
 

@@ -14,7 +14,7 @@
 	import { onMount, tick, type Snippet } from "svelte";
 	import CodeBlock from "$lib/components/docs/CodeBlock.svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 	import type { PortOptions } from "$lib/docs/port-names.js";
 	import { buildExportBlock, serializePlayground } from "$lib/docs/playground-code.js";
 	import { pt } from "$lib/docs/playground-text.js";
