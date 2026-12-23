@@ -11,8 +11,8 @@ const PAGES = [
 	"/",
 	"/docs/components/button",
 	"/docs/getting-started/installation",
-	"/inspiration",
-	"/inspiration/saved",
+	"/lab",
+	"/lab/saved",
 ];
 
 // On a mobile-emulated page the layout viewport widens to fit overflowing

@@ -1,7 +1,7 @@
 /**
- * Shared helpers for the scripts that photograph a live demo stage with
- * Playwright: scripts/build-component-thumbs.mjs (docs gallery thumbnails)
- * and scripts/build-inspiration-media.mjs (Inspiration posters).
+ * Helpers for photographing a live demo stage with Playwright:
+ * scripts/build-component-thumbs.mjs (docs gallery thumbnails) and
+ * scripts/record-clips.mjs.
  */
 
 /**

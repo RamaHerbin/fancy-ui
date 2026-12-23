@@ -22,7 +22,7 @@ import {
 	copyCommandFor,
 	copyImportPath,
 } from "$lib/copy-source.js";
-import { FRAMEWORKS, type Framework } from "$lib/inspiration/types.js";
+import { FRAMEWORKS, type Framework } from "$lib/frameworks.js";
 import type { BuildOutput } from "./registry/build.js";
 import { registryOutput, svelteRegistryOutput, vueRegistryOutput } from "./registry/sources.js";
 import type { RegistryStack } from "./registry/stack.js";

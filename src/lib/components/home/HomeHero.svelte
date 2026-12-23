@@ -38,8 +38,8 @@
 			<a href="/docs/components" class="primary">
 				Browse components <ArrowRight size={16} aria-hidden="true" />
 			</a>
-			<a href="/inspiration" class="secondary">
-				<Compass size={17} strokeWidth={1.7} aria-hidden="true" /> Explore inspiration
+			<a href="/lab" class="secondary">
+				<Compass size={17} strokeWidth={1.7} aria-hidden="true" /> Explore the Lab
 			</a>
 		</div>
 	</div>

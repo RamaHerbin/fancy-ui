@@ -1,8 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
-/** The save buttons only carry `aria-pressed` after mount: a hydration signal. */
+/** The cards carry `data-ready` after mount: a hydration signal. */
 async function hydrated(page: Page) {
-	await expect(page.locator("[data-preview-card] .save[aria-pressed]").first()).toBeAttached();
+	await expect(page.locator("[data-preview-card][data-ready]").first()).toBeAttached();
 }
 
 // Position a stationary frame, then let the scroll event and its animation
@@ -52,13 +52,13 @@ test.describe("Home", () => {
 		expect(box!.y).toBeLessThan(844);
 	});
 
-	test("the inspiration search submits to the gallery", async ({ page }) => {
+	test("the Lab search submits to the gallery", async ({ page }) => {
 		await page.goto("/");
 		await hydrated(page);
 		const search = page.getByRole("main").getByRole("search");
-		await search.getByRole("searchbox").fill("magnetic button");
+		await search.getByRole("searchbox").fill("pixel button");
 		await search.getByRole("searchbox").press("Enter");
-		await expect(page).toHaveURL(/\/inspiration\?q=magnetic(%20|\+)button$/);
+		await expect(page).toHaveURL(/\/lab\?q=pixel(%20|\+)button$/);
 	});
 
 	test("the framework choice persists and drives the install line", async ({ page }) => {
@@ -92,7 +92,7 @@ test.describe("Home", () => {
 		await expect(line).toContainText("pnpm add fancy-ui-vue");
 	});
 
-	test("the preview controls and their links are separate from saving", async ({ page }) => {
+	test("the preview controls and their links work apart from each other", async ({ page }) => {
 		await page.goto("/");
 		await hydrated(page);
 		const glass = page.getByRole("article", { name: "Liquid Glass" });
@@ -100,14 +100,9 @@ test.describe("Home", () => {
 		await landscape.click();
 		await expect(landscape).toHaveAttribute("aria-pressed", "true");
 		await expect(glass.locator("img")).toHaveAttribute("src", "/landing/trail/06.webp");
-		await glass.getByRole("button", { name: /Save/ }).click();
-		await expect(glass.getByRole("button", { name: /Save/ })).toHaveAttribute(
-			"aria-pressed",
-			"true"
-		);
 		await expect(glass.getByRole("link", { name: "Liquid Glass", exact: true })).toHaveAttribute(
 			"href",
-			"/inspiration/liquid-glass"
+			"/docs/components/liquid-glass"
 		);
 		await expect(glass.getByRole("link", { name: /Svelte code/ })).toHaveAttribute(
 			"href",

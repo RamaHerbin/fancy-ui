@@ -1,7 +1,7 @@
 <!--
 	The three landing typefaces (Geist, Geist Mono, Instrument Serif), loaded
 	once per page that wears the 13a art direction — the home page through
-	HeroSection, and the inspiration pages directly. Self-hosted from
+	HeroSection, and the Lab pages directly. Self-hosted from
 	static/fonts/ (SIL OFL, licences alongside): the third-party font stylesheet
 	was the home page's largest render-blocking request, and the H1 is its LCP
 	element, so the two faces it paints with are preloaded. Duplicate <link>s in

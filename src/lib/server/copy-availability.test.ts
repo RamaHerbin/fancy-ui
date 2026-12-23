@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { getAllComponents } from "$lib/fancy-ui/registry.js";
 import { copyCommandFor } from "$lib/copy-source.js";
-import { FRAMEWORKS } from "$lib/inspiration/types.js";
+import { FRAMEWORKS } from "$lib/frameworks.js";
 import { registryOutput, svelteRegistryOutput, vueRegistryOutput } from "./registry/sources.js";
 import { copySourceFor, copySourcesFor } from "./copy-availability.js";
 

@@ -1,6 +1,6 @@
 import { getAllRecipes } from "$lib/docs/recipes/registry.js";
 import { getAllComponents } from "$lib/fancy-ui/registry.js";
-import { publishedSlugs } from "$lib/inspiration/catalog.js";
+import { publishedSlugs } from "$lib/lab/catalog.js";
 import { SITE_URL } from "$lib/site.js";
 import generated from "$lib/generated/sitemap-lastmod.json";
 import type { RequestHandler } from "./$types";
@@ -10,7 +10,7 @@ interface Lastmod {
 	static: Record<string, string>;
 	components: Record<string, string>;
 	recipes: string | null;
-	inspiration: Record<string, string>;
+	lab: Record<string, string>;
 }
 
 const lastmod: Lastmod = generated;
@@ -20,14 +20,14 @@ export const prerender = true;
 /**
  * Hand-listed because the prerenderer does not crawl (see svelte.config.js) —
  * /docs and /docs/getting-started are redirects and stay out, as are /finds
- * (301 → /inspiration), /inspiration/saved (per-browser, noindex) and every
- * filtered /inspiration?… URL (the canonical is the unfiltered gallery).
+ * (301 → /lab), /lab/saved (per-browser, noindex) and every
+ * filtered /lab?… URL (the canonical is the unfiltered gallery).
  */
 const STATIC_PATHS = [
 	"/",
 	"/docs/components",
 	"/docs/recipes",
-	"/inspiration",
+	"/lab",
 	"/docs/getting-started/introduction",
 	"/docs/getting-started/installation",
 	"/docs/getting-started/copy-source",
@@ -65,8 +65,8 @@ export const GET: RequestHandler = () => {
 		})),
 		// Only published references: drafts and archived entries never get a URL.
 		...publishedSlugs().map((slug) => ({
-			path: `/inspiration/${slug}`,
-			lastmod: lastmod.inspiration[slug],
+			path: `/lab/${slug}`,
+			lastmod: lastmod.lab[slug],
 		})),
 	];
 

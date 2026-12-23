@@ -71,6 +71,6 @@ describe("src/app.html pre-paint locale", () => {
 
 	it("leaves routes outside /docs alone", () => {
 		expect(run("/", "?lang=ar", "ar")).toEqual({ lang: "en", dir: null });
-		expect(run("/inspiration", "", "fa")).toEqual({ lang: "en", dir: null });
+		expect(run("/lab", "", "fa")).toEqual({ lang: "en", dir: null });
 	});
 });

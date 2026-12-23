@@ -12,7 +12,7 @@
 	import { onMount } from "svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
 	import svelteMark from "$lib/assets/favicon.svg";
-	import { FRAMEWORKS, FRAMEWORK_LABELS, type Framework } from "$lib/inspiration/types.js";
+	import { FRAMEWORKS, FRAMEWORK_LABELS, type Framework } from "$lib/frameworks.js";
 
 	interface Props {
 		size?: "sm" | "md";

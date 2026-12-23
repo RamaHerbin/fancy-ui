@@ -51,7 +51,7 @@ describe("sourcePathForRoute", () => {
 		expect(sourcePathForRoute("/docs/components/not-a-component")).toBeNull();
 		expect(sourcePathForRoute("/docs/recipes/not-a-recipe")).toBeNull();
 		expect(sourcePathForRoute("/docs/getting-started/nope")).toBeNull();
-		expect(sourcePathForRoute("/inspiration")).toBeNull();
+		expect(sourcePathForRoute("/lab")).toBeNull();
 		expect(sourcePathForRoute("")).toBeNull();
 	});
 });

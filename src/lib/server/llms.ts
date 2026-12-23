@@ -23,7 +23,7 @@ import { examplesRegistry } from "$lib/components/docs/examples/registry.js";
 import { toConsumerImports } from "$lib/docs/code.js";
 import { getUsageSnippet } from "$lib/docs/framework-snippets.js";
 import { INSTALL_SNIPPETS } from "$lib/docs/install-snippets.js";
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 import { SITE_URL, GITHUB_URL } from "$lib/site.js";
 import { recipesRegistry, recipeMarkdownUrl, type Recipe } from "$lib/docs/recipes/registry.js";
 import { recipeMarkdown } from "$lib/docs/recipes/markdown.js";
@@ -51,7 +51,7 @@ import {
 	portSlotName,
 	type PortOptions,
 } from "$lib/docs/port-names.js";
-import { FRAMEWORKS } from "$lib/inspiration/types.js";
+import { FRAMEWORKS } from "$lib/frameworks.js";
 import { copySourcesFor } from "./copy-availability.js";
 import { portCallbacksFor } from "./port-callbacks.js";
 import { variantFor, type Availability } from "./variants.js";

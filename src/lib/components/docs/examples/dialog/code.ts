@@ -1,5 +1,5 @@
 import { attribute, type PlaygroundScalar } from "$lib/docs/playground-code.js";
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 
 /** The usage per framework: a dialog needs its trigger, footer and open state next to it. */
 export function dialogCode(values: Record<string, PlaygroundScalar>, framework: Framework): string {

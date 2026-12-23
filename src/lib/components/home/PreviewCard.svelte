@@ -1,17 +1,15 @@
 <script lang="ts">
 	import { onMount } from "svelte";
-	import Bookmark from "@lucide/svelte/icons/bookmark";
 	import ArrowUpRight from "@lucide/svelte/icons/arrow-up-right";
 	import CodeXml from "@lucide/svelte/icons/code-xml";
-	import { KNOWN_IDS } from "$lib/inspiration/catalog.js";
-	import { FRAMEWORK_LABELS, type Framework, type Reference } from "$lib/inspiration/types.js";
+	import { FRAMEWORK_LABELS, type Framework } from "$lib/frameworks.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import { createSavedState } from "$lib/stores/saved.svelte.js";
 	import { inView } from "$lib/fancy-ui/_internals/motion/in-view.js";
 	import PreviewDemo from "./PreviewDemo.svelte";
 
 	interface Props {
-		entry: Reference;
+		/** Registry slug of the component on show. */
+		entry: { slug: string };
 		frameworks: readonly Framework[];
 		paused: boolean;
 		eager: boolean;
@@ -19,7 +17,6 @@
 
 	let { entry, frameworks, paused, eager }: Props = $props();
 
-	const saved = createSavedState(KNOWN_IDS);
 	const store = createFrameworkState();
 	let mounted = $state(false);
 	let visible = $state(false);
@@ -35,11 +32,11 @@
 		mounted && frameworks.includes(store.framework) ? store.framework : "svelte"
 	);
 	const docs = $derived(`View ${FRAMEWORK_LABELS[framework]} code for ${name}`);
-	const isSaved = $derived(mounted && saved.ids.has(entry.id));
 </script>
 
 <article
 	data-preview-card
+	data-ready={mounted || undefined}
 	data-scroll="card"
 	aria-label={name}
 	use:inView={{ once: false, onChange: (inside) => (visible = inside) }}
@@ -48,28 +45,13 @@
 		<PreviewDemo slug={entry.slug} running={visible && !paused} {framework} {eager} />
 		<div class="meta">
 			<h3>
-				<a href="/inspiration/{entry.slug}">
+				<a href="/docs/components/{entry.slug}">
 					{name}<ArrowUpRight size={15} strokeWidth={1.6} aria-hidden="true" />
 				</a>
 			</h3>
 			<a class="code" href="/docs/components/{entry.slug}" aria-label={docs} title={docs}>
 				<CodeXml size={17} strokeWidth={1.7} aria-hidden="true" />
 			</a>
-			<button
-				type="button"
-				class="save"
-				aria-pressed={mounted ? isSaved : undefined}
-				aria-label="Save {entry.title}"
-				title={isSaved ? "Remove from saved" : "Save"}
-				onclick={() => saved.toggleSaved(entry.id)}
-			>
-				<Bookmark
-					size={16}
-					strokeWidth={1.65}
-					fill={isSaved ? "currentColor" : "none"}
-					aria-hidden="true"
-				/>
-			</button>
 		</div>
 	</div>
 </article>
@@ -127,8 +109,7 @@
 		font-weight: 500;
 		letter-spacing: -0.025em;
 	}
-	a,
-	button {
+	a {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -145,8 +126,7 @@
 		color: white;
 		transform: translate(1px, -1px);
 	}
-	.code,
-	.save {
+	.code {
 		height: 34px;
 		width: 34px;
 		cursor: pointer;
@@ -156,17 +136,12 @@
 			color 180ms,
 			background 180ms;
 	}
-	.save[aria-pressed="true"] {
-		color: #c5acff;
-	}
-	.code:hover,
-	.save:hover {
+	.code:hover {
 		background: var(--fx-card-raised);
 		color: var(--fx-ink);
 	}
 	@media (pointer: coarse) {
-		.code,
-		.save {
+		.code {
 			height: 42px;
 			width: 42px;
 		}

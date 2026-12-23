@@ -1,6 +1,6 @@
 /**
  * Site shell tokens — the "lit from the rim" direction for the home page and
- * the Inspiration pages.
+ * the Lab pages.
  *
  * Usage: wrap the route in `<div class="fx-root dark">`. Both classes are
  * required. `.fx-root` carries the tokens below; `.dark` switches the library's

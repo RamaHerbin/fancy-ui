@@ -55,7 +55,7 @@
 	});
 
 	const description = $derived(
-		`UI inspiration and ${data.stats.components} expressive, open-source components for Svelte, React, and Vue — each reference linked to the code that builds it.`
+		`${data.stats.components} expressive, open-source UI components for Svelte, React, and Vue, plus the Lab: a curated gallery of interface work by other designers, credited and explained.`
 	);
 
 	const COMPOSITIONS = {
@@ -146,7 +146,7 @@
 				>
 			</div>
 			<div class="grid">
-				{#each data.featured as entry, i (entry.id)}
+				{#each data.featured as entry, i (entry.slug)}
 					<PreviewCard
 						{entry}
 						frameworks={data.frameworks[entry.slug]}

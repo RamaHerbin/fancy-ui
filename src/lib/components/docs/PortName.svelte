@@ -6,7 +6,7 @@
 -->
 <script lang="ts">
 	import { t } from "$lib/stores";
-	import { FRAMEWORK_LABELS, type Framework } from "$lib/inspiration/types.js";
+	import { FRAMEWORK_LABELS, type Framework } from "$lib/frameworks.js";
 
 	interface Props {
 		framework: Framework;

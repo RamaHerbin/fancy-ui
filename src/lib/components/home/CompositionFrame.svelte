@@ -9,7 +9,7 @@
 	import { RimLight } from "$lib/components/site/materials/index.js";
 	import { inView } from "$lib/fancy-ui/_internals/motion/in-view.js";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import { FRAMEWORK_LABELS, type Framework } from "$lib/inspiration/types.js";
+	import { FRAMEWORK_LABELS, type Framework } from "$lib/frameworks.js";
 
 	interface Props {
 		title: string;

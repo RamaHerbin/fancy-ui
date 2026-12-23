@@ -34,10 +34,7 @@ test.describe("Site footer on the home page", () => {
 			"href",
 			"/docs/components"
 		);
-		await expect(footer.getByRole("link", { name: "Inspiration" })).toHaveAttribute(
-			"href",
-			"/inspiration"
-		);
+		await expect(footer.getByRole("link", { name: "Lab" })).toHaveAttribute("href", "/lab");
 
 		// The install block follows the framework store, so it carries the switch.
 		await expect(footer.getByRole("radiogroup")).toBeVisible();
@@ -52,7 +49,7 @@ test.describe("Site footer on the home page", () => {
 		await page.emulateMedia({ reducedMotion: "no-preference" });
 		await page.setViewportSize({ width: 1440, height: 900 });
 		await page.goto("/?season=off");
-		await expect(page.locator("[data-preview-card] .save[aria-pressed]").first()).toBeAttached();
+		await expect(page.locator("[data-preview-card][data-ready]").first()).toBeAttached();
 		await page.evaluate(() => document.fonts.ready);
 
 		const mark = page.locator('[data-scroll="wordmark"]');
@@ -100,7 +97,7 @@ test.describe("Site footer on the home page", () => {
 		await page.setViewportSize({ width: 390, height: 844 });
 		await page.emulateMedia({ reducedMotion: "no-preference" });
 		await page.goto("/?season=off");
-		await expect(page.locator("[data-preview-card] .save[aria-pressed]").first()).toBeAttached();
+		await expect(page.locator("[data-preview-card][data-ready]").first()).toBeAttached();
 		const mark = page.locator('[data-scroll="wordmark"]');
 		await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
 		await expect(mark.locator("canvas")).toBeInViewport({ ratio: 1 });

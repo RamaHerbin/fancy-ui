@@ -91,10 +91,10 @@ describe("framework store", () => {
 	});
 
 	describe("outside the docs", () => {
-		// The inspiration gallery uses ?framework= as a filter of its own.
+		// The Lab gallery uses ?framework= as a filter of its own.
 		it("does not read a gallery filter as the docs choice", async () => {
 			localStorage.setItem(KEY, "svelte");
-			visit("?framework=vue", "/inspiration");
+			visit("?framework=vue", "/lab");
 			const store = await load();
 			expect(store.getFramework()).toBe("svelte");
 			expect(localStorage.getItem(KEY)).toBe("svelte");
@@ -102,17 +102,17 @@ describe("framework store", () => {
 
 		it("does not follow a gallery link", async () => {
 			const store = await load();
-			store.followUrl(new URL("http://localhost/inspiration?framework=vue"));
+			store.followUrl(new URL("http://localhost/lab?framework=vue"));
 			expect(store.getFramework()).toBe("svelte");
 			expect(localStorage.getItem(KEY)).toBeNull();
 		});
 
 		it("saves a switch without touching the gallery URL", async () => {
-			visit("?category=buttons", "/inspiration");
+			visit("?category=buttons", "/lab");
 			const store = await load();
 			store.setFramework("react");
 			const url = new URL(window.location.href);
-			expect(url.pathname).toBe("/inspiration");
+			expect(url.pathname).toBe("/lab");
 			expect(url.searchParams.get("framework")).toBeNull();
 			expect(url.searchParams.get("category")).toBe("buttons");
 			expect(localStorage.getItem(KEY)).toBe("react");

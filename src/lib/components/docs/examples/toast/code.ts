@@ -1,5 +1,5 @@
 import { attribute, vueAttributeString, type PlaygroundScalar } from "$lib/docs/playground-code.js";
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 
 /** A toast is a function call plus one Toaster, so the code is not a single tag. */
 export function toastCode(values: Record<string, PlaygroundScalar>, framework: Framework): string {
