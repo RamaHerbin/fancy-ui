@@ -14,7 +14,10 @@ vendor/
 /dist
 
 # Tools
-.claude/
+.claude/*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/verify/
 .playwright-mcp/
 CLAUDE.md
 
@@ -42,7 +45,9 @@ static/portfolio/
 raw-assets/
 
 # Internal docs
-/docs/
+/docs/*
+!/docs/DESIGN.md
+!/docs/SECURITY.md
 TODO.md
 
 # Editor

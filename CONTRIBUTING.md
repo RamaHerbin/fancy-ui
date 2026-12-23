@@ -45,6 +45,8 @@ The dev server runs at `http://localhost:5173`. Component demos are at `/docs/co
 
 ## Code standards
 
+The principles behind these rules are in [docs/DESIGN.md](./docs/DESIGN.md) (motion, colour, interaction) and [docs/SECURITY.md](./docs/SECURITY.md) (threat model).
+
 - **Svelte 5 runes only** — use `$state`, `$derived`, `$effect`, `$props`. No legacy reactive syntax.
 - **TypeScript** — all props must be typed; avoid `any`.
 - **Prettier** — run `pnpm exec prettier --write .` before committing. Config: `singleQuote: false`, double quotes throughout.
@@ -52,6 +54,8 @@ The dev server runs at `http://localhost:5173`. Component demos are at `/docs/co
 - **No runtime dependencies** — prefer CSS/SVG over heavy JS libraries where possible.
 
 ## Testing
+
+Node `^22.22.3`, `^24.15.0` or `>=26` is needed to install the workspace: Nuxt requires it. [`.claude/skills/verify/SKILL.md`](./.claude/skills/verify/SKILL.md) lists what to run for each kind of change; it is written for Claude Code and reads just as well without it.
 
 ```bash
 pnpm check           # svelte-check type checking
