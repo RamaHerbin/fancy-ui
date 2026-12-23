@@ -78,6 +78,13 @@ describe("parseStoredPreferences", () => {
 		).toBe(DEFAULT_SOUND_PREFERENCES.volume);
 	});
 
+	it("keeps a stored round theme", () => {
+		expect(
+			parseStoredPreferences(JSON.stringify({ v: 1, enabled: true, volume: 0.5, theme: "round" }))
+				.theme
+		).toBe("round");
+	});
+
 	it("falls back to the default theme for an unknown theme name", () => {
 		expect(
 			parseStoredPreferences(JSON.stringify({ v: 1, enabled: true, volume: 0.5, theme: "nope" }))
@@ -188,6 +195,21 @@ describe("sound controller", () => {
 
 		sound.setVolume(Number.NaN);
 		expect(sound.volume).toBe(0); // unchanged by the NaN call
+	});
+
+	it("setTheme() switches to round and persists it, without touching the default", () => {
+		sound.setTheme("round");
+		expect(sound.theme).toBe("round");
+		expect(setItemSpy).toHaveBeenLastCalledWith(
+			SOUND_STORAGE_KEY,
+			JSON.stringify({
+				v: 1,
+				enabled: false,
+				volume: DEFAULT_SOUND_PREFERENCES.volume,
+				theme: "round",
+			})
+		);
+		expect(DEFAULT_SOUND_PREFERENCES.theme).toBe("fancy");
 	});
 
 	it("setTheme() ignores unknown theme names", () => {

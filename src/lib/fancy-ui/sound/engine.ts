@@ -312,11 +312,22 @@ export function createSoundEngine(options: SoundEngineOptions = {}): SoundEngine
 					layer.glide != null && Number.isFinite(layer.glide) && layer.glide > 0
 						? Math.min(layer.glide, durationMs)
 						: durationMs;
+				const tGlideEnd = t0 + glideMs / 1000 / rate;
 				osc.frequency.setValueAtTime(freqStart, t0);
-				osc.frequency.exponentialRampToValueAtTime(
-					Math.max(1, freqEnd),
-					t0 + glideMs / 1000 / rate
-				);
+				osc.frequency.exponentialRampToValueAtTime(Math.max(1, freqEnd), tGlideEnd);
+				// The rebound is a second ramp that starts where the glide landed: a
+				// small spring back after the fall. Unset or no room left: no stage.
+				const reboundTo = layer.frequencyRebound;
+				const reboundMs =
+					layer.rebound != null && Number.isFinite(layer.rebound) && layer.rebound > 0
+						? Math.min(layer.rebound, durationMs - glideMs)
+						: durationMs - glideMs;
+				if (reboundTo != null && Number.isFinite(reboundTo) && reboundTo > 0 && reboundMs > 0) {
+					osc.frequency.exponentialRampToValueAtTime(
+						Math.max(1, reboundTo * pitchMul),
+						tGlideEnd + reboundMs / 1000 / rate
+					);
+				}
 			}
 			source = osc;
 		} else {

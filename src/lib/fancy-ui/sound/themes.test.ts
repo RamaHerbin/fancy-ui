@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { SOUND_CUES, SOUND_LIMITS, type SoundThemeDefinition } from "./types.js";
-import { FANCY_SOUND_THEME, SOUND_THEMES, getSoundTheme, validateSoundTheme } from "./themes.js";
+import {
+	DEFAULT_SOUND_PREFERENCES,
+	SOUND_CUES,
+	SOUND_LIMITS,
+	type SoundThemeDefinition,
+} from "./types.js";
+import {
+	FANCY_SOUND_THEME,
+	ROUND_SOUND_THEME,
+	SOUND_THEMES,
+	getSoundTheme,
+	validateSoundTheme,
+} from "./themes.js";
 
 function cloneTheme(): SoundThemeDefinition {
 	return JSON.parse(JSON.stringify(FANCY_SOUND_THEME)) as SoundThemeDefinition;
@@ -244,5 +255,106 @@ describe("validateSoundTheme", () => {
 			) as SoundThemeDefinition["cues"],
 		};
 		expect(validateSoundTheme(minimal)).toEqual([]);
+	});
+});
+
+describe("ROUND_SOUND_THEME", () => {
+	const layersOf = (cue: (typeof SOUND_CUES)[number]) => ROUND_SOUND_THEME.cues[cue].layers;
+
+	it("defines every cue in SOUND_CUES", () => {
+		expect(Object.keys(ROUND_SOUND_THEME.cues).sort()).toEqual([...SOUND_CUES].sort());
+	});
+
+	it("is valid per the validator", () => {
+		expect(validateSoundTheme(ROUND_SOUND_THEME)).toEqual([]);
+	});
+
+	it("is registered as round, frozen, and returned by getSoundTheme", () => {
+		expect(ROUND_SOUND_THEME.name).toBe("round");
+		expect(SOUND_THEMES.round).toBe(ROUND_SOUND_THEME);
+		expect(getSoundTheme("round")).toBe(ROUND_SOUND_THEME);
+		expect(Object.isFrozen(ROUND_SOUND_THEME.cues.press.layers)).toBe(true);
+	});
+
+	it("is a different palette from fancy, which stays the default", () => {
+		expect(ROUND_SOUND_THEME.cues).not.toEqual(FANCY_SOUND_THEME.cues);
+		expect(DEFAULT_SOUND_PREFERENCES.theme).toBe("fancy");
+	});
+
+	// The look is part of the contract: soft edges, low-mid bodies, no bright layer.
+	it("keeps oscillator bodies soft-edged, below 1 kHz, and sine or triangle", () => {
+		for (const cue of SOUND_CUES) {
+			for (const layer of layersOf(cue)) {
+				if (layer.kind !== "oscillator") continue;
+				expect(layer.envelope.attack, cue).toBeGreaterThanOrEqual(4);
+				expect(["sine", "triangle"], cue).toContain(layer.wave);
+				expect(Math.max(layer.frequency, layer.frequencyEnd ?? 0), cue).toBeLessThan(1000);
+				if (layer.wave === "triangle") expect(layer.filter?.type, cue).toBe("lowpass");
+			}
+		}
+	});
+
+	it("gives every body a rebound and keeps noise low-passed and below the body", () => {
+		for (const cue of SOUND_CUES) {
+			const layers = layersOf(cue);
+			const bodies = layers.filter((layer) => layer.kind === "oscillator");
+			const loudestBody = Math.max(...bodies.map((layer) => layer.gain));
+			for (const layer of layers) {
+				if (layer.kind === "oscillator") {
+					expect(layer.frequencyRebound, cue).toBeGreaterThan(0);
+				} else {
+					expect(layer.filter?.type, cue).toBe("lowpass");
+					expect(layer.filter?.frequency ?? Infinity, cue).toBeLessThanOrEqual(1000);
+					expect(layer.duration, cue).toBeLessThanOrEqual(30);
+					expect(layer.gain, cue).toBeLessThan(loudestBody);
+				}
+			}
+		}
+	});
+});
+
+describe("validateSoundTheme — rebound", () => {
+	function withPressLayer(patch: Record<string, unknown>): SoundThemeDefinition {
+		const theme = cloneTheme();
+		theme.cues.press.layers = [
+			{
+				kind: "oscillator",
+				wave: "sine",
+				frequency: 500,
+				frequencyEnd: 300,
+				glide: 10,
+				gain: 0.5,
+				envelope: { attack: 4, decay: 20, sustain: 0, release: 8 },
+				duration: 32,
+				...patch,
+			} as SoundThemeDefinition["cues"]["press"]["layers"][number],
+		];
+		return theme;
+	}
+
+	it("accepts a rebound that fits after the glide", () => {
+		expect(validateSoundTheme(withPressLayer({ frequencyRebound: 320, rebound: 22 }))).toEqual([]);
+		expect(validateSoundTheme(withPressLayer({ frequencyRebound: 320 }))).toEqual([]);
+	});
+
+	it("reports a non-positive or non-finite frequencyRebound", () => {
+		for (const frequencyRebound of [0, -5, Number.NaN, Number.POSITIVE_INFINITY]) {
+			const problems = validateSoundTheme(withPressLayer({ frequencyRebound }));
+			expect(problems.some((p) => p.includes("frequencyRebound must be"))).toBe(true);
+		}
+	});
+
+	it("reports a frequencyRebound without frequencyEnd", () => {
+		const problems = validateSoundTheme(
+			withPressLayer({ frequencyEnd: undefined, glide: undefined, frequencyRebound: 320 })
+		);
+		expect(problems.some((p) => p.includes("frequencyRebound needs frequencyEnd"))).toBe(true);
+	});
+
+	it("reports a rebound that is not positive or does not fit after the glide", () => {
+		for (const rebound of [0, -1, Number.NaN, 23]) {
+			const problems = validateSoundTheme(withPressLayer({ frequencyRebound: 320, rebound }));
+			expect(problems.some((p) => p.includes("rebound must be"))).toBe(true);
+		}
 	});
 });
