@@ -1441,5 +1441,65 @@
 			"react": "react/src/components/smoked-sweep/smoked-sweep.ts",
 			"vue": "vue/src/components/smoked-sweep/smoked-sweep.ts"
 		}
+	},
+	{
+		"id": "_internals/molten/molten-engine.ts",
+		"kind": "engine-core",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/molten/molten-engine.ts",
+			"react": "react/src/internals/molten/molten-engine.ts",
+			"vue": "vue/src/internals/molten/molten-engine.ts"
+		}
+	},
+	{
+		"id": "_internals/molten/molten-shader.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/molten/molten-shader.ts",
+			"react": "react/src/internals/molten/molten-shader.ts",
+			"vue": "vue/src/internals/molten/molten-shader.ts"
+		}
+	},
+	{
+		"id": "_internals/molten/molten-spring.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/_internals/molten/molten-spring.ts",
+			"react": "react/src/internals/molten/molten-spring.ts",
+			"vue": "vue/src/internals/molten/molten-spring.ts"
+		}
+	},
+	{
+		"id": "molten-button/molten-button-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/molten-button/molten-button-core.ts",
+			"react": "react/src/components/molten-button/molten-button-core.ts",
+			"vue": "vue/src/components/molten-button/molten-button-core.ts"
+		}
+	},
+	{
+		"id": "molten-switch/molten-switch-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/molten-switch/molten-switch-core.ts",
+			"react": "react/src/components/molten-switch/molten-switch-core.ts",
+			"vue": "vue/src/components/molten-switch/molten-switch-core.ts"
+		}
+	},
+	{
+		"id": "molten-slider/molten-slider-core.ts",
+		"kind": "pure-helper",
+		"shared": true,
+		"paths": {
+			"svelte": "src/lib/fancy-ui/molten-slider/molten-slider-core.ts",
+			"react": "react/src/components/molten-slider/molten-slider-core.ts",
+			"vue": "vue/src/components/molten-slider/molten-slider-core.ts"
+		}
 	}
 ]

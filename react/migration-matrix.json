@@ -7324,5 +7324,137 @@
 		],
 		"lastFailure": null,
 		"minors": []
+	},
+	{
+		"slug": "molten-button",
+		"sveltePath": "src/lib/fancy-ui/molten-button",
+		"reactPath": "react/src/components/molten-button",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["molten-engine", "molten-spring"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"IntersectionObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["MoltenButton"],
+		"loc": 386,
+		"testFiles": ["MoltenButton.test.tsx", "molten-button-core.test.ts"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className`; `ref` is a forwarded ref to the native button or anchor (PORTING.md).",
+			"The styles live in a sibling `molten-button.css` imported by the component.",
+			"While loading, the click guard calls `stopPropagation` instead of `stopImmediatePropagation`."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "molten-switch",
+		"sveltePath": "src/lib/fancy-ui/molten-switch",
+		"reactPath": "react/src/components/molten-switch",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["molten-engine", "molten-spring"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["MoltenSwitch"],
+		"loc": 424,
+		"testFiles": ["MoltenSwitch.test.tsx", "molten-switch-core.test.ts"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className`; `ref` is a forwarded ref to the native `role=\"switch\"` button (PORTING.md).",
+			"`bind:checked` becomes `checked`, `defaultChecked` and `onCheckedChange` (controlled or uncontrolled).",
+			"`iconOff`, `iconOn` and `children` are `ReactNode` props.",
+			"The styles live in a sibling `molten-switch.css` imported by the component."
+		],
+		"lastFailure": null,
+		"minors": []
+	},
+	{
+		"slug": "molten-slider",
+		"sveltePath": "src/lib/fancy-ui/molten-slider",
+		"reactPath": "react/src/components/molten-slider",
+		"status": "ported",
+		"wave": "C",
+		"tier": 1,
+		"group": "graphics",
+		"model": "opus",
+		"effort": "high",
+		"complexity": "webgl",
+		"deps": {
+			"internals": ["molten-engine", "molten-spring"],
+			"motion": [],
+			"sound": false,
+			"components": []
+		},
+		"browserAPIs": [
+			"WebGL",
+			"requestAnimationFrame",
+			"ResizeObserver",
+			"matchMedia",
+			"pointer-events",
+			"getBoundingClientRect"
+		],
+		"runtimeDeps": [],
+		"setContext": false,
+		"hasStyleBlock": true,
+		"usesTransition": false,
+		"ssrRisk": "none",
+		"exports": ["MoltenSlider"],
+		"loc": 439,
+		"testFiles": ["MoltenSlider.test.tsx", "molten-slider-core.test.ts"],
+		"svelteFiles": 1,
+		"attempts": 1,
+		"divergences": [
+			"`class` → `className`; `ref` is a forwarded ref to the native range input (PORTING.md).",
+			"`bind:value` becomes `value`, `defaultValue` and `onValueChange`.",
+			"A native `change` listener drives `onValueCommit`, because React folds `change` into `onChange`.",
+			"The styles live in a sibling `molten-slider.css` imported by the component."
+		],
+		"lastFailure": null,
+		"minors": []
 	}
 ]

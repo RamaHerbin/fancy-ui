@@ -1,0 +1,623 @@
+<script lang="ts" module>
+	import type { HTMLButtonAttributes } from "svelte/elements";
+	import type { Snippet } from "svelte";
+	import type { MoltenSwitchSize, MoltenSwitchTheme } from "./molten-switch-core.js";
+
+	export type { MoltenSwitchSize, MoltenSwitchTheme };
+
+	interface BaseProps {
+		/** Whether the switch is on; bindable. */
+		checked?: boolean;
+		/** Called with the new value whenever the switch is toggled by the user or a form reset. */
+		onCheckedChange?: (checked: boolean) => void;
+		/** Track size. */
+		size?: MoltenSwitchSize;
+		/** Liquid hue in degrees. Unset: a magenta on dark pages, a gold on light ones. */
+		hue?: number;
+		/** Hue while on, in degrees. Unset: the same as `hue`. */
+		hueChecked?: number;
+		/**
+		 * The page the switch sits on: `"dark"`, `"light"`, or `"auto"`, read from the first
+		 * opaque background behind it and again when the page theme changes.
+		 */
+		theme?: MoltenSwitchTheme;
+		/** A toggle sheds small droplets that fall back into the track. */
+		droplets?: boolean;
+		/** A faint blurred reflection under the switch. It overflows the layout box downward. */
+		reflection?: boolean;
+		/** Blocks interaction and, like a disabled checkbox, leaves the value out of form submission. */
+		disabled?: boolean;
+		/** Name of the hidden input submitted with a form while the switch is on. */
+		name?: string;
+		/** Value submitted while on. Default `"on"`. */
+		value?: string;
+		/** Accessible name, rendered as `aria-label`. Skip it when `children` supplies a visible label. */
+		label?: string;
+		/** Visible label text, rendered beside the track; clicking it toggles the switch. */
+		children?: Snippet;
+		/** Icon riding on the thumb while off. Decorative. */
+		iconOff?: Snippet;
+		/** Icon riding on the thumb while on. Decorative. */
+		iconOn?: Snippet;
+		/** Additional CSS classes, merged onto the wrapping `<label>`. */
+		class?: string;
+		/** Element reference to the native `<button role="switch">`. */
+		ref?: HTMLButtonElement | null;
+	}
+
+	export type MoltenSwitchProps = BaseProps &
+		Omit<HTMLButtonAttributes, keyof BaseProps | "type" | "role" | "aria-checked">;
+</script>
+
+<script lang="ts">
+	import { untrack } from "svelte";
+	import { cn } from "$lib/utils.js";
+	import { createReducedMotion } from "../_internals/motion/media-query.svelte.js";
+	import {
+		attachMolten,
+		MOLTEN_HUE_DARK,
+		MOLTEN_HUE_LIGHT,
+		type MoltenView,
+	} from "../_internals/molten/molten-engine.js";
+	import {
+		buildSwitchScene,
+		normaliseSwitchSize,
+		resolveSwitchHue,
+		resolveSwitchTheme,
+		switchCheckedAt,
+		switchDragFraction,
+		switchIsDrag,
+		switchKeyToggles,
+		switchMetrics,
+		switchThumbFraction,
+		switchThumbX,
+		themeFromBackground,
+	} from "./molten-switch-core.js";
+
+	let {
+		checked = $bindable(false),
+		onCheckedChange,
+		size = "md",
+		hue,
+		hueChecked,
+		theme = "auto",
+		droplets = true,
+		reflection = false,
+		disabled = false,
+		name,
+		value,
+		label,
+		children,
+		iconOff,
+		iconOn,
+		class: className,
+		ref = $bindable(null),
+		"aria-label": ariaLabel,
+		onclick,
+		onkeydown,
+		onpointerdown,
+		onpointermove,
+		onpointerup,
+		onpointercancel,
+		...rest
+	}: MoltenSwitchProps = $props();
+
+	const sizeKey = $derived(normaliseSwitchSize(size));
+	const metrics = $derived(switchMetrics(sizeKey));
+
+	let canvas: HTMLCanvasElement;
+	let inner: HTMLSpanElement;
+	let view: MoltenView | null = $state.raw(null);
+
+	const reduced = createReducedMotion();
+	$effect(() => reduced.start());
+
+	/** Writing direction and page theme, read from the DOM after mount. */
+	let rtl = $state(false);
+	let detected: "dark" | "light" | null = $state(null);
+
+	const resolvedTheme = $derived(resolveSwitchTheme(theme, detected));
+	/** The hue the CSS fallback paints: the engine's own default when none is given. */
+	const cssHue = $derived(
+		resolveSwitchHue(hue, hueChecked, checked) ??
+			(resolvedTheme === "light" ? MOLTEN_HUE_LIGHT : MOLTEN_HUE_DARK)
+	);
+	const restX = $derived(switchThumbX(switchThumbFraction(checked, rtl), metrics));
+
+	const scene = $derived(
+		buildSwitchScene({
+			checked,
+			rtl,
+			hue,
+			hueChecked,
+			droplets,
+			reflection,
+			theme: resolvedTheme,
+			reducedMotion: reduced.current,
+		})
+	);
+
+	/** The first opaque background behind `el`, as a theme; the colour scheme when none is opaque. */
+	function readTheme(el: Element): "dark" | "light" | null {
+		const win = el.ownerDocument.defaultView;
+		if (!win) return null;
+		for (let n: Element | null = el.parentElement; n; n = n.parentElement) {
+			const t = themeFromBackground(win.getComputedStyle(n).backgroundColor);
+			if (t) return t;
+		}
+		const scheme = win.getComputedStyle(el).colorScheme ?? "";
+		if (/\bdark\b/.test(scheme) && !/\blight\b/.test(scheme)) return "dark";
+		if (/\blight\b/.test(scheme) && !/\bdark\b/.test(scheme)) return "light";
+		if (typeof win.matchMedia === "function") {
+			return win.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+		}
+		return null;
+	}
+
+	// Direction and theme: read at mount, again when an ancestor's class, theme
+	// attribute, style or dir changes. Runs whether or not the engine starts, so
+	// the CSS fallback also follows the page.
+	$effect(() => {
+		const h = ref;
+		if (!h) return;
+		const read = () => {
+			rtl = getComputedStyle(h).direction === "rtl";
+			detected = readTheme(h);
+		};
+		untrack(read);
+		if (typeof MutationObserver === "undefined") return;
+		const mo = new MutationObserver((records) => {
+			if (records.some((r) => r.target instanceof Element && r.target.contains(h))) read();
+		});
+		mo.observe(h.ownerDocument.documentElement, {
+			attributes: true,
+			attributeFilter: ["class", "style", "dir", "data-theme"],
+			subtree: true,
+		});
+		return () => mo.disconnect();
+	});
+
+	// One view per mount. Only the element refs are tracked; the first scene
+	// is passed in so the thumb is already in place on the first frame.
+	$effect(() => {
+		const h = ref;
+		const c = canvas;
+		const i = inner;
+		if (!h || !c || !i) return;
+		const v = untrack(() => attachMolten({ host: h, canvas: c, inner: i, scene }));
+		if (!v) return;
+		view = v;
+		return () => {
+			view = null;
+			drag = null;
+			v.detach();
+		};
+	});
+
+	// Every prop change reaches the engine as one diffed scene.
+	$effect(() => {
+		const s = scene;
+		const v = view;
+		if (!v) return;
+		untrack(() => v.setScene(s));
+	});
+
+	function setChecked(next: boolean): void {
+		if (next === checked) return;
+		checked = next;
+		onCheckedChange?.(next);
+	}
+
+	/** The state a form reset returns to: the one the switch was created with. */
+	const initialChecked = untrack(() => checked);
+
+	$effect(() => {
+		const form = ref?.form;
+		if (!form) return;
+		let timer = 0;
+		const onReset = () => {
+			clearTimeout(timer);
+			timer = window.setTimeout(() => untrack(() => setChecked(initialChecked)), 0);
+		};
+		form.addEventListener("reset", onReset);
+		return () => {
+			clearTimeout(timer);
+			form.removeEventListener("reset", onReset);
+		};
+	});
+
+	// ---- pointer drag -------------------------------------------------------------
+	// A press that travels along the track drags the thumb through the liquid;
+	// letting go lands it on the nearer end. A press that stays put is a click.
+
+	let drag: { id: number; x: number; start: number; moved: boolean; at: number } | null = null;
+	/** Set when a drag ended, so the click that follows the pointerup does not toggle again. */
+	let swallowClick = false;
+	let swallowTimer = 0;
+
+	function handlePointerDown(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+		onpointerdown?.(event);
+		swallowClick = false;
+		if (disabled || event.button !== 0 || !event.isPrimary) return;
+		const start = switchThumbFraction(checked, rtl);
+		drag = { id: event.pointerId, x: event.clientX, start, moved: false, at: start };
+		try {
+			event.currentTarget.setPointerCapture?.(event.pointerId);
+		} catch {
+			// A synthetic event has no active pointer to capture.
+		}
+	}
+
+	function handlePointerMove(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+		onpointermove?.(event);
+		const d = drag;
+		if (!d || d.id !== event.pointerId) return;
+		const dx = event.clientX - d.x;
+		if (!d.moved) {
+			if (!switchIsDrag(dx)) return;
+			d.moved = true;
+			// The thumb follows the finger: no droplets for every step of the way.
+			view?.setScene({ droplets: false });
+		}
+		d.at = switchDragFraction(d.start, dx, metrics);
+		view?.setScene({ thumb: d.at });
+	}
+
+	function endDrag(commit: boolean): void {
+		const d = drag;
+		drag = null;
+		if (!d?.moved) return;
+		swallowClick = true;
+		clearTimeout(swallowTimer);
+		swallowTimer = window.setTimeout(() => (swallowClick = false), 0);
+		const next = commit ? switchCheckedAt(d.at, rtl, checked) : checked;
+		if (next !== checked) {
+			// The scene effect sends the end position with droplets back on: one shed.
+			setChecked(next);
+			return;
+		}
+		// Back where it started: settle without shedding, then restore droplets.
+		view?.setScene({ thumb: switchThumbFraction(checked, rtl) });
+		view?.setScene({ droplets });
+	}
+
+	function handlePointerUp(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+		onpointerup?.(event);
+		if (drag?.id === event.pointerId) endDrag(true);
+	}
+
+	function handlePointerCancel(event: PointerEvent & { currentTarget: HTMLButtonElement }) {
+		onpointercancel?.(event);
+		if (drag?.id === event.pointerId) endDrag(false);
+	}
+
+	$effect(() => () => clearTimeout(swallowTimer));
+
+	// ---- click and keys -----------------------------------------------------------
+
+	function handleClick(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
+		onclick?.(event);
+		if (swallowClick) {
+			swallowClick = false;
+			return;
+		}
+		if (disabled || event.defaultPrevented) return;
+		setChecked(!checked);
+	}
+
+	// Space and Enter toggle on keydown; the native click they would also
+	// trigger is prevented so a key never toggles twice.
+	function handleKeydown(event: KeyboardEvent & { currentTarget: HTMLButtonElement }) {
+		onkeydown?.(event);
+		if (event.defaultPrevented) return;
+		if (event.key === " " || event.key === "Enter") event.preventDefault();
+		if (disabled || !switchKeyToggles(event.key, event.repeat)) return;
+		setChecked(!checked);
+	}
+
+	const wrapperClasses = $derived(
+		cn(
+			"fancy-molten-switch-wrap inline-flex items-center gap-3 text-sm",
+			disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
+			className
+		)
+	);
+</script>
+
+<label class={wrapperClasses} data-size={sizeKey} data-disabled={disabled ? "" : undefined}>
+	<button
+		{...rest}
+		bind:this={ref}
+		type="button"
+		role="switch"
+		class="fancy-molten-switch"
+		aria-checked={checked}
+		aria-label={label ?? ariaLabel}
+		{disabled}
+		data-size={sizeKey}
+		data-state={checked ? "checked" : "unchecked"}
+		data-theme={resolvedTheme}
+		style:--molten-switch-hue={cssHue}
+		onclick={handleClick}
+		onkeydown={handleKeydown}
+		onpointerdown={handlePointerDown}
+		onpointermove={handlePointerMove}
+		onpointerup={handlePointerUp}
+		onpointercancel={handlePointerCancel}
+	>
+		<canvas bind:this={canvas} class="fancy-molten-switch-canvas" aria-hidden="true"></canvas>
+		<span
+			bind:this={inner}
+			class="fancy-molten-switch-inner"
+			aria-hidden="true"
+			style:--molten-switch-rest-x="{restX}px"
+		>
+			<span class="fancy-molten-switch-thumb">
+				{#if iconOff}
+					<span class="fancy-molten-switch-icon" data-icon="off">{@render iconOff()}</span>
+				{/if}
+				{#if iconOn}
+					<span class="fancy-molten-switch-icon" data-icon="on">{@render iconOn()}</span>
+				{/if}
+			</span>
+		</span>
+	</button>
+	{#if children}
+		<span class="fancy-molten-switch-label">{@render children()}</span>
+	{/if}
+	{#if name && checked && !disabled}
+		<input type="hidden" {name} value={value ?? "on"} form={rest.form} />
+	{/if}
+</label>
+
+<style>
+	.fancy-molten-switch-wrap {
+		-webkit-tap-highlight-color: transparent;
+	}
+
+	/* The liquid bulges past the track while the thumb crosses: the label
+	   keeps clear of it, with extra room on top of the flex gap per size. */
+	.fancy-molten-switch-label {
+		margin-inline-start: 10px;
+	}
+
+	.fancy-molten-switch-wrap[data-size="sm"] .fancy-molten-switch-label {
+		margin-inline-start: 8px;
+	}
+
+	.fancy-molten-switch-wrap[data-size="lg"] .fancy-molten-switch-label {
+		margin-inline-start: 14px;
+	}
+
+	/* The native switch is the host: the engine sizes the canvas around it and
+	   writes data-molten="on" once the liquid is drawn. */
+	.fancy-molten-switch {
+		--molten-switch-ring: #f4f2ee;
+		--molten-switch-ink: #1a1824;
+		position: relative;
+		isolation: isolate;
+		display: inline-block;
+		flex: none;
+		margin: 0;
+		padding: 0;
+		border: 0;
+		border-radius: 9999px;
+		background: transparent;
+		color: inherit;
+		font: inherit;
+		cursor: inherit;
+		vertical-align: middle;
+		appearance: none;
+		touch-action: pan-y;
+		-webkit-user-select: none;
+		user-select: none;
+	}
+
+	.fancy-molten-switch[data-theme="light"] {
+		--molten-switch-ring: #17151f;
+	}
+
+	/* Geometry per size, mirrored by MOLTEN_SWITCH_SIZES in the core. The thumb
+	   is 0.86 of the height, as the engine draws it. */
+	.fancy-molten-switch[data-size="sm"] {
+		width: 50px;
+		height: 24px;
+	}
+
+	.fancy-molten-switch[data-size="md"] {
+		width: 66px;
+		height: 30px;
+	}
+
+	.fancy-molten-switch[data-size="lg"] {
+		width: 88px;
+		height: 40px;
+	}
+
+	/* The engine writes the canvas's size and left/top: it overflows the track
+	   to leave room for the bulge and the droplets. */
+	.fancy-molten-switch-canvas {
+		position: absolute;
+		z-index: -1;
+		pointer-events: none;
+	}
+
+	.fancy-molten-switch:focus-visible {
+		outline: 2px solid var(--molten-switch-ring);
+		outline-offset: 4px;
+	}
+
+	.fancy-molten-switch-inner {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+	}
+
+	/* Rides on the thumb: the engine's spring position when it runs, the
+	   resting end otherwise. */
+	.fancy-molten-switch-thumb {
+		position: absolute;
+		top: 50%;
+		left: var(--molten-thumb-x, var(--molten-switch-rest-x));
+		height: 86%;
+		aspect-ratio: 1;
+		display: grid;
+		place-items: center;
+		border-radius: 9999px;
+		color: var(--molten-switch-ink);
+		transform: translate(-50%, -50%);
+	}
+
+	.fancy-molten-switch-icon {
+		grid-area: 1 / 1;
+		display: grid;
+		place-items: center;
+		width: 56%;
+		height: 56%;
+		opacity: 0;
+		/* A pale halo keeps the ink legible where the lens shows the liquid through. */
+		filter: drop-shadow(0 0 1.5px rgb(255 255 255 / 0.7));
+	}
+
+	.fancy-molten-switch-icon :global(svg) {
+		width: 100%;
+		height: 100%;
+	}
+
+	.fancy-molten-switch[data-state="unchecked"] .fancy-molten-switch-icon[data-icon="off"],
+	.fancy-molten-switch[data-state="checked"] .fancy-molten-switch-icon[data-icon="on"] {
+		opacity: 1;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.fancy-molten-switch-icon {
+			transition: opacity var(--ft-duration-fast, 150ms) ease;
+		}
+
+		.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-thumb {
+			transition: left 240ms cubic-bezier(0.34, 1.4, 0.64, 1); /* off-token: fallback thumb spring, softer than overshoot */
+		}
+
+		.fancy-molten-switch:not([data-molten="on"]) {
+			transition: background var(--ft-duration-exit, 200ms) ease;
+		}
+	}
+
+	/* CSS liquid: on the server, before the first frame, without WebGL2 and
+	   after a lost context. A glossy pill of the same hue, a pearl thumb. */
+	.fancy-molten-switch:not([data-molten="on"]) {
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 42%),
+			linear-gradient(
+				180deg,
+				hsl(var(--molten-switch-hue) 100% 70%),
+				hsl(var(--molten-switch-hue) 92% 46%) 58%,
+				hsl(var(--molten-switch-hue) 88% 32%)
+			);
+		box-shadow:
+			inset 0 0 0 1px hsl(var(--molten-switch-hue) 100% 85% / 0.7),
+			inset 0 -3px 6px hsl(var(--molten-switch-hue) 90% 22% / 0.45),
+			0 4px 14px hsl(var(--molten-switch-hue) 90% 40% / 0.35);
+	}
+
+	/* Off on a dark page: the liquid cools to dark chrome. */
+	.fancy-molten-switch[data-theme="dark"][data-state="unchecked"]:not([data-molten="on"]) {
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0) 45%),
+			linear-gradient(180deg, #4a4655, #24212c 60%, #17151d);
+		box-shadow:
+			inset 0 0 0 1px rgb(255 255 255 / 0.22),
+			inset 0 -3px 6px rgb(0 0 0 / 0.4),
+			0 4px 12px rgb(0 0 0 / 0.35);
+	}
+
+	/* On a light page: off is a neutral steel of its own, and a dark rim on the
+	   track plus a ring on the thumb hold 3:1 against the page and the liquid. */
+	.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]) {
+		box-shadow:
+			inset 0 0 0 1px hsl(var(--molten-switch-hue) 90% 28%),
+			inset 0 -3px 6px hsl(var(--molten-switch-hue) 90% 22% / 0.45),
+			0 4px 14px hsl(var(--molten-switch-hue) 90% 40% / 0.35);
+	}
+
+	.fancy-molten-switch[data-theme="light"][data-state="unchecked"]:not([data-molten="on"]) {
+		background:
+			linear-gradient(180deg, rgb(255 255 255 / 0.32), rgb(255 255 255 / 0) 45%),
+			linear-gradient(180deg, #8f8b9a, #6b6776 60%, #57535f);
+		box-shadow:
+			inset 0 0 0 1px #34303d,
+			inset 0 -3px 6px rgb(0 0 0 / 0.3),
+			0 3px 10px rgb(0 0 0 / 0.2);
+	}
+
+	.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-thumb {
+		background:
+			radial-gradient(circle at 50% 58%, #f7f6fb 0 46%, transparent 62%),
+			radial-gradient(circle at 32% 28%, #ffffff, #e4e1ee 55%, #b9b4c8);
+		box-shadow:
+			inset 0 0 0 1.5px rgb(255 255 255 / 0.85),
+			inset 0 -2px 3px rgb(80 70 110 / 0.25),
+			0 2px 5px rgb(0 0 0 / 0.3);
+	}
+
+	.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]) .fancy-molten-switch-thumb {
+		box-shadow:
+			0 0 0 1px rgb(23 21 31 / 0.55),
+			inset 0 0 0 1.5px rgb(255 255 255 / 0.85),
+			inset 0 -2px 3px rgb(80 70 110 / 0.25),
+			0 2px 5px rgb(0 0 0 / 0.3);
+	}
+
+	.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-canvas {
+		visibility: hidden;
+	}
+
+	@media (forced-colors: active) {
+		.fancy-molten-switch-canvas {
+			display: none;
+		}
+
+		.fancy-molten-switch,
+		.fancy-molten-switch:not([data-molten="on"]),
+		.fancy-molten-switch[data-theme="dark"][data-state="unchecked"]:not([data-molten="on"]),
+		.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]),
+		.fancy-molten-switch[data-theme="light"][data-state="unchecked"]:not([data-molten="on"]) {
+			background: Canvas;
+			border: 1px solid ButtonText;
+			box-shadow: none;
+		}
+
+		.fancy-molten-switch .fancy-molten-switch-thumb,
+		.fancy-molten-switch:not([data-molten="on"]) .fancy-molten-switch-thumb,
+		.fancy-molten-switch[data-theme="light"]:not([data-molten="on"]) .fancy-molten-switch-thumb {
+			left: var(--molten-switch-rest-x);
+			background: ButtonText;
+			box-shadow: none;
+			color: Canvas;
+			forced-color-adjust: none;
+		}
+
+		.fancy-molten-switch[data-state="checked"] .fancy-molten-switch-thumb {
+			background: Highlight;
+			color: HighlightText;
+		}
+
+		.fancy-molten-switch-icon {
+			filter: none;
+		}
+
+		.fancy-molten-switch:focus-visible {
+			outline-color: Highlight;
+		}
+	}
+
+	/* A finger needs a 44 px target: an invisible margin around the track. */
+	@media (pointer: coarse) {
+		.fancy-molten-switch::after {
+			content: "";
+			position: absolute;
+			inset: min(0px, calc(50% - 22px));
+			z-index: -2;
+		}
+	}
+</style>
