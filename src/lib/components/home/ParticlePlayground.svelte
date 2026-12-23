@@ -4,7 +4,9 @@
 	import Sparkle from "@lucide/svelte/icons/sparkle";
 	import Waves from "@lucide/svelte/icons/waves";
 	import { inView } from "$lib/fancy-ui/_internals/motion/in-view.js";
+	import HdrLayer from "./HdrLayer.svelte";
 	import { createParticles } from "./particles.js";
+	import type { ParticlesHdr } from "./particles-hdr.js";
 
 	let { paused = false, palette = $bindable(0) }: { paused?: boolean; palette?: number } = $props();
 
@@ -20,6 +22,15 @@
 	let visible = $state(false);
 	let ready = $state(false);
 	let unavailable = $state(false);
+	/** The WebGL context is gone; the browser may still give it back. */
+	let broken = $state(false);
+	let hdr = $state.raw<ParticlesHdr>();
+	/** The HDR renderer whose picture is on screen. */
+	let shown = $state.raw<ParticlesHdr>();
+	const lit = $derived(!!hdr && shown === hdr);
+	const width = 1200;
+	const height = 800;
+	let field: HTMLDivElement;
 	let canvas: HTMLCanvasElement | undefined = $state();
 	const target = { x: 0, y: 0, strength: 0 };
 
@@ -34,20 +45,34 @@
 		target.strength = 0;
 	}
 
+	async function startHdr(surface: HTMLCanvasElement) {
+		const { startParticlesHdr } = await import("./particles-hdr.js");
+		return startParticlesHdr(surface, width, height);
+	}
+
 	// A still of the same shader is already present on the server. Keep it
 	// when WebGL is unavailable or decorative motion has been switched off.
 	$effect(() => {
 		if (!canvas) return;
 		const surface = canvas;
-		const particles = createParticles(surface);
+		let particles = createParticles(surface);
 		if (!particles) {
 			unavailable = true;
 			return;
 		}
 
-		const onLost = () => (unavailable = true);
+		const onLost = (event: Event) => {
+			// Without this the context is never restored.
+			event.preventDefault();
+			broken = true;
+		};
+		const onRestored = () => {
+			particles = createParticles(surface);
+			if (particles) broken = false;
+			else unavailable = true;
+		};
 		surface.addEventListener("webglcontextlost", onLost);
-		const render = particles.draw;
+		surface.addEventListener("webglcontextrestored", onRestored);
 		let frame = 0;
 		let last = 0;
 		let elapsed = 0;
@@ -85,19 +110,28 @@
 			x += (target.x - x) * follow;
 			y += (target.y - y) * follow;
 			strength += (target.strength - strength) * follow;
-			render(elapsed, mix, x, y, strength);
+			// One clock, one morph and one pointer drive whichever surface is lit.
+			if (hdr?.draw(elapsed, mix, x, y, strength, getComputedStyle(field).filter)) {
+				shown = hdr;
+			} else if (broken) {
+				return;
+			} else {
+				shown = undefined;
+				particles?.draw(elapsed, mix, x, y, strength);
+			}
 			ready = true;
 		}
 		$effect(() => {
-			if (!visible) return;
+			if (!visible || (broken && !hdr)) return;
 			last = 0;
 			frame = requestAnimationFrame(draw);
 			return () => cancelAnimationFrame(frame);
 		});
 		return () => {
 			surface.removeEventListener("webglcontextlost", onLost);
-			particles.destroy();
-			ready = false;
+			surface.removeEventListener("webglcontextrestored", onRestored);
+			particles?.destroy();
+			ready = broken = false;
 			leave();
 		};
 	});
@@ -114,8 +148,8 @@
 		},
 	}}
 >
-	<div class="field" data-decorative aria-hidden="true">
-		{#if !ready}
+	<div class="field" bind:this={field} data-decorative aria-hidden="true">
+		{#if !ready || (broken && !lit)}
 			<img
 				src="/landing/{forms[shape].name.toLowerCase()}.webp"
 				width="960"
@@ -127,8 +161,9 @@
 		{#if entered && !paused && !unavailable}
 			<canvas
 				bind:this={canvas}
-				width="1200"
-				height="800"
+				class:unlit={lit}
+				{width}
+				{height}
 				onpointermove={point}
 				onpointerdown={point}
 				onpointerleave={leave}
@@ -136,6 +171,12 @@
 			></canvas>
 		{/if}
 	</div>
+	{#if entered && !paused && !unavailable}
+		<!-- Beside the field, not in it: the palette filter would clamp it to SDR. -->
+		<div class="light" data-decorative aria-hidden="true">
+			<HdrLayer start={startHdr} bind:layer={hdr} {lit} />
+		</div>
+	{/if}
 	<div
 		class="controls"
 		style:--shape={shape}
@@ -177,15 +218,23 @@
 		min-width: 0;
 	}
 
-	.field {
+	.field,
+	.light {
 		--drift: calc(var(--depart, 0) * var(--depart, 0));
 		transform: translateY(calc(10% * var(--drift))) rotate(calc(24deg * var(--drift)))
 			scale(calc(1 - 0.28 * var(--drift)));
 		transform-origin: 50% 70%;
 		opacity: calc(1 - 0.9 * var(--drift));
-		position: relative;
 		width: 100%;
 		aspect-ratio: 3 / 2;
+	}
+	.light {
+		position: absolute;
+		inset: 0 0 auto;
+		pointer-events: none;
+	}
+	.field {
+		position: relative;
 		mix-blend-mode: screen;
 		background:
 			radial-gradient(closest-side at 38% 43%, #f551a114, transparent),
@@ -200,6 +249,11 @@
 		width: 100%;
 		height: 100%;
 		mix-blend-mode: screen;
+	}
+
+	/* Still the pointer target while the HDR canvas shows the figure. */
+	.unlit {
+		opacity: 0;
 	}
 
 	.field,

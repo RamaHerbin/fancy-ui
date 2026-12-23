@@ -191,7 +191,7 @@
 	</main>
 
 	<SiteFooter class="landing-footer">
-		<ParticleWordmark progress={formation} paused={motion.paused} />
+		<ParticleWordmark progress={formation} paused={motion.paused} {palette} />
 	</SiteFooter>
 </div>
 

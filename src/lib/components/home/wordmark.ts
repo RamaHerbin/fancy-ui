@@ -1,3 +1,5 @@
+import type { WordmarkHdr } from "./wordmark-hdr.js";
+
 // Coordinates are in the same 3:1 design space at every viewport width.
 const width = 1440;
 const height = width / 3;
@@ -95,7 +97,11 @@ function paint(pixels: Uint8ClampedArray, index: number, dot: Dot, weight: numbe
 	pixels[index + 3] = 255;
 }
 
-export async function createWordmark(canvas: HTMLCanvasElement, signal: AbortSignal) {
+export async function createWordmark(
+	canvas: HTMLCanvasElement,
+	signal: AbortSignal,
+	onLit?: (hdr: WordmarkHdr | undefined) => void
+) {
 	const ctx = canvas.getContext("2d");
 	if (!ctx) return;
 	const scale = Math.max(0.55, Math.min(1.33, (canvas.clientWidth * 1.4) / width));
@@ -114,6 +120,7 @@ export async function createWordmark(canvas: HTMLCanvasElement, signal: AbortSig
 	let target = 0;
 	let mouseX = -1000;
 	let mouseY = -1000;
+	let hdr: WordmarkHdr | undefined;
 
 	function schedule() {
 		if (!frame) frame = requestAnimationFrame(draw);
@@ -128,7 +135,9 @@ export async function createWordmark(canvas: HTMLCanvasElement, signal: AbortSig
 		let moving = target !== progress;
 		const push = 1 - Math.exp(-dt * 20);
 		const recover = 1 - Math.exp(-dt * 8);
-		pixels.fill(0);
+		const light = hdr;
+		if (light) light.clear();
+		else pixels.fill(0);
 
 		for (let n = 0; n < dots.length; n++) {
 			const dot = dots[n];
@@ -164,22 +173,42 @@ export async function createWordmark(canvas: HTMLCanvasElement, signal: AbortSig
 			const px = (x + offsets[k]) * scale;
 			const py = (y + offsets[k + 1]) * scale;
 			if (px < 0 || px >= stride - 1 || py < 0 || py >= image.height - 1) continue;
+			const level = (1 - 0.74 * scatter) * (1 + force * 1.5);
+			if (light) {
+				light.push(px, py, dot.r, dot.g, dot.b, level);
+				continue;
+			}
 			const i = ((py | 0) * stride + (px | 0)) * 4;
 			const u = px - (px | 0);
 			const v = py - (py | 0);
-			const light = (1 - 0.74 * scatter) * (1 + force * 1.5);
-			paint(pixels, i, dot, light * (1 - u) * (1 - v));
-			paint(pixels, i + 4, dot, light * u * (1 - v));
-			paint(pixels, i + stride * 4, dot, light * (1 - u) * v);
-			paint(pixels, i + stride * 4 + 4, dot, light * u * v);
+			paint(pixels, i, dot, level * (1 - u) * (1 - v));
+			paint(pixels, i + 4, dot, level * u * (1 - v));
+			paint(pixels, i + stride * 4, dot, level * (1 - u) * v);
+			paint(pixels, i + stride * 4 + 4, dot, level * u * v);
 		}
-		ctx.putImageData(image, 0, 0);
+		if (light && !light.draw(stride, image.height)) {
+			// The light went out mid-frame: paint the same pose in SDR next.
+			hdr = undefined;
+			moving = true;
+		} else {
+			if (!light) ctx.putImageData(image, 0, 0);
+			onLit?.(light);
+			if (light?.rising) moving = true;
+		}
 		if (moving) schedule();
 		else last = 0;
 	};
 
 	signal.addEventListener("abort", () => cancelAnimationFrame(frame), { once: true });
 	return {
+		capacity: dots.length,
+		/** Draws with this renderer from the next frame on; without one, in SDR. */
+		light(next: WordmarkHdr | undefined) {
+			hdr = next;
+			schedule();
+		},
+		/** Draws the current pose again. */
+		refresh: schedule,
 		seek(value: number) {
 			target = value;
 			schedule();

@@ -3,10 +3,10 @@
  * path, even if the visitor picks a third shape halfway through a transition.
  * The vertex ID supplies the lattice. No geometry buffers or per-frame uploads.
  */
-const columns = 1320;
-const rows = 64;
+export const columns = 1320;
+export const rows = 64;
 
-const vertex = `#version 300 es
+export const vertex = `#version 300 es
 precision highp float;
 uniform float time;
 uniform float height;
