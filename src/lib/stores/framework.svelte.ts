@@ -11,7 +11,7 @@
  * navigation write that parameter in place, so the link in the address bar
  * opens the page the way it is shown. A visitor who never chose keeps clean
  * addresses. Only docs addresses (`/docs…`) are read and written: other
- * pages, such as the inspiration gallery, use `?framework=` as a filter of
+ * pages, such as the Lab gallery, use `?framework=` as a filter of
  * their own. Components still read the store after mount
  * (`mounted ? store.framework : "svelte"`), so prerendered markup and the first
  * client render agree.
@@ -20,7 +20,7 @@
 import { browser } from "$app/environment";
 import { replaceState } from "$app/navigation";
 import { page } from "$app/state";
-import { FRAMEWORKS, type Framework } from "$lib/inspiration/types.js";
+import { FRAMEWORKS, type Framework } from "$lib/frameworks.js";
 
 export type { Framework };
 

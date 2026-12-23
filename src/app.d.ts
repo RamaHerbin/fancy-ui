@@ -14,7 +14,10 @@ declare global {
 			githubToken?: string;
 		}
 		// interface PageData {}
-		// interface PageState {}
+		interface PageState {
+			/** Set when a Lab card's Play button opened this page: slug whose player to load. */
+			play?: string;
+		}
 		// interface Platform {}
 	}
 }

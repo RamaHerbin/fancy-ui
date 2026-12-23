@@ -1,5 +1,5 @@
 import { getComponent } from "$lib/fancy-ui/registry.js";
-import { FRAMEWORKS, type Framework } from "$lib/inspiration/types.js";
+import { FRAMEWORKS, type Framework } from "$lib/frameworks.js";
 import { importNames, importNamesFor, reactImportNames } from "$lib/server/llms.js";
 import { variantsFor } from "$lib/server/variants.js";
 import { portCallbacksFor } from "$lib/server/port-callbacks.js";

@@ -1,5 +1,5 @@
 import { attribute, type PlaygroundScalar } from "$lib/docs/playground-code.js";
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 
 const optionsCode = `const frameworks = [
 	{ value: "svelte", label: "Svelte 5" },

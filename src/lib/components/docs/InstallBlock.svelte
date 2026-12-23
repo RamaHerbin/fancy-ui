@@ -3,7 +3,7 @@
 	import { t } from "$lib/stores";
 	import FrameworkSwitch from "$lib/components/site/FrameworkSwitch.svelte";
 	import { createFrameworkState } from "$lib/stores/framework.svelte.js";
-	import type { Framework } from "$lib/inspiration/types.js";
+	import type { Framework } from "$lib/frameworks.js";
 
 	interface Variant {
 		framework: Framework;

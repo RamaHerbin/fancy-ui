@@ -5,9 +5,9 @@ export const EGGS_KEY = "fancy-ui-eggs";
 /** Generous: the first visit on a cold dev server compiles the whole module graph. */
 const HYDRATION_TIMEOUT = 30_000;
 
-/** The home save buttons only carry `aria-pressed` after mount: a hydration signal. */
+/** The home cards carry `data-ready` after mount: a hydration signal. */
 export async function hydratedHome(page: Page): Promise<void> {
-	await expect(page.locator("[data-preview-card] .save[aria-pressed]").first()).toBeAttached({
+	await expect(page.locator("[data-preview-card][data-ready]").first()).toBeAttached({
 		timeout: HYDRATION_TIMEOUT,
 	});
 	await expect

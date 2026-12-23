@@ -1,6 +1,6 @@
 <script lang="ts">
 	import ArrowRight from "@lucide/svelte/icons/arrow-right";
-	import type { CollectionSummary } from "$lib/inspiration/catalog.js";
+	import type { CollectionSummary } from "$lib/lab/catalog.js";
 	import CollectionTile from "./CollectionTile.svelte";
 	import ShowcaseSearch from "./ShowcaseSearch.svelte";
 
@@ -11,11 +11,12 @@
 <section aria-labelledby="home-collections">
 	<div class="intro" data-scroll="intro">
 		<h2 id="home-collections"><span>From reference</span> <span>to <em>code.</em></span></h2>
-		<p>Find an interaction, see how it works, and open the closest component in your framework.</p>
+		<p>
+			Interface work we admire, credited to its authors, with notes on how it works and the closest
+			component in your framework.
+		</p>
 		<ShowcaseSearch />
-		<a href="/inspiration"
-			>View all {published} references <ArrowRight size={15} aria-hidden="true" /></a
-		>
+		<a href="/lab">View all {published} references <ArrowRight size={15} aria-hidden="true" /></a>
 	</div>
 	<ul>
 		{#each collections as collection (collection.id)}

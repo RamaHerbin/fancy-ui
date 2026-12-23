@@ -249,7 +249,7 @@ test.describe("Docs follow the selected framework", () => {
 
 	test("the gallery's own ?framework= filter is neither read nor written", async ({ page }) => {
 		await page.addInitScript(() => localStorage.setItem("fancy-ui-framework", "react"));
-		await page.goto("/inspiration?framework=vue");
+		await page.goto("/lab?framework=vue");
 		await hydrated(page);
 		// Opening a filtered gallery link leaves the saved docs choice alone.
 		expect(await page.evaluate(() => localStorage.getItem("fancy-ui-framework"))).toBe("react");
@@ -259,7 +259,7 @@ test.describe("Docs follow the selected framework", () => {
 		await footerSvelte.click();
 		await expect(footerSvelte).toHaveAttribute("aria-checked", "true");
 		expect(await page.evaluate(() => localStorage.getItem("fancy-ui-framework"))).toBe("svelte");
-		await expect(page).toHaveURL(/\/inspiration\?framework=vue$/);
+		await expect(page).toHaveURL(/\/lab\?framework=vue$/);
 	});
 
 	test("the Markdown export link carries the framework", async ({ page }) => {

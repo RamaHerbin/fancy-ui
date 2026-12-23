@@ -8,7 +8,7 @@
  * unit test.
  */
 
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 import { copyCommandFor } from "$lib/copy-source.js";
 
 export interface InstallSnippets {

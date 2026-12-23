@@ -14,13 +14,13 @@
 	import Logo from "$lib/components/Logo.svelte";
 	import GitHubStars from "$lib/components/docs/GitHubStars.svelte";
 	import { createSavedState } from "$lib/stores/saved.svelte.js";
-	import { KNOWN_IDS } from "$lib/inspiration/catalog.js";
+	import { KNOWN_IDS } from "$lib/lab/catalog.js";
 	import { GITHUB_URL } from "$lib/site.js";
 	import MotionToggle from "./MotionToggle.svelte";
 	import SeasonToggle from "$lib/components/season/SeasonToggle.svelte";
 	import SeasonStrand from "$lib/components/season/SeasonStrand.svelte";
 
-	type Section = "inspiration" | "components" | "docs";
+	type Section = "lab" | "components" | "docs";
 
 	interface Props {
 		/** Opens the docs command palette. */
@@ -33,12 +33,12 @@
 	let { onSearchClick, current, class: className = "" }: Props = $props();
 
 	const NAV: { id: Section; label: string; href: string }[] = [
-		{ id: "inspiration", label: "Inspiration", href: "/inspiration" },
+		{ id: "lab", label: "Lab", href: "/lab" },
 		{ id: "components", label: "Components", href: "/docs/components" },
 		{ id: "docs", label: "Docs", href: "/docs/getting-started/introduction" },
 	];
 
-	// Count only ids the catalog knows, so the badge agrees with /inspiration/saved.
+	// Count only ids the catalog knows, so the badge agrees with /lab/saved.
 	const saved = createSavedState(KNOWN_IDS);
 	let mounted = $state(false);
 	let modKey = $state("⌘");
@@ -76,7 +76,7 @@
 		     shrinks the spacer; nothing else moves. -->
 		<SeasonToggle variant="site" />
 
-		<a href="/inspiration/saved" class="saved">
+		<a href="/lab/saved" class="saved">
 			<svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
 				<path
 					d="M4 2.5h8v11l-4-2.8-4 2.8z"
@@ -149,7 +149,7 @@
 				class="rounded-[6px] px-2 py-2.5 hover:bg-white/5">{link.label}</a
 			>
 		{/each}
-		<a href="/inspiration/saved" class="rounded-[6px] px-2 py-2.5 hover:bg-white/5"
+		<a href="/lab/saved" class="rounded-[6px] px-2 py-2.5 hover:bg-white/5"
 			>Saved{savedCount > 0 ? ` (${savedCount})` : ""}</a
 		>
 		<button

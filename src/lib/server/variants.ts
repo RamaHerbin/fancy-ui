@@ -14,7 +14,7 @@
  */
 
 import { getComponent } from "$lib/fancy-ui/registry.js";
-import { FRAMEWORKS, type Framework } from "$lib/inspiration/types.js";
+import { FRAMEWORKS, type Framework } from "$lib/frameworks.js";
 import {
 	PACKAGE_NAME,
 	REACT_PACKAGE_NAME,

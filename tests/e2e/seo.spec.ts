@@ -29,7 +29,7 @@ function sample<T>(items: T[], count: number): T[] {
 
 const isComponent = (p: string) => /^\/docs\/components\/.+/.test(p);
 const isRecipe = (p: string) => /^\/docs\/recipes\/.+/.test(p);
-const isReference = (p: string) => /^\/inspiration\/.+/.test(p);
+const isReference = (p: string) => /^\/lab\/.+/.test(p);
 
 test.describe("sitemap URLs", () => {
 	test("the sitemap lists the static pages and the component pages", async ({ request }) => {

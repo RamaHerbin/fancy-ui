@@ -11,7 +11,7 @@
  * showing another framework's code.
  */
 
-import type { Framework } from "$lib/inspiration/types.js";
+import type { Framework } from "$lib/frameworks.js";
 
 export type SnippetLang = "tsx" | "vue";
 
