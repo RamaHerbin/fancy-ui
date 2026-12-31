@@ -267,8 +267,8 @@ describe("SmokedDateReel", () => {
 		});
 		const day = wheel(container, "Day");
 		const before = day.getAttribute("aria-valuenow");
-		await fireEvent.keyDown(day, { key: "ArrowUp" });
-		await fireEvent.keyDown(day, { key: "ArrowUp" });
+		// The day wheel stops at its bounds, so move away from whichever one today is near.
+		await fireEvent.keyDown(day, { key: Number(before) > 15 ? "Home" : "End" });
 		expect(day.getAttribute("aria-valuenow")).not.toBe(before);
 		form.reset();
 		await new Promise((r) => setTimeout(r, 0));
