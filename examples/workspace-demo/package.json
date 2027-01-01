@@ -15,7 +15,7 @@
 		"fancy-ui-svelte": "workspace:*"
 	},
 	"devDependencies": {
-		"@lucide/svelte": "^0.562.0",
+		"@lucide/svelte": "^0.577.0",
 		"@sveltejs/adapter-static": "^3.0.10",
 		"@sveltejs/kit": "^2.70.4",
 		"@sveltejs/vite-plugin-svelte": "^6.2.1",
